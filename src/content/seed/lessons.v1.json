@@ -1,0 +1,296 @@
+{
+  "version": 1,
+  "note": "Placeholder curriculum for the MVP prototype. Scripts are unreviewed drafts. Applications are labelled as applications, not the only meaning of a verse.",
+  "lessons": [
+    {
+      "id": "L01", "sequenceIndex": 1, "verseId": "BG-2-47", "durationSeconds": 96, "artwork": "saffron",
+      "title": { "en": "When effort feels bigger than the outcome", "hi": "जब प्रयास परिणाम से बड़ा लगे" },
+      "lifeQuestion": { "en": "How can I focus on what I can do when I cannot control the result?", "hi": "जब नतीजा मेरे हाथ में न हो, तब मैं अपने कर्म पर ध्यान कैसे दूँ?" },
+      "objective": "Learner can tell apart their chosen action from an outcome they cannot fully control.",
+      "contextNote": "Krishna speaks to Arjuna on the eve of battle, when Arjuna is overwhelmed by what might follow from his choices. The verse sits early in Chapter 2, where the teaching on action begins.",
+      "keyTerms": [{ "term": "karma", "meaning": "action, what you actually do" }, { "term": "phala", "meaning": "the fruit or result of an action" }],
+      "narration": {
+        "coldOpen": "You have prepared for the interview. Now it is out of your hands, and your mind will not stop racing.",
+        "context": "Krishna is speaking to Arjuna at the edge of the battlefield. Arjuna is frozen by fear of consequences.",
+        "explain": "The verse says your claim is to the action, not to the fruits. It does not say results do not matter. It says you can choose effort; you cannot fully choose what follows.",
+        "apply": "An application: before the interview, ask what is mine to do today. Prepare honestly. Then let the result be the result.",
+        "practice": "For one minute, name one thing within your influence and one thing outside it.",
+        "close": "Remember: act with care, and hold the outcome lightly. Next, we look at how feelings rise and fall."
+      },
+      "takeaway": { "en": "Choose your effort. Hold the outcome lightly.", "hi": "अपना प्रयास चुनें। परिणाम को हल्के से थामें।" },
+      "badge": "First step on your Yatra",
+      "exercise": {
+        "id": "X01", "prompt": "Which part is most within your influence today?",
+        "choices": [
+          { "id": "a", "text": "Preparing honestly", "correct": true, "feedback": "Yes. Preparation is an action you can choose. Outcomes can be influenced by effort but are not fully controlled by it." },
+          { "id": "b", "text": "Another person's decision", "feedback": "Other people's decisions can be influenced, but never fully controlled. The part that is yours is how you prepare and show up." },
+          { "id": "c", "text": "The final result", "feedback": "Results matter, but they depend on many things beyond you. The verse points you back to the action you can choose." }
+        ],
+        "reflectionPrompt": "Name one next action you can take without promising yourself a particular result.",
+        "reflectionShort": "Name one next action"
+      },
+      "editorialStatus": "draft-unreviewed", "rightsStatus": "placeholder", "captionLanguages": ["en"]
+    },
+    {
+      "id": "L02", "sequenceIndex": 2, "verseId": "BG-2-14", "durationSeconds": 92, "artwork": "indigo",
+      "title": { "en": "Feelings come and go", "hi": "भावनाएँ आती हैं, चली जाती हैं" },
+      "lifeQuestion": { "en": "How do I get through a hard moment without being ruled by it?", "hi": "कठिन क्षण में मैं उससे शासित हुए बिना कैसे गुज़रूँ?" },
+      "objective": "Learner can name one feeling as temporary and choose one steady response to it.",
+      "contextNote": "Still in Chapter 2, Krishna begins to teach Arjuna how to stay steady when feelings surge.",
+      "keyTerms": [{ "term": "titikṣā", "meaning": "patient endurance, bearing something steadily" }, { "term": "anitya", "meaning": "not lasting, impermanent" }],
+      "narration": {
+        "coldOpen": "A harsh message lands and your whole day tilts. It feels like this will last forever.",
+        "context": "Krishna tells Arjuna that experiences of heat and cold, pleasure and pain arrive and depart.",
+        "explain": "The verse calls these experiences impermanent and invites titikṣā, a steady bearing. It does not ask you to feel nothing. It asks you not to be carried away.",
+        "apply": "An application: when a feeling is loud, tell yourself, this is arriving, and it will also leave. Then choose one small next step.",
+        "practice": "Take three slow breaths and name the feeling in a single word.",
+        "close": "Feelings are real, and they move. Next, we look at being a friend to yourself."
+      },
+      "takeaway": { "en": "This feeling is real, and it is passing.", "hi": "यह भावना सच्ची है, और यह गुज़र रही है।" },
+      "badge": "Steady breath",
+      "exercise": {
+        "id": "X02", "prompt": "When a strong feeling arrives, which response is closest to the verse?",
+        "choices": [
+          { "id": "a", "text": "Notice it, bear it steadily, and choose a small next step", "correct": true, "feedback": "That fits the idea of steady bearing: acknowledging the feeling without being carried away by it." },
+          { "id": "b", "text": "Push it away and pretend nothing happened", "feedback": "The verse does not ask you to deny feelings. It speaks of bearing them, which starts with noticing them." },
+          { "id": "c", "text": "Act immediately on whatever it urges", "feedback": "Acting on the first surge often follows the feeling rather than your judgment. A pause helps you choose." }
+        ],
+        "reflectionPrompt": "What feeling today would you like to bear a little more steadily?",
+        "reflectionShort": "A feeling to bear steadily"
+      },
+      "editorialStatus": "draft-unreviewed", "rightsStatus": "placeholder", "captionLanguages": ["en"]
+    },
+    {
+      "id": "L03", "sequenceIndex": 3, "verseId": "BG-6-5", "durationSeconds": 98, "artwork": "teal",
+      "title": { "en": "Be a friend to yourself", "hi": "अपने मित्र स्वयं बनें" },
+      "lifeQuestion": { "en": "Why am I so hard on myself when things go wrong?", "hi": "जब चीज़ें बिगड़ती हैं तो मैं खुद पर इतना कठोर क्यों हो जाता हूँ?" },
+      "objective": "Learner can tell a self-supporting inner voice from a self-defeating one.",
+      "contextNote": "In Chapter 6, Krishna teaches about disciplining the mind. This verse says the self can lift or lower itself.",
+      "keyTerms": [{ "term": "ātmā", "meaning": "the self; here, one's own mind and will" }, { "term": "bandhu", "meaning": "friend, kin" }],
+      "narration": {
+        "coldOpen": "You made a mistake at work, and the voice in your head will not let it go.",
+        "context": "Krishna describes how a person can lift themselves up rather than pull themselves down.",
+        "explain": "The verse says the self can be its own friend or its own adversary. The same mind can encourage or sink you, and the choice of which voice to feed is partly yours.",
+        "apply": "An application: notice the inner voice and ask, would a friend say this? Then say what a friend would say.",
+        "practice": "Write one sentence you would say to a friend in your position.",
+        "close": "You can lift yourself without lying to yourself. Next, the restless mind."
+      },
+      "takeaway": { "en": "Speak to yourself the way a good friend would.", "hi": "खुद से वैसे बात करें जैसे एक अच्छा मित्र करता।" },
+      "badge": "Inner friend",
+      "exercise": {
+        "id": "X03", "prompt": "Which inner message is closest to 'lifting yourself'?",
+        "choices": [
+          { "id": "a", "text": "That went badly. What can I learn and do next?", "correct": true, "feedback": "This keeps honesty and support together, which is the spirit of lifting yourself." },
+          { "id": "b", "text": "I always fail. Why bother?", "feedback": "This is the kind of voice the verse warns about: the self sinking itself." },
+          { "id": "c", "text": "It was not my fault at all, so nothing to look at", "feedback": "Avoiding every lesson is not support either. A friend is both kind and honest." }
+        ],
+        "reflectionPrompt": "What is one kind and honest thing you could tell yourself today?",
+        "reflectionShort": "One kind, honest thing"
+      },
+      "editorialStatus": "draft-unreviewed", "rightsStatus": "placeholder", "captionLanguages": ["en"]
+    },
+    {
+      "id": "L04", "sequenceIndex": 4, "verseId": "BG-6-35", "durationSeconds": 94, "artwork": "rose",
+      "title": { "en": "The restless mind and gentle practice", "hi": "चंचल मन और कोमल अभ्यास" },
+      "lifeQuestion": { "en": "How do I bring my attention back when my mind keeps wandering?", "hi": "जब मन भटकता रहे तो मैं ध्यान वापस कैसे लाऊँ?" },
+      "objective": "Learner can describe one small, repeatable practice for returning attention.",
+      "contextNote": "Arjuna admits the mind is hard to hold. Krishna agrees, then points to practice and non-clinging.",
+      "keyTerms": [{ "term": "abhyāsa", "meaning": "steady, repeated practice" }, { "term": "vairāgya", "meaning": "non-clinging, letting go of grasping" }],
+      "narration": {
+        "coldOpen": "You sit down to focus and within a minute you have checked your phone twice.",
+        "context": "Arjuna tells Krishna the mind feels as hard to control as the wind. Krishna does not disagree.",
+        "explain": "The teaching is honest: the mind is restless. The remedy offered is abhyāsa, steady practice, together with vairāgya, not gripping every pull.",
+        "apply": "An application: choose one anchor, such as your breath, and each time you drift, return without scolding yourself. The return is the practice.",
+        "practice": "For thirty seconds, follow your breath and gently return each time you drift.",
+        "close": "A wandering mind is normal. Coming back, again and again, is the practice."
+      },
+      "takeaway": { "en": "The return is the practice.", "hi": "वापस लौटना ही अभ्यास है।" },
+      "badge": "Gentle return",
+      "exercise": {
+        "id": "X04", "prompt": "Your mind wanders during practice. What does the verse suggest?",
+        "choices": [
+          { "id": "a", "text": "Gently return and keep practising", "correct": true, "feedback": "Yes. Repetition without harshness is the heart of abhyāsa." },
+          { "id": "b", "text": "Decide you are bad at this and stop", "feedback": "The verse expects a restless mind. Stopping because of restlessness misses the point of practice." },
+          { "id": "c", "text": "Force the mind silent by willpower", "feedback": "The verse pairs practice with non-clinging. Forcing tends to create more struggle than steadiness." }
+        ],
+        "reflectionPrompt": "What single anchor could you return to when your attention drifts?",
+        "reflectionShort": "Your anchor when you drift"
+      },
+      "editorialStatus": "draft-unreviewed", "rightsStatus": "placeholder", "captionLanguages": ["en"]
+    },
+    {
+      "id": "L05", "sequenceIndex": 5, "verseId": "BG-2-48", "durationSeconds": 100, "artwork": "gold",
+      "title": { "en": "Steady in success and in setback", "hi": "सफलता और असफलता में स्थिर" },
+      "lifeQuestion": { "en": "How do I stay steady when things go very well or very badly?", "hi": "जब सब बहुत अच्छा या बहुत बुरा हो, तब मैं स्थिर कैसे रहूँ?" },
+      "objective": "Learner can describe evenness as a way of acting, not as indifference.",
+      "contextNote": "This verse follows 2.47 and completes the first teaching on action: act, let go of clinging, stay even.",
+      "keyTerms": [{ "term": "samatva", "meaning": "evenness of mind" }, { "term": "yoga", "meaning": "here, steadiness in action" }],
+      "narration": {
+        "coldOpen": "A big win makes you careless. A small failure makes you want to quit.",
+        "context": "Krishna continues the teaching on action: act from steadiness, without clinging to the result.",
+        "explain": "The verse names samatva, evenness in success and failure, and calls it yoga. Evenness is not coldness. You still care and act, without swinging wildly.",
+        "apply": "An application: after a win or a setback, pause and ask, what is the next right action? Let that, not the swing, guide you.",
+        "practice": "Recall one recent win or setback and name the next right action.",
+        "close": "You have completed five lessons of your Yatra. The next lessons turn toward your path and your relationships."
+      },
+      "takeaway": { "en": "Care deeply, act steadily, and stay even.", "hi": "गहराई से परवाह करें, स्थिर होकर कर्म करें, और सम रहें।" },
+      "badge": "Even keel",
+      "exercise": {
+        "id": "X05", "prompt": "Which best describes evenness (samatva) in this verse?",
+        "choices": [
+          { "id": "a", "text": "Acting with care without swinging wildly on results", "correct": true, "feedback": "Yes. Evenness sits alongside caring and acting; it is steadiness, not indifference." },
+          { "id": "b", "text": "Not caring about anything at all", "feedback": "The verse tells you to act. Evenness is about not being tossed around, not about not caring." },
+          { "id": "c", "text": "Avoiding all success so you never feel loss", "feedback": "The verse does not ask you to avoid outcomes, only to stay steady whichever way they go." }
+        ],
+        "reflectionPrompt": "What is the next right action you could take after your most recent win or setback?",
+        "reflectionShort": "Your next right action"
+      },
+      "editorialStatus": "draft-unreviewed", "rightsStatus": "placeholder", "captionLanguages": ["en"]
+    },
+    {
+      "id": "L06", "sequenceIndex": 6, "verseId": "BG-3-35", "durationSeconds": 102, "artwork": "indigo",
+      "title": { "en": "Your own path, not someone else's", "hi": "अपना मार्ग, किसी और का नहीं" },
+      "lifeQuestion": { "en": "How do I stop comparing my life to everyone else's?", "hi": "मैं अपने जीवन की तुलना दूसरों से करना कैसे छोड़ूँ?" },
+      "objective": "Learner can name one value-based reason for a choice that is not about comparison.",
+      "contextNote": "Svadharma is discussed in several traditions and readings. This lesson uses a modern, non-literal application and does not claim it is the only interpretation.",
+      "keyTerms": [{ "term": "svadharma", "meaning": "one's own duty or fitting path" }],
+      "narration": {
+        "coldOpen": "A friend announces a promotion, and suddenly your own work feels small.",
+        "context": "Krishna speaks about svadharma, one's own duty, and warns against simply taking on another's.",
+        "explain": "The verse says one's own path, even imperfectly followed, is better than another's done well. Traditions read svadharma in different ways, and this lesson offers one gentle reading.",
+        "apply": "An application: when you compare, ask which of my own values I want to act on today. That question returns you to your path.",
+        "practice": "Name one value of yours and one small way to act on it today.",
+        "close": "Other people's paths can inspire you without replacing yours."
+      },
+      "takeaway": { "en": "Start from your own values, not from comparison.", "hi": "तुलना से नहीं, अपने मूल्यों से शुरू करें।" },
+      "badge": "Own path",
+      "exercise": {
+        "id": "X06", "prompt": "When you catch yourself comparing, which question turns you back to your own path?",
+        "choices": [
+          { "id": "a", "text": "Which of my own values can I act on today?", "correct": true, "feedback": "That question moves you from comparison to a concrete step of your own." },
+          { "id": "b", "text": "How can I copy exactly what they did?", "feedback": "Learning from others is fine, but copying without asking what fits you is what the verse cautions against." },
+          { "id": "c", "text": "Who is winning right now?", "feedback": "Ranking keeps attention outside you. The verse points attention back to your own duty and values." }
+        ],
+        "reflectionPrompt": "Which of your values would you like to act on this week?",
+        "reflectionShort": "A value to act on"
+      },
+      "editorialStatus": "draft-unreviewed", "rightsStatus": "placeholder", "captionLanguages": ["en"]
+    },
+    {
+      "id": "L07", "sequenceIndex": 7, "verseId": "BG-12-13", "durationSeconds": 96, "artwork": "rose",
+      "title": { "en": "Care without clinging", "hi": "बिना आसक्ति के करुणा" },
+      "lifeQuestion": { "en": "How can I be kind to people without losing myself?", "hi": "मैं खुद को खोए बिना लोगों के प्रति दयालु कैसे रहूँ?" },
+      "objective": "Learner can describe one way to act with compassion while keeping a healthy boundary.",
+      "contextNote": "Chapter 12 describes the qualities of a devoted person. This lesson focuses on friendliness and compassion, and is not advice for situations involving abuse or harm.",
+      "keyTerms": [{ "term": "maitra", "meaning": "friendly, kind" }, { "term": "karuṇā", "meaning": "compassion" }],
+      "narration": {
+        "coldOpen": "A relative keeps asking for help, and you feel kindness and exhaustion at the same time.",
+        "context": "Krishna describes a person who is friendly and compassionate, and free of possessiveness and ego.",
+        "explain": "The verse pairs kindness with being free of possessiveness. Care is meant to be generous, not controlling, and it does not require erasing yourself.",
+        "apply": "An application: ask what kind action I can offer that is also sustainable for me. This is one reading, and every relationship is different.",
+        "practice": "Think of one person and name one caring act you can offer and one limit you need.",
+        "close": "Compassion and boundaries can live together. If a situation feels unsafe, please seek trusted local support."
+      },
+      "takeaway": { "en": "Kindness can be generous and still have limits.", "hi": "करुणा उदार भी हो सकती है और सीमाओं के साथ भी।" },
+      "badge": "Kind heart",
+      "exercise": {
+        "id": "X07", "prompt": "Which is closest to care without clinging?",
+        "choices": [
+          { "id": "a", "text": "Helping in a way that is sustainable for both of us", "correct": true, "feedback": "Care that lasts usually respects both people's needs." },
+          { "id": "b", "text": "Saying yes to everything so nobody is upset", "feedback": "Constant yes can turn into resentment. The verse pairs compassion with freedom from possessiveness, which includes freedom from people-pleasing." },
+          { "id": "c", "text": "Withdrawing completely to avoid any conflict", "feedback": "The verse speaks of friendliness and compassion, so complete withdrawal is not what it describes." }
+        ],
+        "reflectionPrompt": "Where could you offer care and also name a limit this week?",
+        "reflectionShort": "Care with a limit"
+      },
+      "editorialStatus": "draft-unreviewed", "rightsStatus": "placeholder", "captionLanguages": ["en"]
+    },
+    {
+      "id": "L08", "sequenceIndex": 8, "verseId": "BG-9-22", "durationSeconds": 104, "artwork": "gold",
+      "title": { "en": "Remembrance in ordinary moments", "hi": "साधारण क्षणों में स्मरण" },
+      "lifeQuestion": { "en": "How can devotion fit into a busy day?", "hi": "व्यस्त दिन में भक्ति कैसे समा सकती है?" },
+      "objective": "Learner can name one everyday moment to use as a cue for remembrance.",
+      "contextNote": "Chapter 9 speaks of devotion directly. Devotional practice differs across traditions; this lesson does not prescribe any ritual as required.",
+      "keyTerms": [{ "term": "ananya", "meaning": "undivided, one-pointed" }, { "term": "yoga-kṣema", "meaning": "securing what is lacking and protecting what is held" }],
+      "narration": {
+        "coldOpen": "Your day is packed, and prayer or reflection keeps slipping to the end of the list.",
+        "context": "Krishna speaks of those who remember him with undivided devotion, and promises to care for their needs.",
+        "explain": "The verse speaks of steady remembrance and of being cared for. Traditions understand that care and that remembrance in different ways, and this lesson does not settle those differences.",
+        "apply": "An application: attach a moment of remembrance to something you already do, like the first sip of tea or a walk. Keep it simple.",
+        "practice": "Pick one daily moment to pause and remember, in your own way.",
+        "close": "Devotion can be small, regular and woven into the day."
+      },
+      "takeaway": { "en": "Tie a moment of remembrance to something you already do.", "hi": "जो आप पहले से करते हैं, उससे स्मरण का एक क्षण जोड़ें।" },
+      "badge": "Quiet remembrance",
+      "exercise": {
+        "id": "X08", "prompt": "Which everyday cue could you use to pause and remember?",
+        "choices": [
+          { "id": "a", "text": "Something I already do daily, like the first sip of tea", "correct": true, "feedback": "Linking a new habit to an existing one makes it easier to keep." },
+          { "id": "b", "text": "Only a long ritual once a week", "feedback": "Longer rituals are meaningful for many people, but the verse speaks of steady remembrance, which small daily cues can support." },
+          { "id": "c", "text": "I'm not sure yet", "feedback": "That is perfectly fine. You can explore what works for you over the coming days." }
+        ],
+        "reflectionPrompt": "Which daily moment might become your cue for remembrance?",
+        "reflectionShort": "Your cue for remembrance"
+      },
+      "editorialStatus": "draft-unreviewed", "rightsStatus": "placeholder", "captionLanguages": ["en"]
+    },
+    {
+      "id": "L09", "sequenceIndex": 9, "verseId": "BG-6-17", "durationSeconds": 92, "artwork": "teal",
+      "title": { "en": "Balance in a busy life", "hi": "व्यस्त जीवन में संतुलन" },
+      "lifeQuestion": { "en": "How do I keep going without burning out?", "hi": "थककर टूटे बिना मैं आगे कैसे बढ़ता रहूँ?" },
+      "objective": "Learner can identify one area of daily rhythm to bring closer to balance.",
+      "contextNote": "This lesson is not medical advice. If you feel persistently exhausted or unwell, please speak with a qualified professional.",
+      "keyTerms": [{ "term": "yukta", "meaning": "suitable, balanced, well-measured" }],
+      "narration": {
+        "coldOpen": "You push through late nights and skipped meals, and wonder why everything feels heavy.",
+        "context": "In Chapter 6, Krishna speaks about practice that works in daily life, not in extremes.",
+        "explain": "The verse describes balance in eating, recreation, effort and sleep, and says such balance eases sorrow. It is about a sustainable rhythm, not perfection.",
+        "apply": "An application: pick one area, like sleep or rest, and move it one small step toward balance this week.",
+        "practice": "Choose one small change to your daily rhythm and decide when to try it.",
+        "close": "A steady rhythm supports everything else. This is education, not medical advice."
+      },
+      "takeaway": { "en": "Small, steady balance beats heroic extremes.", "hi": "छोटा, स्थिर संतुलन वीरतापूर्ण अतियों से बेहतर है।" },
+      "badge": "Steady rhythm",
+      "exercise": {
+        "id": "X09", "prompt": "Which change fits the verse best?",
+        "choices": [
+          { "id": "a", "text": "One small step toward a more balanced routine", "correct": true, "feedback": "Small, sustainable changes fit the verse's emphasis on measured balance." },
+          { "id": "b", "text": "Overhauling everything overnight", "feedback": "Sudden extremes are hard to keep. The verse favours a measured rhythm." },
+          { "id": "c", "text": "Ignoring rest until the work is done", "feedback": "The verse includes rest and sleep in the picture of balance." }
+        ],
+        "reflectionPrompt": "Which small part of your rhythm would you like to balance this week?",
+        "reflectionShort": "One rhythm to balance"
+      },
+      "editorialStatus": "draft-unreviewed", "rightsStatus": "placeholder", "captionLanguages": ["en"]
+    },
+    {
+      "id": "L10", "sequenceIndex": 10, "verseId": "BG-2-22", "durationSeconds": 106, "artwork": "indigo",
+      "title": { "en": "Change, endings and new beginnings", "hi": "परिवर्तन, अंत और नई शुरुआत" },
+      "lifeQuestion": { "en": "How do I face change and loss with some steadiness?", "hi": "परिवर्तन और हानि का सामना मैं कुछ स्थिरता के साथ कैसे करूँ?" },
+      "objective": "Learner can describe how the verse frames change, and notice their own response to it.",
+      "contextNote": "Handle with care. This verse is read in many ways and is not a formula for consoling grief. If you are grieving or in distress, please reach out to people you trust or to a qualified local support service.",
+      "keyTerms": [{ "term": "dehī", "meaning": "the embodied one, the self within the body" }],
+      "narration": {
+        "coldOpen": "Something you relied on has ended, and the ground feels unsteady.",
+        "context": "Krishna speaks to Arjuna about the self that continues through change, using the image of changing clothes.",
+        "explain": "The verse offers an image of continuity through change. Traditions read it in different ways, and it is not meant to hurry anyone past their own grief.",
+        "apply": "An application, and only one of many: allow yourself to feel the change, and look for one thing in you that remains steady.",
+        "practice": "Name one thing that is changing for you, and one thing that feels steady.",
+        "close": "You do not have to rush. If this is heavy, reach out to people you trust or a qualified support service."
+      },
+      "takeaway": { "en": "Change is real, and you may move through it at your own pace.", "hi": "परिवर्तन सच है, और आप उसे अपनी गति से पार कर सकते हैं।" },
+      "badge": "Through change",
+      "exercise": {
+        "id": "X10", "prompt": "When facing change, which response respects both the verse and your feelings?",
+        "choices": [
+          { "id": "a", "text": "Allow the feeling, and look for something steady in me", "correct": true, "feedback": "This holds the feeling and the verse's image of continuity together, at your own pace." },
+          { "id": "b", "text": "Tell myself I should not feel sad at all", "feedback": "The verse does not ask you to skip your feelings. Grief and loss are real." },
+          { "id": "c", "text": "I'm not sure", "feedback": "That is a very honest place to be. There is no rush." }
+        ],
+        "reflectionPrompt": "What feels steady in you right now, even while things change?",
+        "reflectionShort": "What feels steady now"
+      },
+      "editorialStatus": "draft-unreviewed", "rightsStatus": "placeholder", "captionLanguages": ["en"]
+    }
+  ]
+}

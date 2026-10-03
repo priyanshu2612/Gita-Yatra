@@ -1,0 +1,210 @@
+{
+  "version": 1,
+  "note": "Placeholder Bhakti Gyan library. Scripts are unreviewed drafts; credits are placeholders. Five episodes across different themes are free.",
+  "collections": [
+    { "id": "C1", "artwork": "saffron", "title": { "en": "Work and Dharma", "hi": "कर्म और धर्म" }, "question": { "en": "How do I act well when results are uncertain?", "hi": "जब नतीजे अनिश्चित हों तो मैं अच्छे से कर्म कैसे करूँ?" }, "guardrail": "Does not claim the Gita says to tolerate exploitation or to abandon material responsibilities.", "episodeIds": ["E01", "E02"] },
+    { "id": "C2", "artwork": "teal", "title": { "en": "Steadiness in Stress", "hi": "तनाव में स्थिरता" }, "question": { "en": "How do I pause before reacting?", "hi": "प्रतिक्रिया देने से पहले मैं ठहरना कैसे सीखूँ?" }, "guardrail": "Not mental-health treatment. Crisis-related themes include support guidance.", "episodeIds": ["E03", "E04"] },
+    { "id": "C3", "artwork": "rose", "title": { "en": "Relationships and Family", "hi": "रिश्ते और परिवार" }, "question": { "en": "How can I act with care while holding boundaries?", "hi": "सीमाएँ रखते हुए मैं परवाह से कैसे पेश आऊँ?" }, "guardrail": "No one-size-fits-all advice about abuse, marriage or family duty.", "episodeIds": ["E05", "E06"] },
+    { "id": "C4", "artwork": "indigo", "title": { "en": "Purpose and Self-Knowledge", "hi": "उद्देश्य और आत्म-ज्ञान" }, "question": { "en": "Who am I beyond roles and outcomes?", "hi": "भूमिकाओं और नतीजों से परे मैं कौन हूँ?" }, "guardrail": "Presents interpretive diversity and separates philosophy from established fact.", "episodeIds": ["E07", "E08"] },
+    { "id": "C5", "artwork": "gold", "title": { "en": "Bhakti and Daily Practice", "hi": "भक्ति और दैनिक साधना" }, "question": { "en": "What does devotion look like in daily life?", "hi": "रोज़मर्रा के जीवन में भक्ति कैसी दिखती है?" }, "guardrail": "Respects traditions and does not prescribe ritual as a universal requirement.", "episodeIds": ["E09", "E10"] },
+    { "id": "C6", "artwork": "saffron", "title": { "en": "Stories and Context", "hi": "कथाएँ और संदर्भ" }, "question": { "en": "What is happening in the Gita's dialogue?", "hi": "गीता के संवाद में क्या घट रहा है?" }, "guardrail": "Cites sources and does not present contested details as settled.", "episodeIds": ["E11", "E12"] }
+  ],
+  "episodes": [
+    {
+      "id": "E01", "collectionId": "C1", "format": "shlok", "durationSeconds": 240, "previewSeconds": 70, "free": true, "artwork": "saffron",
+      "title": { "en": "Doing your part, leaving the rest", "hi": "अपना हिस्सा निभाएँ, बाकी छोड़ें" },
+      "synopsis": "A practical look at effort and outcome when a deadline or decision is out of your hands.",
+      "sourceVerses": ["Bhagavad Gita 2.47"], "verseId": "BG-2-47",
+      "credit": "Placeholder voice and script (internal demo)",
+      "narration": {
+        "coldOpen": "You sent the proposal. Now you wait, and waiting is hard.",
+        "context": "Krishna's words to Arjuna in Chapter 2 separate the doing from the result.",
+        "explain": "The verse places your claim in the action. The result depends on many things. Both are real, and only one is fully yours.",
+        "apply": "An application: write down what you did, and close the tab. Return to the next task.",
+        "practice": "Optional: pause for one slow breath and name the next task.",
+        "close": "Source: Bhagavad Gita 2.47. Up next: Work and Dharma, part two."
+      },
+      "editorialStatus": "draft-unreviewed", "rightsStatus": "placeholder", "captionLanguages": ["en"]
+    },
+    {
+      "id": "E02", "collectionId": "C1", "format": "reflection", "durationSeconds": 420, "previewSeconds": 66, "free": false, "artwork": "saffron",
+      "title": { "en": "Ambition with a conscience", "hi": "विवेक के साथ महत्वाकांक्षा" },
+      "synopsis": "A guided reflection on ethical ambition: wanting to grow without losing your values.",
+      "sourceVerses": ["Bhagavad Gita 2.47", "Bhagavad Gita 2.48"], "verseId": "BG-2-48",
+      "credit": "Placeholder voice and script (internal demo)",
+      "narration": {
+        "coldOpen": "A shortcut would get you ahead this week. You hesitate.",
+        "context": "The teaching on steady action in Chapter 2 is not an argument for passivity or for any result at any cost.",
+        "explain": "Evenness in success and failure can also mean asking whether the way you seek success is one you can stand behind.",
+        "apply": "An application: name one value you will not trade for a result.",
+        "practice": "Take a minute to write that value down where you will see it.",
+        "close": "Source: Bhagavad Gita 2.47 to 2.48. Different traditions read these verses differently."
+      },
+      "editorialStatus": "draft-unreviewed", "rightsStatus": "placeholder", "captionLanguages": ["en"]
+    },
+    {
+      "id": "E03", "collectionId": "C2", "format": "reflection", "durationSeconds": 300, "previewSeconds": 64, "free": true, "artwork": "teal",
+      "title": { "en": "The one-breath pause", "hi": "एक साँस का ठहराव" },
+      "synopsis": "A short guided pause for the moment before you react.",
+      "sourceVerses": ["Bhagavad Gita 2.14"], "verseId": "BG-2-14",
+      "credit": "Placeholder voice and script (internal demo)",
+      "contentNote": "Educational and reflective content, not mental-health care. If you are in distress, please contact a trusted person or a local support service.",
+      "narration": {
+        "coldOpen": "Someone says something sharp, and the reply is already in your mouth.",
+        "context": "Krishna tells Arjuna that feelings of heat and cold, pleasure and pain arrive and depart.",
+        "explain": "If a feeling will pass, you have room to choose what you do before it does.",
+        "apply": "An application: take one full breath before replying. You can still say the same thing afterward.",
+        "practice": "Breathe in slowly, breathe out slowly, then decide.",
+        "close": "Source: Bhagavad Gita 2.14. This is not a substitute for professional support."
+      },
+      "editorialStatus": "draft-unreviewed", "rightsStatus": "placeholder", "captionLanguages": ["en"]
+    },
+    {
+      "id": "E04", "collectionId": "C2", "format": "story", "durationSeconds": 540, "previewSeconds": 72, "free": false, "artwork": "teal",
+      "title": { "en": "Arjuna's overwhelm", "hi": "अर्जुन की व्याकुलता" },
+      "synopsis": "The moment Arjuna puts down his bow, and what the dialogue does with it.",
+      "sourceVerses": ["Bhagavad Gita 1.28 to 1.30", "Bhagavad Gita 2.1 to 2.3"],
+      "credit": "Placeholder voice and script (internal demo)",
+      "contentNote": "Discusses overwhelm and despair in a reflective way; not mental-health care.",
+      "narration": {
+        "coldOpen": "Sometimes the moment arrives and your hands will not move.",
+        "context": "The Gita opens with Arjuna, between two armies, overcome by what he sees and what he fears.",
+        "explain": "The teaching that follows begins with a person in distress, not a person with all the answers.",
+        "apply": "An application: a hard moment does not mean you have failed at the path. It may be where the path begins.",
+        "practice": "Optional: recall a time you felt overwhelmed and what helped.",
+        "close": "Source: Bhagavad Gita, Chapter 1 and the start of Chapter 2. Readings vary."
+      },
+      "editorialStatus": "draft-unreviewed", "rightsStatus": "placeholder", "captionLanguages": ["en"]
+    },
+    {
+      "id": "E05", "collectionId": "C3", "format": "shlok", "durationSeconds": 330, "previewSeconds": 68, "free": true, "artwork": "rose",
+      "title": { "en": "Kind, and still free", "hi": "दयालु, फिर भी स्वतंत्र" },
+      "synopsis": "Holding compassion and boundaries together in a family setting.",
+      "sourceVerses": ["Bhagavad Gita 12.13"], "verseId": "BG-12-13",
+      "credit": "Placeholder voice and script (internal demo)",
+      "contentNote": "General reflection only. It is not advice about abuse, marriage or family obligations. If you are unsafe, please seek trusted local support.",
+      "narration": {
+        "coldOpen": "You love your family and you are also tired.",
+        "context": "Chapter 12 describes qualities such as friendliness and compassion.",
+        "explain": "The verse pairs care with freedom from possessiveness. Care that does not grip can be easier to sustain.",
+        "apply": "An application: offer what you can give freely, and be honest about what you cannot.",
+        "practice": "Optional: think of one loving limit you could name this week.",
+        "close": "Source: Bhagavad Gita 12.13. Every family and situation is different."
+      },
+      "editorialStatus": "draft-unreviewed", "rightsStatus": "placeholder", "captionLanguages": ["en"]
+    },
+    {
+      "id": "E06", "collectionId": "C3", "format": "reflection", "durationSeconds": 450, "previewSeconds": 66, "free": false, "artwork": "rose",
+      "title": { "en": "Disagreeing without contempt", "hi": "तिरस्कार के बिना असहमति" },
+      "synopsis": "A reflection on holding a different view with someone you care about.",
+      "sourceVerses": ["Bhagavad Gita 12.13"], "verseId": "BG-12-13",
+      "credit": "Placeholder voice and script (internal demo)",
+      "narration": {
+        "coldOpen": "You disagree with someone you love, and the conversation is getting hot.",
+        "context": "The same verse on friendliness speaks of being free from hatred toward any being.",
+        "explain": "You can hold a firm view without turning the person into an enemy.",
+        "apply": "An application: say what you need, and ask what they need, before you argue the point.",
+        "practice": "Optional: rehearse one sentence that states your view kindly.",
+        "close": "Source: Bhagavad Gita 12.13. Disagreements in unsafe situations need support beyond reflection."
+      },
+      "editorialStatus": "draft-unreviewed", "rightsStatus": "placeholder", "captionLanguages": ["en"]
+    },
+    {
+      "id": "E07", "collectionId": "C4", "format": "shlok", "durationSeconds": 360, "previewSeconds": 70, "free": true, "artwork": "indigo",
+      "title": { "en": "More than my roles", "hi": "मेरी भूमिकाओं से अधिक" },
+      "synopsis": "A gentle look at identity when titles and outcomes are stripped away.",
+      "sourceVerses": ["Bhagavad Gita 2.22"], "verseId": "BG-2-22",
+      "credit": "Placeholder voice and script (internal demo)",
+      "contentNote": "This verse is read in many traditions and ways; this episode offers one reflective reading.",
+      "narration": {
+        "coldOpen": "Without your job title, who are you?",
+        "context": "In Chapter 2, Krishna speaks of the self that continues through change.",
+        "explain": "Traditions understand the self in different ways. The verse invites you to ask what remains when roles change.",
+        "apply": "An application, and only one: notice a quality in you that stays the same across your roles.",
+        "practice": "Optional: name one such quality.",
+        "close": "Source: Bhagavad Gita 2.22. Interpretations vary across traditions."
+      },
+      "editorialStatus": "draft-unreviewed", "rightsStatus": "placeholder", "captionLanguages": ["en"]
+    },
+    {
+      "id": "E08", "collectionId": "C4", "format": "reflection", "durationSeconds": 480, "previewSeconds": 66, "free": false, "artwork": "indigo",
+      "title": { "en": "Choosing the next right action", "hi": "अगला सही कदम चुनना" },
+      "synopsis": "A guided reflection for moments when purpose feels unclear.",
+      "sourceVerses": ["Bhagavad Gita 3.35"], "verseId": "BG-3-35",
+      "credit": "Placeholder voice and script (internal demo)",
+      "narration": {
+        "coldOpen": "You do not know the big plan, but you need to decide what to do today.",
+        "context": "Svadharma, one's own fitting path, is read in several ways across traditions.",
+        "explain": "A large purpose can rest on small, honest steps you can see from where you stand.",
+        "apply": "An application: ask which action today fits my values and my situation.",
+        "practice": "Write one action, and when you will do it.",
+        "close": "Source: Bhagavad Gita 3.35. This is one reading among several."
+      },
+      "editorialStatus": "draft-unreviewed", "rightsStatus": "placeholder", "captionLanguages": ["en"]
+    },
+    {
+      "id": "E09", "collectionId": "C5", "format": "shlok", "durationSeconds": 270, "previewSeconds": 66, "free": true, "artwork": "gold",
+      "title": { "en": "A small offering each day", "hi": "रोज़ एक छोटा अर्पण" },
+      "synopsis": "Simple ways to make ordinary routines a space for gratitude and remembrance.",
+      "sourceVerses": ["Bhagavad Gita 9.22"], "verseId": "BG-9-22",
+      "credit": "Placeholder voice and script (internal demo)",
+      "narration": {
+        "coldOpen": "The day starts, and it is already full.",
+        "context": "Chapter 9 speaks of steady remembrance in devotion.",
+        "explain": "Traditions practise devotion in many ways. This episode does not prescribe a ritual, only a small habit of remembering.",
+        "apply": "An application: offer one moment of thanks at a routine point in your day.",
+        "practice": "Optional: choose the moment and say thanks in your own words.",
+        "close": "Source: Bhagavad Gita 9.22. Practices differ across families and traditions."
+      },
+      "editorialStatus": "draft-unreviewed", "rightsStatus": "placeholder", "captionLanguages": ["en"]
+    },
+    {
+      "id": "E10", "collectionId": "C5", "format": "reflection", "durationSeconds": 600, "previewSeconds": 66, "free": false, "artwork": "gold",
+      "title": { "en": "Gratitude as practice", "hi": "कृतज्ञता एक साधना के रूप में" },
+      "synopsis": "A guided reflection on making gratitude a steady habit.",
+      "sourceVerses": ["Bhagavad Gita 9.22"], "verseId": "BG-9-22",
+      "credit": "Placeholder voice and script (internal demo)",
+      "narration": {
+        "coldOpen": "It is easy to be thankful on good days. Harder on the rest.",
+        "context": "The verse speaks of steady remembrance rather than occasional intensity.",
+        "explain": "A small practice repeated often can hold you on the difficult days too.",
+        "apply": "An application: end the day by naming one thing you are thankful for.",
+        "practice": "Name it now, silently or aloud.",
+        "close": "Source: Bhagavad Gita 9.22. Practices vary across traditions."
+      },
+      "editorialStatus": "draft-unreviewed", "rightsStatus": "placeholder", "captionLanguages": ["en"]
+    },
+    {
+      "id": "E11", "collectionId": "C6", "format": "story", "durationSeconds": 660, "previewSeconds": 72, "free": false, "artwork": "saffron",
+      "title": { "en": "The setting at Kurukshetra", "hi": "कुरुक्षेत्र की पृष्ठभूमि" },
+      "synopsis": "Who is speaking to whom, and why, at the start of the Gita.",
+      "sourceVerses": ["Bhagavad Gita 1.1", "Bhagavad Gita 1.20 to 1.23"],
+      "credit": "Placeholder voice and script (internal demo)",
+      "narration": {
+        "coldOpen": "Imagine two armies facing each other, and a chariot stopping between them.",
+        "context": "The Gita is presented as a dialogue within the larger epic, the Mahabharata.",
+        "explain": "Knowing the setting helps you read the teaching as an answer to a person in a particular moment.",
+        "apply": "An application: read any verse by asking who is speaking, to whom, and why.",
+        "practice": "Optional: recall the last time a piece of advice only made sense once you knew the situation.",
+        "close": "Source: Bhagavad Gita, Chapter 1. Scholars and traditions differ on many background details."
+      },
+      "editorialStatus": "draft-unreviewed", "rightsStatus": "placeholder", "captionLanguages": ["en"]
+    },
+    {
+      "id": "E12", "collectionId": "C6", "format": "story", "durationSeconds": 720, "previewSeconds": 70, "free": false, "artwork": "saffron",
+      "title": { "en": "Why the Gita has many readings", "hi": "गीता के अनेक अर्थ क्यों हैं" },
+      "synopsis": "How different traditions and teachers have read the same verses.",
+      "sourceVerses": ["Bhagavad Gita, various"],
+      "credit": "Placeholder voice and script (internal demo)",
+      "narration": {
+        "coldOpen": "Two thoughtful people read the same verse and come away with different meanings.",
+        "context": "Over centuries, many teachers and traditions have written commentaries on the Gita.",
+        "explain": "Different readings can reflect different questions and traditions, not necessarily a mistake on one side.",
+        "apply": "An application: when you meet a reading that differs from yours, ask what question it is answering.",
+        "practice": "Optional: note one idea you want to explore further in a trusted source.",
+        "close": "Source: general introduction; specific commentaries to be credited in the final edition."
+      },
+      "editorialStatus": "draft-unreviewed", "rightsStatus": "placeholder", "captionLanguages": ["en"]
+    }
+  ]
+}
