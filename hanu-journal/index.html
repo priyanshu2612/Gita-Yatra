@@ -114,6 +114,15 @@ textarea.fld.tall{min-height:220px}
 @keyframes sway{from{transform:rotate(-5deg)}to{transform:rotate(5deg)}}
 .treeName{text-align:center;font-weight:800;font-size:15px;margin-top:-4px}
 .treeName small{display:block;color:var(--sub);font-weight:500;font-size:12px}
+.tree.t3d{width:auto;height:380px;margin:10px -4px 0;border-radius:28px;overflow:hidden;background:linear-gradient(#B3A6CC,#F2D9CC 60%,#79A847 60%)}
+.tree.t3d.on>img,.tree.t3d.on>.cl{display:none}
+.tree.t3d canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab}
+.tree.t3d .t3hint{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);z-index:2;background:#fffd;color:var(--ink);font-size:12px;font-weight:700;padding:6px 12px;border-radius:99px;pointer-events:none;white-space:nowrap;transition:opacity .6s;opacity:0}
+.tree.t3d.on .t3hint{opacity:1;animation:t3h 1s 4s forwards}
+@keyframes t3h{to{opacity:0}}
+.tmood{display:flex;gap:10px;align-items:center;background:var(--grey);border-radius:20px;padding:10px 14px;margin:12px 0 4px}
+.tmood b{font-size:13.5px;display:block}.tmood span{font-size:12px;color:var(--sub);display:block;line-height:1.35}
+.tmood .bar{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-size:22px;background:#fff}
 .backm{display:flex;justify-content:center;margin-top:10px}
 
 .ent{display:flex;gap:12px;align-items:flex-start;margin-bottom:10px;width:100%;text-align:left}
@@ -1177,12 +1186,30 @@ function vJournal(){
   <div class="hero ${h.k}"><div class="top"><div class="face"><img src="${IMG(h.face)}" alt="Hanu"></div><div class="say">${h.t}<small>${h.s}</small></div></div>
   <div class="btns"><button class="pb white" data-act="write">${wt?'Write more':'Write today'}</button><button class="pb white" data-act="write" data-photo="1">Add a photo</button></div></div>`:'')+`
   <div class="sec"><div class="tnav"><button class="x" data-act="mprev" aria-label="Previous month">${ICO.l}</button><h3>${MON[jm.m]}${jm.y!==TODAY.getFullYear()?' '+jm.y:''}'s tree</h3><button class="x" data-act="mnext" aria-label="Next month" ${cur?'disabled':''}>${ICO.r}</button></div>
-  <div class="tree"><img src="${IMG(treeImg(jm.m))}" alt="">${clusters}</div>
+  <div class="tree t3d" id="t3d"><img src="${IMG(treeImg(jm.m))}" alt="">${clusters}<span class="t3hint">Drag to look around · pinch to zoom</span></div>
   <div class="treeName">“${esc(name)}”<small>${ents.length} note${ents.length===1?'':'s'} on ${days.length} day${days.length===1?'':'s'}</small></div>
+  ${treeMood(ents.length,cur)}
   <div class="backm"><button class="pb grey sm" data-act="trees">All trees</button>${cur?'':'<button class="pb sm" style="margin-left:8px" data-act="mtoday">Back to this month</button>'}</div></div>
   <div class="sec g"><div class="sh"><h3>${cur?'Recent pages':MON[jm.m]+' pages'}</h3>${ents.length>6?`<button data-act="allpages">${MORE('See all '+ents.length)}</button>`:''}</div>
   ${recent.length?recent.map(entRow).join(''):'<p class="more">No pages this month.</p>'}</div>`;
 }
+function treeMood(c,cur){
+  const st=c<4?['🥀','Tree mood: thirsty','Birds visit but fly off again. '+(4-c)+' more note'+(4-c===1?'':'s')+' and one will nest.']
+   :c<10?['🌱','Tree mood: waking up','A bird has nested and leaves are coming back. '+(10-c)+' more for flowers.']
+   :c<18?['🐦','Tree mood: happy','Flowers and butterflies are out. '+(18-c)+' more notes for full bloom.']
+   :['🌸','Tree mood: in full bloom','Every bird is home. Jai Shri Ram, mitra!'];
+  if(!cur)st[2]=st[2].replace(/\d+ more.*$/,'').trim()||st[2];
+  return `<div class="tmood"><div class="bar">${st[0]}</div><div><b>${st[1]}</b><span>${st[2]}</span></div></div>`}
+let t3load=null;
+function loadTree3D(){if(t3load)return t3load;const add=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s)});
+  t3load=(window.THREE?Promise.resolve():add('vendor/three.min.js')).then(()=>window.Tree3D||add('tree3d.js'));return t3load}
+function mountTree3D(){const el=$('#t3d');if(!el)return;
+  const ents=monthEntries(jm.y,jm.m),by={};ents.forEach(e=>by[e.date]=(by[e.date]||0)+1);
+  const days=Object.keys(by).sort().map(k=>({k,d:parse(k).getDate(),n:by[k]}));
+  const c=ents.length,hanu=IMG(outfitImg()||(c<4?'hanu_write':'hanu_cheer'));
+  loadTree3D().then(()=>{if(!el.isConnected)return;
+    try{if(window.Tree3D.mount(el,{key:jm.y+'-'+jm.m+':'+days.map(d=>d.k+'x'+d.n).join(',')+':'+hanu,count:c,days,month:jm.m,hanu,noteSrc:IMG('note_folded'),onDay:k=>openDay(k)}))el.classList.add('on')}catch(e){console.warn('3D tree off',e)}
+  }).catch(()=>{})}
 const entRow=e=>{const d=parse(e.date);return `<button class="card ent tap" data-act="open" data-id="${e.id}"><div class="d"><b>${d.getDate()}</b><span>${MON[d.getMonth()].slice(0,3)}</span></div><div class="t"><small>${e.time||''}</small>${esc(e.text)}</div>${e.photo?`<img class="ph" src="${e.photo==='sample'?IMG('scene_unlock'):e.photo}" alt="">`:''}<img class="stk" src="${IMG('st_'+e.sticker)}" alt=""></button>`};
 let draft={};
 function openWrite(photo){
@@ -1700,6 +1727,7 @@ function render(){
   $('#app .screen').scrollTop=keep;
   if(!keep)app.querySelectorAll('.cu').forEach(countUp);
   if(key==='jar')bindJar();if(key==='mood')bindMood();
+  if(key==='journal')mountTree3D();
   bindStrk();goldCheck();const w=$('#setuw'),hs=$('#hanuS');if(w&&hs&&!keep)w.scrollTop=hs.offsetTop-w.clientHeight/2+40;
 }
 function bindStrk(){const e=$('#strk');if(!e)return;e.scrollLeft=e.scrollWidth;let d=null;
