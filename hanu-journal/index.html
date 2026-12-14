@@ -1012,6 +1012,7 @@ function hanuState(){
 
 let tab='home',sub=null,jm={y:TODAY.getFullYear(),m:TODAY.getMonth()},mday=dkey(TODAY),slideT=null;
 const layer=$('#layer');
+addEventListener('error',e=>{const m=e&&e.message||'';if(!m||/ResizeObserver|^Script error/.test(m))return;try{toast('Something went wrong: '+m)}catch(_){}});
 function toast(t){layer.querySelectorAll('.toast').forEach(x=>x.remove());const el=document.createElement('div');el.className='toast';el.textContent=t;layer.appendChild(el);setTimeout(()=>el.remove(),2200)}
 function confetti(n=40){const C=['#F39A2B','#FFD15C','#E0662A','#7FA9D4','#F5865E','#8BC34A'];const ph=$('#phone');for(let i=0;i<n;i++){const c=document.createElement('i');c.className='conf';c.style.left=Math.random()*100+'%';c.style.background=C[i%6];c.style.setProperty('--dx',(Math.random()*120-60)+'px');c.style.animationDuration=(1.6+Math.random()*1.4)+'s';c.style.animationDelay=Math.random()*.4+'s';ph.appendChild(c);setTimeout(()=>c.remove(),3500)}}
 function countUp(el){const to=+el.dataset.n;let s=null;const step=t=>{s??=t;const p=Math.min(1,(t-s)/700);el.textContent=Math.round(to*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(step)};requestAnimationFrame(step)}
@@ -1298,13 +1299,20 @@ function openWrite(photo){
   ta.oninput=()=>{draft.text=ta.value;$('#wsave').disabled=!ta.value.trim();try{localStorage.setItem('hanuDraft',ta.value)}catch(_){}};
   $('#wst').onclick=ev=>{const b=ev.target.closest('[data-st]');if(!b)return;draft.sticker=b.dataset.st;$('#wst').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));b.animate([{transform:'scale(1.25)'},{transform:'scale(1)'}],{duration:250})};
   $('#wfile').onchange=ev=>{const f=ev.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>shrink(r.result,ph=>{draft.photo=ph;$('#wph').innerHTML=`<img src="${ph}" style="width:100%;border-radius:18px;margin-top:10px;animation:pop .4s" alt="">`});r.readAsDataURL(f)};
-  $('#wsave').onclick=()=>{
-    const before=streak(),had=wroteToday(),n=new Date();
-    S.entries.push({id:'e'+Date.now(),date:dkey(TODAY),time:pad(n.getHours())+':'+pad(n.getMinutes()),text:draft.text.trim(),sticker:draft.sticker,photo:draft.photo});
+  const hang=()=>{
+    // read the box itself: iOS can fill it (dictation, predictive text) without an input event
+    const txt=(ta.value||draft.text||'').trim();if(!txt){ta.focus();return}
+    let before=0,had=true,e=null;
+    try{before=streak();had=wroteToday();const n=new Date();
+      e={id:'e'+Date.now(),date:dkey(TODAY),time:pad(n.getHours())+':'+pad(n.getMinutes()),text:txt,sticker:draft.sticker||stLatest(),photo:draft.photo||null};
+      S.entries.push(e);save()}
+    catch(err){if(e)S.entries=S.entries.filter(x=>x!==e);console.error(err);toast('Hanu could not save that ('+(err&&err.message||err)+'). Your words are still here.');return}
     try{localStorage.removeItem('hanuDraft')}catch(_){}
-    save();sub=null;layer.innerHTML='';tab='journal';jm={y:TODAY.getFullYear(),m:TODAY.getMonth()};render();
-    if(!had&&!S.hideCele)celebrate(before);else toast('Hung on '+S.treeName+'. Hanu has your stone!');
+    try{sub=null;layer.innerHTML='';tab='journal';jm={y:TODAY.getFullYear(),m:TODAY.getMonth()};render();
+      if(!had&&!S.hideCele)celebrate(before);else toast('Hung on '+S.treeName+'. Hanu has your stone!')}
+    catch(err){console.error(err);layer.innerHTML='';toast('Saved. The page hit a snag: '+(err&&err.message||err))}
   };
+  $('#wsave').onclick=hang;
   if(photo)$('#wfile').click(); // same tap, so iOS Safari allows the picker
 }
 function shrink(src,cb){const im=new Image();im.onload=()=>{const c=document.createElement('canvas');const k=Math.min(1,640/im.width);c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);cb(c.toDataURL('image/jpeg',.75))};im.src=src}
@@ -1940,6 +1948,6 @@ function openAuth(mode){
 })();
 }
 </script>
-<script>(function(){if(!matchMedia('(max-width:500px)').matches)return;const z=()=>{if(scrollY||scrollX)scrollTo(0,0)};addEventListener('scroll',z,{passive:true});addEventListener('focusout',()=>setTimeout(z,60));addEventListener('resize',z);visualViewport&&visualViewport.addEventListener('resize',()=>setTimeout(z,60))})()</script>
+<script>(function(){if(!matchMedia('(max-width:500px)').matches)return;const typing=()=>{const a=document.activeElement;return !!a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)},z=()=>{if(typing())return;if(scrollY||scrollX)scrollTo(0,0)};addEventListener('scroll',z,{passive:true});addEventListener('focusout',()=>setTimeout(z,60));addEventListener('resize',z);visualViewport&&visualViewport.addEventListener('resize',()=>setTimeout(z,60))})()</script>
 </body>
 </html>
