@@ -136,12 +136,15 @@ function ensure(){
   const cam=new T.PerspectiveCamera(50,1,.1,120);
   R={canvas,renderer,cam,S:null,key:null,raf:0,last:0,orb:{th:0,ph:1.22,r:10.5,tTh:0,tPh:1.22,tR:10.5,idle:0},ptr:new Map(),moved:0,pinch:0};
   const c=canvas,o=R.orb;c.style.touchAction='none';
-  c.addEventListener('pointerdown',e=>{c.setPointerCapture(e.pointerId);R.ptr.set(e.pointerId,{x:e.clientX,y:e.clientY});R.moved=0;o.idle=0;if(R.ptr.size===2){const [a,b]=[...R.ptr.values()];R.pinch=Math.hypot(a.x-b.x,a.y-b.y)}});
+  c.addEventListener('pointerdown',e=>{c.setPointerCapture(e.pointerId);R.ptr.set(e.pointerId,{x:e.clientX,y:e.clientY});R.moved=0;R.tapOK=0;o.idle=0;if(R.ptr.size===2){const [a,b]=[...R.ptr.values()];R.pinch=Math.hypot(a.x-b.x,a.y-b.y)}});
   c.addEventListener('pointermove',e=>{const p=R.ptr.get(e.pointerId);if(!p){if(e.pointerType==='mouse'){const h=pick(e);c.style.cursor=h?'pointer':'grab'}return}
     const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;R.moved+=Math.abs(dx)+Math.abs(dy);o.idle=0;
     if(R.ptr.size===1){o.tTh-=dx*.008;o.tPh=clamp(o.tPh-dy*.005,.62,1.48)}
     else if(R.ptr.size===2){const [a,b]=[...R.ptr.values()];const d=Math.hypot(a.x-b.x,a.y-b.y);if(R.pinch)o.tR=clamp(o.tR*R.pinch/d,5.5,15);R.pinch=d}});
-  const up=e=>{const had=R.ptr.has(e.pointerId);R.ptr.delete(e.pointerId);if(R.ptr.size<2)R.pinch=0;if(had&&R.moved<8&&R.ptr.size===0)tap(e)};
+  const up=e=>{const had=R.ptr.has(e.pointerId);R.ptr.delete(e.pointerId);if(R.ptr.size<2)R.pinch=0;if(had&&R.moved<8&&R.ptr.size===0)R.tapOK=1};
+  // open the note on the click that follows the tap, not on pointerup: a sheet opened on pointerup
+  // catches that click on its backdrop and closes at once
+  c.addEventListener('click',e=>{if(R.tapOK){R.tapOK=0;tap(e)}});
   c.addEventListener('pointerup',up);c.addEventListener('pointercancel',e=>{R.ptr.delete(e.pointerId);R.pinch=0});
   c.addEventListener('wheel',e=>{e.preventDefault();o.idle=0;o.tR=clamp(o.tR*Math.exp(e.deltaY*.0012),5.5,15)},{passive:false});
   return R;
@@ -157,7 +160,8 @@ function tap(e){const S=R.S;if(!S)return;const h=pick(e);if(!h)return;const u=h.
 function dispose(S){if(!S)return;S.disp.forEach(x=>x&&x.dispose&&x.dispose())}
 function frame(ts){
   if(!R)return;if(!R.canvas.isConnected||document.hidden){R.raf=0;return}R.raf=requestAnimationFrame(frame);
-  const lay=document.getElementById('layer'),open=!!(lay&&lay.firstElementChild);R.canvas.style.visibility=open?'hidden':'';if(open)return;
+  const open=!!document.querySelector('#layer>:not(.toast),#gold,#game,#fconf'); // hide under any sheet or pop-up (toasts excepted) so iOS taps reach it
+  R.canvas.style.visibility=open?'hidden':'';if(open)return;
   if(!R.visible||!R.S)return;
   const dt=Math.min(.05,R.last?(ts-R.last)/1000:.016);R.last=ts;const now=ts/1000,S=R.S,o=R.orb,cam=R.cam;
   o.idle+=dt;if(o.idle>4&&R.ptr.size===0)o.tTh+=dt*.08;
