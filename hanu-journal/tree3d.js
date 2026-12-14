@@ -111,8 +111,16 @@ function build(opts){
   sun.shadow.mapSize.set(1024,1024);Object.assign(sun.shadow.camera,{left:-7,right:7,top:7,bottom:-7,near:1,far:30});sun.shadow.bias=-.0015;sun.shadow.radius=3;
   scene.add(sun);
 
-  const grassCol=G?col(0xAFAA6C,0x7DBA45,Math.pow(h,.7)):col(0xA9A86A,0x79A847,Math.pow(h,.7)),grassDark=G?col(0x8F8A55,0x4F9238,Math.pow(h,.7)):col(0xA09D63,0x6F9F42,Math.pow(h,.7));
-  const ground=new T.Mesh(new T.CircleGeometry(48,48),new T.MeshLambertMaterial({color:grassCol}));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
+  const grassCol=G?col(0x8FAE52,0x74B440,Math.pow(h,.7)):col(0xA9A86A,0x79A847,Math.pow(h,.7)),grassDark=G?col(0x5E8A36,0x3F8A2E,Math.pow(h,.7)):col(0xA09D63,0x6F9F42,Math.pow(h,.7));
+  let gMat=new T.MeshLambertMaterial({color:grassCol});
+  if(G){const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');const gr=rng(5);
+    x.fillStyle=grassCol.getStyle();x.fillRect(0,0,256,256);
+    const blot=(cc,n,r0,r1,a)=>{for(let i=0;i<n;i++){const px=gr()*256,py=gr()*256,rr=r0+gr()*(r1-r0);for(const [ox,oy] of [[0,0],[256,0],[-256,0],[0,256],[0,-256]]){const g2=x.createRadialGradient(px+ox,py+oy,0,px+ox,py+oy,rr);g2.addColorStop(0,cc+a+')');g2.addColorStop(1,cc+'0)');x.fillStyle=g2;x.fillRect(px+ox-rr,py+oy-rr,rr*2,rr*2)}}};
+    const dk=grassDark,lt=col(0xD2D97E,0xCDEB74,h);blot(`rgba(${dk.r*255|0},${dk.g*255|0},${dk.b*255|0},`,26,20,60,.55);blot(`rgba(${lt.r*255|0},${lt.g*255|0},${lt.b*255|0},`,22,16,50,.5);
+    // tiny clover and flower specks
+    for(let i=0;i<900;i++){x.fillStyle=gr()<.85?`rgba(${dk.r*200|0},${dk.g*230|0},${dk.b*200|0},.5)`:(h>.15?['#fff','#F8D84A','#F6A8CC'][i%3]:'#E8E2B0');x.fillRect(gr()*256,gr()*256,gr()<.8?2:3,2)}
+    const t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(14,14);t.anisotropy=4;S.disp.push(t);gMat=new T.MeshLambertMaterial({map:t})}
+  const ground=new T.Mesh(new T.CircleGeometry(48,48),gMat);ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
   // gentle hills
   const r=rng(7);
   const hillM=new T.MeshLambertMaterial({color:grassCol,flatShading:false});
@@ -143,15 +151,26 @@ function build(opts){
   // grass blades (instanced, swaying)
   const bladeG=new T.BufferGeometry();
   // both windings with an upward normal, so the back of a blade is lit like its front
-  bladeG.setAttribute('position',new T.Float32BufferAttribute([-.05,0,0, .05,0,0, 0,1,0, .05,0,0, -.05,0,0, 0,1,0],3));
+  const gd=grassDark.toArray();
+  if(!G){bladeG.setAttribute('position',new T.Float32BufferAttribute([-.05,0,0, .05,0,0, 0,1,0, .05,0,0, -.05,0,0, 0,1,0],3));
   bladeG.setAttribute('normal',new T.Float32BufferAttribute([0,1,0,0,1,0,0,1,0,0,1,0,0,1,0,0,1,0],3));
-  const gd=grassDark.toArray();bladeG.setAttribute('color',new T.Float32BufferAttribute([...gd,...gd,1,1,1,...gd,...gd,1,1,1],3));
+  bladeG.setAttribute('color',new T.Float32BufferAttribute([...gd,...gd,1,1,1,...gd,...gd,1,1,1],3));}
+  else{ // a soft curved blade: 3 tapered segments that lean forward
+    const ys=[0,.38,.72,1],ws=[.075,.062,.038,0],pos=[],nor=[],cl=[];const pt=(j,sd)=>[sd*ws[j],ys[j],.22*ys[j]*ys[j]];
+    const cAt=j=>gd.map(v=>v+(1-v)*Math.pow(ys[j],1.3));
+    const tri=(a,b,c2)=>{[a,b,c2].forEach(q=>{pos.push(...pt(q[0],q[1]));nor.push(0,1,0);cl.push(...cAt(q[0]))})};
+    for(let j=0;j<3;j++){const quad=[[j,-1],[j,1],[j+1,1],[j+1,-1]];
+      [[quad[0],quad[1],quad[2]],[quad[0],quad[2],quad[3]]].forEach(([a,b,c2])=>{tri(a,b,c2);tri(a,c2,b)})}
+    bladeG.setAttribute('position',new T.Float32BufferAttribute(pos,3));bladeG.setAttribute('normal',new T.Float32BufferAttribute(nor,3));bladeG.setAttribute('color',new T.Float32BufferAttribute(cl,3));}
   const bladeM=swayMat(new T.MeshLambertMaterial({vertexColors:true}),.16,U);
-  const NG=Math.round(G?lerp(900,3400,h):lerp(450,2400,h));
+  const NG=Math.round(G?lerp(3400,5200,h):lerp(450,2400,h));
   const grass=new T.InstancedMesh(bladeG,bladeM,NG);const M=new T.Matrix4(),Q=new T.Quaternion(),P=new T.Vector3(),SC=new T.Vector3(),E=new T.Euler();
-  const tipA=G?col(0xC9BE7C,0xA6D65A,h):col(0xBDB57A,0x93BE55,h),tipB=G?col(0xD8CB88,0xC8E870,h):col(0xCBC184,0xA9CC62,h);
-  for(let i=0;i<NG;i++){let x,z,d;do{x=(r()*2-1)*9.5;z=(r()*2-1)*9.5;d=Math.hypot(x,z)}while(d>9.5||d<.75);
-    const sh=lerp(.2,.38,h)*(.6+r()*.8)*(1-d/18);E.set((r()-.5)*.3,r()*TAU,(r()-.5)*.3);Q.setFromEuler(E);P.set(x,0,z);SC.set(1.4+r()*1.2,sh,1);
+  const tipA=G?col(0xB8CC6A,0xA6D65A,h):col(0xBDB57A,0x93BE55,h),tipB=G?col(0xD2D97E,0xCDEB74,h):col(0xCBC184,0xA9CC62,h);
+  const GR=G?12:9.5;let tx=0,tz=0,tl=0;
+  for(let i=0;i<NG;i++){let x,z,d;
+    if(G&&r()<.65){if(tl<=0){do{tx=(r()*2-1)*GR;tz=(r()*2-1)*GR}while(Math.hypot(tx,tz)>GR||Math.hypot(tx,tz)<1);tl=6+r()*10}tl--;const a=r()*TAU,rr=Math.sqrt(r())*.32;x=tx+Math.cos(a)*rr;z=tz+Math.sin(a)*rr;d=Math.hypot(x,z)}
+    else do{x=(r()*2-1)*GR;z=(r()*2-1)*GR;d=Math.hypot(x,z)}while(d>GR||d<.75);
+    const sh=(G?lerp(.32,.5,h):lerp(.2,.38,h))*(.6+r()*.8)*(1-d/(G?24:18));E.set((r()-.5)*.35,r()*TAU,(r()-.5)*.35);Q.setFromEuler(E);P.set(x,0,z);SC.set(G?1+r()*.8:1.4+r()*1.2,sh,G?sh:1);
     M.compose(P,Q,SC);grass.setMatrixAt(i,M);grass.setColorAt(i,tipA.clone().lerp(tipB,r()))}
   grass.receiveShadow=true;scene.add(grass);
 
@@ -295,7 +314,7 @@ function loadModel(n){
     const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(p,3));g.setAttribute('normal',new T.BufferAttribute(nn,3));g.setAttribute('uv',new T.BufferAttribute(uv,2));g.setIndex(new T.BufferAttribute(ix,1));
     g.computeBoundingBox();g.computeBoundingSphere();
     let tex=null;if(img){tex=new T.Texture(img);tex.encoding=T.sRGBEncoding;tex.flipY=false;tex.anisotropy=4;tex.needsUpdate=true}
-    return {g,tex,min:[mm[0],mm[1],mm[2]],max:[mm[3],mm[4],mm[5]]};
+    return {g,tex,img,min:[mm[0],mm[1],mm[2]],max:[mm[3],mm[4],mm[5]]};
   }).catch(()=>null));
 }
 // the models carry baked soft light; a little scene light on top keeps them part of the meadow
@@ -345,6 +364,8 @@ function gameify(S){
   loadModel('diya').then(m=>{if(S.dead||!m)return;const g=new T.Group();g.position.set(-1.75,0,1.85);g.rotation.y=.5;const mesh=modelMesh(m,.7,.55);g.add(mesh);sc.add(g);
     const gl=new T.Sprite(new T.SpriteMaterial({map:glowO,color:0xFFC870,transparent:true,depthWrite:false,blending:T.AdditiveBlending}));gl.position.set(0,.56,0);gl.scale.setScalar(1.3);g.add(gl);
     G.diya={g,mesh,gl,flare:0}});
+  // the journal tree itself: the same storybook model (a fuller banyan once the month is lush)
+  loadModel(h>=.55?'banyan':'tree').then(m=>{if(S.dead||!m)return;heroTree(S,m)});
   // storybook trees on the horizon (they turn to face you, so they always read as round)
   Promise.all([loadModel('tree'),loadModel('banyan')]).then(([a,b])=>{if(S.dead||!a||!b)return;
     sc.children.filter(o=>o.userData.bg).forEach(o=>{o.visible=false});
@@ -366,9 +387,43 @@ function spawnBloom(S,p){const G=S.G;
   g.add(new T.Mesh(G.stemG,G.stemM),new T.Mesh(G.bloomG[ti],G.bloomM));g.children[1].position.y=.02;g.traverse(o=>{if(o.isMesh)o.castShadow=true});
   g.scale.setScalar(.001);S.scene.add(g);const b={g,t:0,s:.9+Math.random()*.5};G.blooms.push(b);G.fx.push({kind:'bloom',b})}
 function leafBurst(S){const G=S.G,m=new T.MeshLambertMaterial({color:S.h<.2?0xC2A15A:0x8FD14F,side:T.DoubleSide}),geo=new T.PlaneGeometry(.14,.09);
-  for(let i=0;i<12;i++){const l=new T.Mesh(geo,m);const b=S.blobs[i%S.blobs.length];l.position.copy(b.p).add(new T.Vector3((Math.random()-.5)*b.s,-b.s*.5,(Math.random()-.5)*b.s));S.scene.add(l);
+  for(let i=0;i<12;i++){const l=new T.Mesh(geo,m);if(G.hero){const a=G.heroLeaf[Math.floor(Math.random()*G.heroLeaf.length)];l.position.copy(a).applyMatrix4(S.canopy.matrixWorld)}
+    else{const b=S.blobs[i%S.blobs.length];l.position.copy(b.p).add(new T.Vector3((Math.random()-.5)*b.s,-b.s*.5,(Math.random()-.5)*b.s))}S.scene.add(l);
     G.fx.push({kind:'leaf',o:l,t:0,life:3.2,sx:(Math.random()-.5)*.8,sz:(Math.random()-.5)*.8,ph:Math.random()*6})}
   G.fx.push({kind:'disp',t:0,life:3.3,list:[m,geo]})}
+/* canopy points from the model's own texture: green, front-facing vertices */
+function canopyPts(m){
+  const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');x.drawImage(m.img,0,0,128,128);const px=x.getImageData(0,0,128,128).data;
+  const P=m.g.attributes.position.array,N=m.g.attributes.normal.array,UV=m.g.attributes.uv.array,n=P.length/3;
+  const y0=m.min[1],yr=m.max[1]-y0,x0=m.min[0],xr=m.max[0]-x0;const green=[];
+  for(let i=0;i<n;i++){const u=Math.min(127,Math.floor(UV[i*2]*128)),v=Math.min(127,Math.floor(UV[i*2+1]*128));const k=(v*128+u)*4,r=px[k],g=px[k+1],b=px[k+2];
+    if(g>r*1.05&&g>b*1.15&&P[i*3+1]>y0+yr*.46)green.push(i)}
+  const NB=10,low=[],top=[];for(let b=0;b<NB;b++){low.push([]);top.push(null)}
+  green.forEach(i=>{const b=Math.min(NB-1,Math.floor((P[i*3]-x0)/xr*NB));if(!top[b]||P[i*3+1]>P[top[b]*3+1])top[b]=i;if(N[i*3+2]>.25)low[b].push(i)});
+  const anchors=[];low.forEach(L=>{if(!L.length)return;L.sort((a,b)=>P[a*3+1]-P[b*3+1]);const yMin=P[L[0]*3+1];
+    L.filter(i=>P[i*3+1]<yMin+yr*.12).slice(0,40).forEach(i=>anchors.push(new T.Vector3(P[i*3],P[i*3+1],P[i*3+2])))});
+  const perches=top.filter(i=>i!=null).map(i=>new T.Vector3(P[i*3],P[i*3+1],P[i*3+2]));
+  return {anchors,perches};
+}
+function heroTree(S,m){
+  const G=S.G,hh=S.h;const H=lerp(4.3,5.4,hh);const mesh=modelMesh(m,H,.42);
+  // a thin month looks dry and pale; it greens up as notes come in
+  const tint=col(0xD9C58E,0xFFFFFF,clamp((hh-.05)/.4,0,1));mesh.material.color.copy(tint);mesh.material.emissive.copy(tint);
+  S.tree.visible=false;S.canopy.children.forEach(o=>{if(o.isMesh)o.visible=false});
+  const hero=new T.Group();S.scene.add(hero);hero.add(S.canopy);S.canopy.add(mesh);mesh.position.y-=H*.045; // sink the model's grass base into the meadow
+  const sc=mesh.scale.x,oy=mesh.position.y,toL=v=>new T.Vector3(v.x*sc,v.y*sc+oy,v.z*sc);
+  const cp=canopyPts(m);
+  // hang the day notes from the canopy's lower edge, spread left to right
+  const A=cp.anchors.map(toL);
+  if(A.length){A.sort((a,b)=>a.x-b.x);const n=S.tags.length;
+    S.tags.forEach((piv,i)=>{const t=n>1?i/(n-1):.5;const idx=Math.round(((t*.86+.07)+((i*.618)%1-.5)*.08)*(A.length-1));const a=A[clamp(idx,0,A.length-1)];
+      piv.position.set(a.x,a.y-.05,a.z+.12)})}
+  // birds perch on the crown and follow it as the tree turns
+  const per=cp.perches.map(toL).filter((v,i,arr)=>i>0&&i<arr.length-1);
+  G.perch=per.map(l=>({l,w:new T.Vector3()}));
+  S.birds.forEach((b,i)=>{if(G.perch.length){b.perch=G.perch[(i*3+1)%G.perch.length].w}});
+  G.hero=hero;G.heroLeaf=A.length?A:[new T.Vector3(0,H*.7,0)];
+}
 const easeOutBack=t=>{const c=1.9;return 1+(c+1)*Math.pow(t-1,3)+c*Math.pow(t-1,2)};
 function gameStep(S,dt,now,cam){
   const G=S.G;if(!G)return;
@@ -394,6 +449,8 @@ function gameStep(S,dt,now,cam){
     H.g.position.y=y;H.g.rotation.y=H.yaw+spin;H.g.scale.set(sx,sy,sx);if(H.sh)H.sh.scale.setScalar(1-Math.min(.5,y*.4))}
   // diya flame breathes
   if(G.diya){const D=G.diya;D.flare*=Math.pow(.15,dt);const f=1+Math.sin(now*9)*.06+Math.sin(now*23)*.04+D.flare*1.2;D.gl.scale.setScalar(1.25*f);D.gl.material.opacity=.75+Math.sin(now*13)*.1}
+  if(G.hero){G.hero.rotation.y=Math.atan2(cam.position.x,cam.position.z);G.hero.updateMatrixWorld(true);
+    const mw=S.canopy.matrixWorld;G.perch.forEach(p=>p.w.copy(p.l).applyMatrix4(mw).add(tmpV.set(0,.06,0)))}
   // horizon trees turn to face the camera
   G.bgTrees.forEach(g=>{g.rotation.y=Math.atan2(cam.position.x-g.position.x,cam.position.z-g.position.z);g.children[0].rotation.z=Math.sin(now*.8+g.userData.ph)*.015});
   // touch point fades when the finger lifts
@@ -419,7 +476,7 @@ function gameTap(R,e){
   if(G.diya&&hit([G.diya.g])){G.diya.flare=1;spawnSparks(S,G.diya.g.position.clone().add(new T.Vector3(0,.6,0)),0xFFB54A,18);return}
   const bh=hit(S.birds.filter(b=>b.g.visible).map(b=>b.g));
   if(bh){const b=S.birds.find(x=>{let o=bh.object;while(o){if(o===x.g)return true;o=o.parent}return false});if(b&&b.state==='sit')b.t=b.sit+1;return}
-  if(hit([S.tree])){S.shake=1;leafBurst(S);S.birds.forEach(b=>{if(b.state==='sit'&&Math.random()<.7)b.t=b.sit+1});return}
+  if(hit([G.hero||S.tree])){S.shake=1;leafBurst(S);S.birds.forEach(b=>{if(b.state==='sit'&&Math.random()<.7)b.t=b.sit+1});return}
   const gp=ray.ray.intersectPlane(new T.Plane(new T.Vector3(0,1,0),0),new T.Vector3());
   if(gp&&Math.hypot(gp.x,gp.z)<9.5){spawnBloom(S,gp);spawnSparks(S,gp.clone().setY(.3),0xFFF2B0,10);S.U.rip.value.set(gp.x,gp.z,S.U.time.value,1)}
 }
