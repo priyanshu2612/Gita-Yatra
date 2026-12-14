@@ -421,7 +421,12 @@ input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;bac
 .hstk div{flex:none;width:76px;background:#F2F3F3;border-radius:18px;padding:10px 4px 8px;text-align:center}
 .hstk img{width:50px;height:50px;object-fit:contain;display:block;margin:0 auto 4px}
 .hstk b{display:block;font-size:12px;font-weight:800}.hstk span{display:block;font-size:10.5px;font-weight:600;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.hstk .lk img{filter:grayscale(1) opacity(.35)}.hstk .lk b{color:var(--sub)}
+.hstk .lk img{filter:brightness(0) opacity(.25)}
+.hstk .stq{display:grid;place-items:center;width:50px;height:50px;margin:0 auto 4px;border-radius:50%;border:2px dashed #C9CDD3;color:var(--sub);font-style:normal;font-weight:800;font-size:16px}
+.st21{background:var(--sky);border-radius:20px;padding:12px 14px;margin:0 0 14px}
+.st21 b{font-size:16px;margin-right:8px}.st21 span{font-size:12px;font-weight:700;color:var(--blue)}
+.st21b{height:8px;border-radius:4px;background:#fff;margin:8px 0;overflow:hidden}.st21b i{display:block;height:100%;background:var(--blue);border-radius:4px}
+.st21 p{margin:0;font-size:12.5px;line-height:1.45;color:var(--sub);font-weight:600}.hstk .lk b{color:var(--sub)}
 .shero .hc.jump{animation:hjump .65s cubic-bezier(.3,1.4,.5,1)}
 @keyframes hjump{0%{transform:translate(-50%,0) scale(1,1)}15%{transform:translate(-50%,3px) scale(1.12,.86)}45%{transform:translate(-50%,-30px) scale(.94,1.08) rotate(-6deg)}70%{transform:translate(-50%,0) scale(1.08,.92)}85%{transform:translate(-50%,-4px)}100%{transform:translate(-50%,0)}}
 .outbox{scrollbar-width:none}.outbox::-webkit-scrollbar{display:none}.outbox .sec{padding:8px 0 0}.outbox .card.rw{padding-left:0;padding-right:0;margin-left:0;margin-right:0;box-shadow:none}
@@ -616,7 +621,13 @@ const ICO={x:'<svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/
 const MORE=t=>`<span class="more">${t}${ICO.r}</span>`;
 let TODAY=new Date();TODAY.setHours(0,0,0,0);
 
-const STICKERS=[['laddoo','Laddoo'],['gada','Gada'],['lotus','Lotus'],['diya','Diya'],['feather','Peacock feather'],['conch','Conch'],['banana','Banana'],['mountain','Sanjeevani'],['bell','Temple bell'],['kite','Kite'],['coconut','Coconut'],['marigold','Marigold']];
+const STK21N=21;
+const STICKERS=[['laddoo','Laddoo'],['gada','Gada'],['lotus','Lotus'],['diya','Diya'],['feather','Peacock feather'],['conch','Conch'],['banana','Banana'],['mountain','Sanjeevani'],['bell','Temple bell'],['kite','Kite'],['coconut','Coconut'],['marigold','Marigold'],['ring','Ram\'s ring'],['tulsi','Tulsi'],['bow','Ram\'s bow'],['flag','Saffron flag'],['sindoor','Sindoor'],['om','Om'],['rudraksha','Rudraksha'],['kalash','Kalash'],['sun','The sun']];
+const STK21=[...STICKERS.map(([k,l])=>[k,l,true]),...Array.from({length:STK21N-STICKERS.length},(_,i)=>['soon'+(i+13),'Day '+(i+13)+' sticker',false])];
+function stDaysN(){const d=new Set();[S.entries,S.grat,S.moods,S.focus].forEach(a=>(a||[]).forEach(x=>x&&x.date&&d.add(x.date)));return d.size}
+function stOwn(){return Math.min(STK21N,Math.max(1,stDaysN()))}
+function stAvail(){return STK21.slice(0,stOwn()).filter(x=>x[2]).map(([k,l])=>[k,l])}
+function stLatest(){const a=stAvail();return a[a.length-1][0]}
 const MOODS=[['Really low','#DCE3EE'],['A bit down','#E4ECF6'],['Okay','#FBF3DA'],['Happy','#FDEBD5'],['Over the moon','#FCE0D6']];
 const REASONS=['Work','Family','Friends','Health','Sleep','Studies','Weather','Food'];
 const OUTFITS=[{id:'o5',at:5,name:'Marigold garland',img:'hanu_o5'},{id:'o10',at:10,name:'Royal gold crown',img:'hanu_o10',alt:{grat:5,focus:3}},{id:'o20',at:20,name:'Warrior cape & gada',img:'hanu_o20'},{id:'o30',at:30,name:'Sanjeevani bearer',img:'hanu_o20'},{id:'o45',at:45,name:'Lanka leap',img:'hanu_o20'},{id:'o60',at:60,name:'Panchmukhi armour',img:'hanu_o20'},{id:'o75',at:75,name:'Saffron yogi',img:'hanu_o20'},{id:'o100',at:100,name:'Ram bhakta raja',img:'hanu_o20'}];
@@ -710,7 +721,7 @@ function countUp(el){const to=+el.dataset.n;let s=null;const step=t=>{s??=t;cons
 function closeLayer(){layer.innerHTML='';render()}
 const glow=k=>{let g=0;if(S.grat.some(x=>x.date===k))g++;if(S.moods.some(x=>x.date===k))g++;if(S.focus.some(x=>x.date===k&&x.done))g++;return g};
 const diya=(on,st='',k)=>{const im=`<img class="${on?'lit':'off'}" ${st?`style="${st}"`:''} src="${IMG(on?'diya_on':'diya_off')}" alt="${on?'lit':'unlit'}">`;return k?`<span class="dy g0" data-act="daycard" data-k="${k}" title="Open this day">${im}</span>`:im};
-const stStrip=(id,sel)=>`<div class="strip" id="${id}">${STICKERS.map(([k,l])=>`<button type="button" data-st="${k}" class="${k===sel?'on':''}" title="${l}"><img src="${IMG('st_'+k)}" alt="${l}"></button>`).join('')}</div>`;
+const stStrip=(id,sel)=>`<div class="strip" id="${id}">${stAvail().map(([k,l])=>`<button type="button" data-st="${k}" class="${k===sel?'on':''}" title="${l}"><img src="${IMG('st_'+k)}" alt="${l}"></button>`).join('')}</div>`;
 const bindStrip=(id,cb)=>{const el=document.getElementById(id);if(el)el.onclick=e=>{const b=e.target.closest('[data-st]');if(!b)return;el.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));b.animate([{transform:'scale(1.25)'},{transform:'none'}],{duration:240});cb(b.dataset.st)}};
 
 const TABS=[['home','Home'],['journal','Journal'],['jar','Jar'],['mood','Mood'],['focus','Focus']];
@@ -893,19 +904,19 @@ function vHome(){
    <button class="hcard tap" data-tab="mood"><img class="ic" src="${IMG('ic_mood')}" alt=""><h4>Mood</h4><b style="font-size:19px">${ma===null?'–':MOODS[ma][0]}</b><span>${mc} check-in${mc===1?'':'s'} today</span></button>
    <button class="hcard tap" data-tab="focus"><img class="ic" src="${IMG('ic_focus')}" alt=""><h4>Focus</h4><b class="cu" data-n="${fo.length}">${fo.length}</b><span>plant${fo.length===1?'':'s'} today<br>${fm} min focused</span></button>
   </div></div>
-  ${(()=>{const c=stkCounts(),got=STICKERS.filter(([k])=>c[k]),top=[...got].sort((a,b)=>c[b[0]]-c[a[0]]).slice(0,3);
+  ${(()=>{const c=stkCounts(),own=stOwn(),got=stAvail(),top=[...got].reverse().slice(0,3);
    const ou=OUTFITS.filter(unlocked),nx=OUTFITS.find(o=>!unlocked(o)),cur=Math.max(streak(),best());
    return `<div class="sec"><div class="sh"><h3>Your collection</h3></div><div class="coll">
-   <button class="tap" data-act="stksheet"><div class="pk">${(top.length?top:STICKERS.slice(0,3)).map(([k])=>`<img src="${IMG('st_'+k)}" style="${top.length?'':'filter:grayscale(1) opacity(.4)'}" alt="">`).join('')}</div><b>Stickers</b><span>${got.length} of ${STICKERS.length} earned</span><i class="go">${ICO.r}</i></button>
+   <button class="tap" data-act="stksheet"><div class="pk">${top.map(([k])=>`<img src="${IMG('st_'+k)}" alt="">`).join('')}</div><b>Stickers</b><span>${own} of ${STK21N} earned · 21-day habit</span><i class="go">${ICO.r}</i></button>
    <button class="tap" data-act="outsheet"><div class="pk">${OUTFITS.slice(0,4).map(o=>`<img src="${IMG(o.img)}" style="${unlocked(o)?'':'filter:brightness(0) opacity(.45)'}" alt="">`).join('')}</div><b>Hanu's outfits</b><span>${ou.length} of ${OUTFITS.length} unlocked${nx?` · next in ${Math.max(1,nx.at-cur)} day${nx.at-cur===1?'':'s'}`:''}</span><i class="go">${ICO.r}</i></button>
    </div></div>`})()}
   ${gameCard()}`;
 }
 function stkCounts(){const c={};[...S.entries,...S.grat,...S.moods,...S.focus].forEach(x=>{if(x&&x.sticker)c[x.sticker]=(c[x.sticker]||0)+1});return c}
-function stkSheet(){const c=stkCounts(),got=STICKERS.filter(([k])=>c[k]).length;
+function stkSheet(){const c=stkCounts(),got=stOwn();
   layer.innerHTML=`<div class="ovl" data-act="close"><div class="box"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><h3 style="margin:0;font-size:19px">Stickers earned</h3><button class="x" data-act="close" aria-label="Close">${ICO.x}</button></div>
-  <p style="margin:0 0 14px;font-size:13px;line-height:1.45;color:var(--sub);font-weight:600">${got} of ${STICKERS.length} collected. Hanu gives you a prasad sticker each day you write.</p>
-  <div class="hstk grid">${[...STICKERS].sort((a,b)=>(c[b[0]]||0)-(c[a[0]]||0)).map(([k,l])=>`<div class="${c[k]?'':'lk'}"><img src="${IMG('st_'+k)}" alt="${l}"><b>${c[k]?'×'+c[k]:'Locked'}</b><span>${l}</span></div>`).join('')}</div></div></div>`}
+  <div class="st21"><b>${got} of ${STK21N} stickers</b><span>21 days to build a habit</span><div class="st21b"><i style="width:${got/STK21N*100}%"></i></div><p>Hanu gives you one prasad sticker for each day you show up. Collect all 21 and the habit is yours.</p></div>
+  <div class="hstk grid">${STK21.map(([k,l,art],i)=>{const on=i<got;return `<div class="${on?'':'lk'}">${art?`<img src="${IMG('st_'+k)}" alt="${l}">`:`<em class="stq">${i+1}</em>`}<b>${on&&art?(c[k]?'×'+c[k]:'New'):'Day '+(i+1)}</b><span>${on?(art?l:'Art coming'):'Locked'}</span></div>`}).join('')}</div></div></div>`}
 function outSheet(){layer.innerHTML=`<div class="ovl" data-act="close"><div class="box outbox"><div style="display:flex;justify-content:space-between;align-items:center"><h3 style="margin:0;font-size:19px">Hanu's outfits</h3><button class="x" data-act="close" aria-label="Close">${ICO.x}</button></div>${outfitsSec().replace('<div class="sh"><h3>Outfits for Hanu</h3></div>','').replace('class="sec g"','class="sec"')}</div></div>`}
 
 // journal
@@ -934,7 +945,7 @@ function vJournal(){
 const entRow=e=>{const d=parse(e.date);return `<button class="card ent tap" data-act="open" data-id="${e.id}"><div class="d"><b>${d.getDate()}</b><span>${MON[d.getMonth()].slice(0,3)}</span></div><div class="t"><small>${e.time||''}</small>${esc(e.text)}</div>${e.photo?`<img class="ph" src="${e.photo==='sample'?IMG('scene_unlock'):e.photo}" alt="">`:''}<img class="stk" src="${IMG('st_'+e.sticker)}" alt=""></button>`};
 let draft={};
 function openWrite(photo){
-  draft={text:'',sticker:STICKERS[TODAY.getDate()%12][0],photo:null};
+  draft={text:'',sticker:stLatest(),photo:null};
   sub='write';
   layer.innerHTML=`<div class="sheet">
    <div class="bar"><button class="x" data-act="close" aria-label="Close">${ICO.x}</button><b>${TODAY.getDate()} ${MON[TODAY.getMonth()]}</b><span style="width:40px"></span></div>
@@ -944,7 +955,7 @@ function openWrite(photo){
      <div id="wph"></div>
      <label class="pb grey sm" style="display:inline-flex;margin:14px 0 18px;cursor:pointer"><img src="${IMG('ic_photo')}" style="width:22px;height:22px" alt="">Add photo<input type="file" accept="image/*" id="wfile" hidden></label>
      <div class="sh"><h3 style="font-size:15px">Seal it with a prasad sticker</h3><span class="more" style="font-size:12px">Shows beside this page</span></div>
-     <div class="stgrid" id="wst">${STICKERS.map(([k,l])=>`<button data-st="${k}" class="${k===draft.sticker?'on':''}" title="${l}"><img src="${IMG('st_'+k)}" alt="${l}"></button>`).join('')}</div>
+     <div class="stgrid" id="wst">${stAvail().map(([k,l])=>`<button data-st="${k}" class="${k===draft.sticker?'on':''}" title="${l}"><img src="${IMG('st_'+k)}" alt="${l}"></button>`).join('')}</div>
      <button class="pb mid" style="display:flex;margin-top:24px" id="wsave" disabled>Hang it on the tree</button>
    </div></div>`;
   renderTabs();
@@ -1048,7 +1059,7 @@ function bindJar(){
   if(tiltOn)bindTilt();
 }
 function openGAdd(){
-  sub='write';let st=gSt;
+  sub='write';let st=stAvail().some(x=>x[0]===gSt)?gSt:stLatest();
   layer.innerHTML=`<div class="sheet">
    <div class="bar"><button class="x" data-act="close" aria-label="Close">${ICO.x}</button><b>${TODAY.getDate()} ${MON[TODAY.getMonth()]}</b><span style="width:40px"></span></div>
    <form style="padding:6px 20px" id="gform" autocomplete="off">
@@ -1107,7 +1118,7 @@ function vStreaks(){
    <div class="cal">${['M','T','W','T','F','S','S'].map(x=>`<span>${x}</span>`).join('')}${cells}</div></div>
   ${outfitsSec()}
   <div class="sec"><div class="sh"><h3>Stickers earned</h3><button data-act="profile">${MORE('See all')}</button></div>
-   <div style="display:flex;gap:10px;overflow-x:auto;scrollbar-width:none">${STICKERS.map(([k,l])=>`<div style="text-align:center;flex:none;width:64px"><img src="${IMG('st_'+k)}" style="width:56px;height:56px;${counts[k]?'':'filter:grayscale(1) opacity(.35)'}" alt="${l}"><div style="font-size:11px;font-weight:700;color:var(--sub)">×${counts[k]||0}</div></div>`).join('')}</div></div>`;
+   <div style="display:flex;gap:10px;overflow-x:auto;scrollbar-width:none">${stAvail().map(([k,l])=>`<div style="text-align:center;flex:none;width:64px"><img src="${IMG('st_'+k)}" style="width:56px;height:56px" alt="${l}"><div style="font-size:11px;font-weight:700;color:var(--sub)">×${counts[k]||0}</div></div>`).join('')}</div></div>`;
 }
 
 // mood
@@ -1474,7 +1485,7 @@ document.addEventListener('click',ev=>{
   objourney(){const P=S.profile,v=t.dataset.v;if(P.journeys.includes(v))P.journeys=P.journeys.filter(x=>x!==v);else if(P.journeys.length<3)P.journeys=[...P.journeys,v];else{toast('Up to 3 journeys. Remove one first.');return}save();render()},
   obclear(){obPad=false;render()},
   obdone(){S.onboarded=true;ob=0;obAna=null;S.wt=0;S.wtText='';S.wtId=null;save();tab='home';render()},
-  wtnext(){if(t.disabled)return;if(S.wt===0){const n=new Date(),txt=S.wtText.trim(),e=S.wtId&&S.entries.find(x=>x.id===S.wtId);if(e)e.text=txt;else{S.wtId='e'+Date.now();S.entries.push({id:S.wtId,date:dkey(TODAY),time:pad(n.getHours())+':'+pad(n.getMinutes()),text:txt,sticker:STICKERS[TODAY.getDate()%12][0],photo:null})}}S.wt++;save();render()},
+  wtnext(){if(t.disabled)return;if(S.wt===0){const n=new Date(),txt=S.wtText.trim(),e=S.wtId&&S.entries.find(x=>x.id===S.wtId);if(e)e.text=txt;else{S.wtId='e'+Date.now();S.entries.push({id:S.wtId,date:dkey(TODAY),time:pad(n.getHours())+':'+pad(n.getMinutes()),text:txt,sticker:stLatest(),photo:null})}}S.wt++;save();render()},
   wtback(){S.wt=Math.max(0,S.wt-1);save();render()},
   wtdone(){S.wt=null;S.wtText='';save();tab='home';sub=null;render();confetti(30)},
   write(){openWrite(!!t.dataset.photo)},
