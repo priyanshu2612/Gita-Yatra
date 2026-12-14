@@ -68,15 +68,15 @@ async function noteTex(noteSrc,day,n){
 function makeBird(color){
   const g=new T.Group();
   const lam=c=>new T.MeshLambertMaterial({color:c});
-  const body=new T.Mesh(new T.IcosahedronGeometry(.16,1),lam(color));body.scale.set(1,.9,1.35);g.add(body);
-  const belly=new T.Mesh(new T.IcosahedronGeometry(.12,1),lam(0xFFF3DC));belly.position.set(0,-.04,.07);belly.scale.set(1,.8,1.2);g.add(belly);
-  const head=new T.Mesh(new T.IcosahedronGeometry(.12,1),lam(color));head.position.set(0,.13,.15);g.add(head);
+  const body=new T.Mesh(new T.SphereGeometry(.16,16,12),lam(color));body.scale.set(1,.9,1.35);g.add(body);
+  const belly=new T.Mesh(new T.SphereGeometry(.12,14,10),lam(0xFFF3DC));belly.position.set(0,-.04,.07);belly.scale.set(1,.8,1.2);g.add(belly);
+  const head=new T.Mesh(new T.SphereGeometry(.12,16,12),lam(color));head.position.set(0,.13,.15);g.add(head);
   const beak=new T.Mesh(new T.ConeGeometry(.035,.09,4),lam(0xF5A623));beak.rotation.x=Math.PI/2;beak.position.set(0,.12,.28);g.add(beak);
   const eyeM=new T.MeshBasicMaterial({color:0x222222});
   [-1,1].forEach(s=>{const e=new T.Mesh(new T.SphereGeometry(.022,6,6),eyeM);e.position.set(s*.075,.16,.23);g.add(e)});
   const tail=new T.Mesh(new T.ConeGeometry(.07,.18,4),lam(color));tail.rotation.x=-Math.PI/2-.4;tail.position.set(0,.03,-.24);g.add(tail);
   const wings=[-1,1].map(s=>{const p=new T.Group();p.position.set(s*.12,.05,0);
-    const w=new T.Mesh(new T.BoxGeometry(.26,.025,.2),lam(new T.Color(color).offsetHSL(0,0,-.08)));w.position.x=s*.13;p.add(w);g.add(p);return p});
+    const w=new T.Mesh(new T.SphereGeometry(.13,12,8),lam(new T.Color(color).offsetHSL(0,0,-.08)));w.scale.set(1,.16,.75);w.position.x=s*.12;p.add(w);g.add(p);return p});
   g.userData.wings=wings;g.traverse(o=>{if(o.isMesh)o.castShadow=true});
   return g;
 }
@@ -276,7 +276,7 @@ function build(opts){
   const perches=[nestP.clone().add(new T.Vector3(0,.1,0))];
   blobs.slice(0,6).forEach(b=>perches.push(b.p.clone().add(new T.Vector3(0,b.s*.95,0))));
   tips.forEach(t=>perches.push(t.clone().add(new T.Vector3(0,.12,0))));
-  for(let i=0;i<nBirds;i++){const g=makeBird(bcol[i%bcol.length]);g.scale.setScalar(1.6);scene.add(g);
+  for(let i=0;i<nBirds;i++){const g=makeBird(bcol[i%bcol.length]);g.scale.setScalar(G?1.05:1.6);scene.add(g);
     const st={g,stay:i<stay,perch:perches[i===0?0:(1+(i*3)%(perches.length-1))],state:'away',t:-(i*2.2+.5),dur:1,from:new T.Vector3(),to:new T.Vector3(),ctl:new T.Vector3(),hop:0};
     g.position.set(30,8,-20);g.visible=false;S.birds.push(st)}
 
@@ -358,20 +358,25 @@ function gameify(S){
   S.disp.push(...G.bloomG,G.stemG,G.bloomM,G.stemM);
   // models
   const k=S.key;
-  if(S.opts.hanu3d)loadModel('hanu').then(m=>{if(S.dead)return;if(!m){S.hanuSprite();return}
-    const g=new T.Group();g.position.set(1.9,0,1.5);const mesh=modelMesh(m,1.45);g.add(mesh);sc.add(g);G.hanu={g,mesh,j:-1,hop:3+Math.random()*4,yaw:0};
-    const sh=new T.Mesh(new T.PlaneGeometry(1.1,.8),S.shM);sh.rotation.x=-Math.PI/2;sh.position.set(1.9,.03,1.5);sc.add(sh);G.hanu.sh=sh});
-  loadModel('diya').then(m=>{if(S.dead||!m)return;const g=new T.Group();g.position.set(-1.75,0,1.85);g.rotation.y=.5;const mesh=modelMesh(m,.7,.55);g.add(mesh);sc.add(g);
+  const placeHanu=(g,extra)=>{g.position.set(2.7,0,3.1);sc.add(g);G.hanu=Object.assign({g,j:-1,hop:3+Math.random()*4,yaw:0,path:[]},extra);
+    const sh=new T.Mesh(new T.PlaneGeometry(1.1,.8),S.shM);sh.rotation.x=-Math.PI/2;sh.position.set(2.7,.03,3.1);sc.add(sh);G.hanu.sh=sh};
+  const staticHanu=()=>loadModel('hanu').then(m=>{if(S.dead)return;if(!m){S.hanuSprite();return}const g=new T.Group();g.add(modelMesh(m,1.45));placeHanu(g,{})});
+  // the walking Hanu: a rigged model with a walk cycle; falls back to the still model
+  if(S.opts.hanu3d)loadWalker().then(w=>{if(S.dead)return;if(!w){staticHanu();return}
+    const g=new T.Group();g.add(w.root);const mixer=new T.AnimationMixer(w.root);const act=mixer.clipAction(w.clip);act.play();act.timeScale=0;
+    placeHanu(g,{mixer,act,walker:1})});
+  loadModel('diya').then(m=>{if(S.dead||!m)return;const g=new T.Group();g.position.set(-2.5,0,3.0);g.rotation.y=.5;const mesh=modelMesh(m,.7,.55);g.add(mesh);sc.add(g);
     const gl=new T.Sprite(new T.SpriteMaterial({map:glowO,color:0xFFC870,transparent:true,depthWrite:false,blending:T.AdditiveBlending}));gl.position.set(0,.56,0);gl.scale.setScalar(1.3);g.add(gl);
     G.diya={g,mesh,gl,flare:0}});
   // the journal tree itself: the same storybook model (a fuller banyan once the month is lush)
-  loadModel(h>=.55?'banyan':'tree').then(m=>{if(S.dead||!m)return;heroTree(S,m)});
-  // storybook trees on the horizon (they turn to face you, so they always read as round)
-  Promise.all([loadModel('tree'),loadModel('banyan')]).then(([a,b])=>{if(S.dead||!a||!b)return;
+  // every tree is the banyan model crossed three ways, so it is round from all sides
+  roundTree().then(m=>{if(S.dead||!m)return;heroTree(S,m);
     sc.children.filter(o=>o.userData.bg).forEach(o=>{o.visible=false});
-    const rr=rng(19);
-    for(let i=0;i<14;i++){const ang=i/14*TAU+rr()*.25,d=11+rr()*6;const m=i%3===1?b:a;const g=new T.Group();g.position.set(Math.cos(ang)*d,0,Math.sin(ang)*d);
-      const mesh=modelMesh(m,lerp(2.6,3.6,h)*(.85+rr()*.5),.5);if(h<.2)mesh.material.color.set(0xD8D2B0);g.add(mesh);g.userData.ph=rr()*6;sc.add(g);G.bgTrees.push(g)}
+    const rr=rng(19);const mat=new T.MeshLambertMaterial({map:m.tex,emissiveMap:m.tex,emissive:0xffffff,emissiveIntensity:.5});
+    const tint=col(0xD8CFA6,0xFFFFFF,clamp((h-.05)/.4,0,1));mat.color.copy(tint);mat.emissive.copy(tint);S.disp.push(mat);
+    for(let i=0;i<11;i++){const ang=i/11*TAU+rr()*.3,d=11.5+rr()*6;const g=new T.Group();g.position.set(Math.cos(ang)*d,0,Math.sin(ang)*d);
+      const H=lerp(2.8,3.8,h)*(.8+rr()*.5),mesh=new T.Mesh(m.g,mat);const s2=H/(m.max[1]-m.min[1]);mesh.scale.set(s2*1.2,s2,s2*1.2);mesh.position.y=-m.min[1]*s2-H*.04;
+      g.rotation.y=rr()*TAU;g.add(mesh);g.userData.ph=rr()*6;sc.add(g);G.bgTrees.push(g)}
   });
 }
 function spawnSparks(S,p,color,n){const G=S.G;const N=n||14,pos=new Float32Array(N*3),v=[];
@@ -391,35 +396,65 @@ function leafBurst(S){const G=S.G,m=new T.MeshLambertMaterial({color:S.h<.2?0xC2
     else{const b=S.blobs[i%S.blobs.length];l.position.copy(b.p).add(new T.Vector3((Math.random()-.5)*b.s,-b.s*.5,(Math.random()-.5)*b.s))}S.scene.add(l);
     G.fx.push({kind:'leaf',o:l,t:0,life:3.2,sx:(Math.random()-.5)*.8,sz:(Math.random()-.5)*.8,ph:Math.random()*6})}
   G.fx.push({kind:'disp',t:0,life:3.3,list:[m,geo]})}
-/* canopy points from the model's own texture: green, front-facing vertices */
+let WALK=null;
+function addScript(src){return new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
+function loadWalker(){return WALK||(WALK=(T.GLTFLoader?Promise.resolve():addScript('vendor/GLTFLoader.js')).then(()=>fetch('m3d/hanu_walk.json')).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>new Promise((ok,no)=>{
+    const s2=atob(j.b64),u=new Uint8Array(s2.length);for(let i=0;i<s2.length;i++)u[i]=s2.charCodeAt(i);
+    new T.GLTFLoader().parse(u.buffer,'',gl=>{
+      const root=gl.scene,clip=gl.animations[0];if(!clip){no();return}
+      // keep him walking on the spot: drop sideways/forward root motion, keep the bob
+      clip.tracks.forEach(t=>{if(/position$/.test(t.name)){const v=t.values;for(let i=3;i<v.length;i+=3){v[i]=v[0];v[i+2]=v[2]}}});
+      root.traverse(o=>{if(o.isMesh){const m0=o.material;const tex=m0&&m0.map;o.material=new T.MeshLambertMaterial({map:tex,emissiveMap:tex,emissive:tex?0xffffff:0,emissiveIntensity:.38});
+        o.castShadow=true;o.frustumCulled=false}});
+      root.updateMatrixWorld(true);
+      // size him from his skeleton (a skinned mesh's box ignores the armature's scale)
+      let y0=1e9,y1=-1e9;const v=new T.Vector3();root.traverse(o=>{if(o.isBone){o.getWorldPosition(v);y0=Math.min(y0,v.y);y1=Math.max(y1,v.y)}});
+      if(!(y1>y0)){const bb=new T.Box3().setFromObject(root);y0=bb.min.y;y1=bb.max.y}
+      const k=1.45/((y1-y0)*1.06||1);root.scale.multiplyScalar(k);root.position.y=-y0*k;
+      ok({root,clip})},no)})).catch(()=>null))}
+let ROUND=null;
+function roundTree(){return ROUND||(ROUND=loadModel('banyan').then(m=>{if(!m)return null;
+  const P=m.g.attributes.position.array,N=m.g.attributes.normal.array,UV=m.g.attributes.uv.array,I=m.g.index.array,n=P.length/3,K=3;
+  const pos=new Float32Array(n*3*K),nor=new Float32Array(n*3*K),uv=new Float32Array(n*2*K),idx=new Uint32Array(I.length*K);
+  for(let k=0;k<K;k++){const a=k*Math.PI/K,c=Math.cos(a),sn=Math.sin(a);
+    for(let i=0;i<n;i++){const x=P[i*3],y=P[i*3+1],z=P[i*3+2]*1.25,o=(k*n+i)*3;pos[o]=x*c+z*sn;pos[o+1]=y;pos[o+2]=-x*sn+z*c;
+      const nx=N[i*3],nz=N[i*3+2];nor[o]=nx*c+nz*sn;nor[o+1]=N[i*3+1];nor[o+2]=-nx*sn+nz*c;uv[(k*n+i)*2]=UV[i*2];uv[(k*n+i)*2+1]=UV[i*2+1]}
+    for(let j=0;j<I.length;j++)idx[k*I.length+j]=I[j]+k*n}
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(pos,3));g.setAttribute('normal',new T.BufferAttribute(nor,3));g.setAttribute('uv',new T.BufferAttribute(uv,2));g.setIndex(new T.BufferAttribute(idx,1));
+  g.computeBoundingBox();g.computeBoundingSphere();const bb=g.boundingBox;
+  return {g,tex:m.tex,img:m.img,min:[bb.min.x,bb.min.y,bb.min.z],max:[bb.max.x,bb.max.y,bb.max.z]};
+}))}
+/* canopy points from the model's own texture: green, outward-facing vertices, around the whole crown */
 function canopyPts(m){
   const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');x.drawImage(m.img,0,0,128,128);const px=x.getImageData(0,0,128,128).data;
   const P=m.g.attributes.position.array,N=m.g.attributes.normal.array,UV=m.g.attributes.uv.array,n=P.length/3;
   const y0=m.min[1],yr=m.max[1]-y0,x0=m.min[0],xr=m.max[0]-x0;const green=[];
   for(let i=0;i<n;i++){const u=Math.min(127,Math.floor(UV[i*2]*128)),v=Math.min(127,Math.floor(UV[i*2+1]*128));const k=(v*128+u)*4,r=px[k],g=px[k+1],b=px[k+2];
     if(g>r*1.05&&g>b*1.15&&P[i*3+1]>y0+yr*.46)green.push(i)}
-  const NB=10,low=[],top=[];for(let b=0;b<NB;b++){low.push([]);top.push(null)}
-  green.forEach(i=>{const b=Math.min(NB-1,Math.floor((P[i*3]-x0)/xr*NB));if(!top[b]||P[i*3+1]>P[top[b]*3+1])top[b]=i;if(N[i*3+2]>.25)low[b].push(i)});
+  const NB=12,low=[],top=[];for(let b=0;b<NB;b++){low.push([]);top.push(null)}
+  green.forEach(i=>{const x=P[i*3],z=P[i*3+2],rl=Math.hypot(x,z)||1;const b=Math.floor(((Math.atan2(z,x)/TAU)+1)%1*NB);
+    if(!top[b]||P[i*3+1]>P[top[b]*3+1])top[b]=i;if((N[i*3]*x+N[i*3+2]*z)/rl>.3&&rl>xr*.18)low[b].push(i)});
   const anchors=[];low.forEach(L=>{if(!L.length)return;L.sort((a,b)=>P[a*3+1]-P[b*3+1]);const yMin=P[L[0]*3+1];
-    L.filter(i=>P[i*3+1]<yMin+yr*.12).slice(0,40).forEach(i=>anchors.push(new T.Vector3(P[i*3],P[i*3+1],P[i*3+2])))});
+    const pick=L.filter(i=>P[i*3+1]<yMin+yr*.12).slice(0,40);const i=pick[Math.floor(pick.length/2)];const v=new T.Vector3(P[i*3],P[i*3+1],P[i*3+2]);v.userData=Math.atan2(v.z,v.x);anchors.push(v)});
   const perches=top.filter(i=>i!=null).map(i=>new T.Vector3(P[i*3],P[i*3+1],P[i*3+2]));
   return {anchors,perches};
 }
 function heroTree(S,m){
-  const G=S.G,hh=S.h;const H=lerp(4.3,5.4,hh);const mesh=modelMesh(m,H,.42);
+  const G=S.G,hh=S.h;const H=lerp(4.2,5.3,hh);const mesh=modelMesh(m,H,.42);
   // a thin month looks dry and pale; it greens up as notes come in
   const tint=col(0xD9C58E,0xFFFFFF,clamp((hh-.05)/.4,0,1));mesh.material.color.copy(tint);mesh.material.emissive.copy(tint);
   S.tree.visible=false;S.canopy.children.forEach(o=>{if(o.isMesh)o.visible=false});
   const hero=new T.Group();S.scene.add(hero);hero.add(S.canopy);S.canopy.add(mesh);mesh.position.y-=H*.045; // sink the model's grass base into the meadow
-  const sc=mesh.scale.x,oy=mesh.position.y,toL=v=>new T.Vector3(v.x*sc,v.y*sc+oy,v.z*sc);
+  mesh.scale.x*=1.2;mesh.scale.z*=1.2; // a wider, rounder crown
+  const sc=mesh.scale.y,sw=mesh.scale.x,oy=mesh.position.y,toL=v=>new T.Vector3(v.x*sw,v.y*sc+oy,v.z*sw);
   const cp=canopyPts(m);
   // hang the day notes from the canopy's lower edge, spread left to right
   const A=cp.anchors.map(toL);
-  if(A.length){A.sort((a,b)=>a.x-b.x);const n=S.tags.length;
-    S.tags.forEach((piv,i)=>{const t=n>1?i/(n-1):.5;const idx=Math.round(((t*.86+.07)+((i*.618)%1-.5)*.08)*(A.length-1));const a=A[clamp(idx,0,A.length-1)];
-      piv.position.set(a.x,a.y-.05,a.z+.12)})}
+  if(A.length){A.sort((a,b)=>Math.atan2(a.x,a.z)-Math.atan2(b.x,b.z));const n=S.tags.length;
+    S.tags.forEach((piv,i)=>{const a=A[(i*5)%A.length],out=new T.Vector3(a.x,0,a.z).normalize();const tier=Math.floor(i/A.length);
+      piv.position.set(a.x+out.x*(.12+tier*.25),a.y-.05-tier*.18,a.z+out.z*(.12+tier*.25))})}
   // birds perch on the crown and follow it as the tree turns
-  const per=cp.perches.map(toL).filter((v,i,arr)=>i>0&&i<arr.length-1);
+  const per=cp.perches.map(toL);
   G.perch=per.map(l=>({l,w:new T.Vector3()}));
   S.birds.forEach((b,i)=>{if(G.perch.length){b.perch=G.perch[(i*3+1)%G.perch.length].w}});
   G.hero=hero;G.heroLeaf=A.length?A:[new T.Vector3(0,H*.7,0)];
@@ -437,22 +472,27 @@ function gameStep(S,dt,now,cam){
     const fl=Math.sin(now*14+i)*.8*(Math.sin(now*.9+i)>-.2?1:.15);f.g.userData.wings[0].rotation.z=fl;f.g.userData.wings[1].rotation.z=-fl});
   // Hanu: breathes, turns toward you, hops now and then; a tap makes him jump and spin
   const H=G.hanu;if(H){
-    const camYaw=Math.atan2(cam.position.x-H.g.position.x,cam.position.z-H.g.position.z);let d=camYaw-H.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));H.yaw+=d*Math.min(1,dt*2.2);
+    let face=Math.atan2(cam.position.x-H.g.position.x,cam.position.z-H.g.position.z),walking=false;
+    if(H.path.length){const tg=H.path[0],dx=tg.x-H.g.position.x,dz=tg.z-H.g.position.z,dd=Math.hypot(dx,dz);
+      if(dd<.08)H.path.shift();else{walking=true;face=Math.atan2(dx,dz);const sp=Math.min(dd,dt*1.35);H.g.position.x+=dx/dd*sp;H.g.position.z+=dz/dd*sp;H.sh.position.x=H.g.position.x;H.sh.position.z=H.g.position.z}}
+    if(H.act){H.act.timeScale+=((walking?1.15:0)-H.act.timeScale)*Math.min(1,dt*8);if(!walking&&H.act.timeScale<.05){H.act.timeScale=0;H.act.time+=(0-H.act.time)*Math.min(1,dt*6)}H.mixer.update(dt)}
+    let d=face-H.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));H.yaw+=d*Math.min(1,dt*(walking?7:2.2));
     let y=0,sx=1,sy=1,spin=0;
     if(H.j>=0){H.j+=dt;const p=H.j/1.05;
       if(p<.15){const q=p/.15;sy=1-.22*Math.sin(q*Math.PI/2);sx=1+.12*Math.sin(q*Math.PI/2)}
       else if(p<.85){const q=(p-.15)/.7;y=Math.sin(q*Math.PI)*1.25;sy=1+.12*Math.cos(q*Math.PI);sx=1-.06*Math.cos(q*Math.PI);spin=q*TAU}
       else if(p<1){const q=(p-.85)/.15;sy=1-.18*Math.sin(q*Math.PI);sx=1+.1*Math.sin(q*Math.PI)}
       else H.j=-1}
+    else if(walking){}
     else{H.hop-=dt;sy=1+Math.sin(now*2.2)*.018;sx=1-Math.sin(now*2.2)*.01;
-      if(H.hop<0){const q=-H.hop/.5;if(q<1){y=Math.sin(q*Math.PI)*.22}else H.hop=5+Math.random()*5}}
+      if(H.hop<0&&!H.walker){const q=-H.hop/.5;if(q<1){y=Math.sin(q*Math.PI)*.22}else H.hop=5+Math.random()*5}}
     H.g.position.y=y;H.g.rotation.y=H.yaw+spin;H.g.scale.set(sx,sy,sx);if(H.sh)H.sh.scale.setScalar(1-Math.min(.5,y*.4))}
   // diya flame breathes
   if(G.diya){const D=G.diya;D.flare*=Math.pow(.15,dt);const f=1+Math.sin(now*9)*.06+Math.sin(now*23)*.04+D.flare*1.2;D.gl.scale.setScalar(1.25*f);D.gl.material.opacity=.75+Math.sin(now*13)*.1}
-  if(G.hero){G.hero.rotation.y=Math.atan2(cam.position.x,cam.position.z);G.hero.updateMatrixWorld(true);
+  if(G.hero){G.hero.updateMatrixWorld(true);
     const mw=S.canopy.matrixWorld;G.perch.forEach(p=>p.w.copy(p.l).applyMatrix4(mw).add(tmpV.set(0,.06,0)))}
   // horizon trees turn to face the camera
-  G.bgTrees.forEach(g=>{g.rotation.y=Math.atan2(cam.position.x-g.position.x,cam.position.z-g.position.z);g.children[0].rotation.z=Math.sin(now*.8+g.userData.ph)*.015});
+  G.bgTrees.forEach(g=>{g.children[0].rotation.z=Math.sin(now*.8+g.userData.ph)*.015});
   // touch point fades when the finger lifts
   const tu=S.U.touch.value;tu.w+=((S.touching?1:0)-tu.w)*Math.min(1,dt*(S.touching?10:3));
   // effects
@@ -478,6 +518,9 @@ function gameTap(R,e){
   if(bh){const b=S.birds.find(x=>{let o=bh.object;while(o){if(o===x.g)return true;o=o.parent}return false});if(b&&b.state==='sit')b.t=b.sit+1;return}
   if(hit([G.hero||S.tree])){S.shake=1;leafBurst(S);S.birds.forEach(b=>{if(b.state==='sit'&&Math.random()<.7)b.t=b.sit+1});return}
   const gp=ray.ray.intersectPlane(new T.Plane(new T.Vector3(0,1,0),0),new T.Vector3());
+  if(gp&&Math.hypot(gp.x,gp.z)<9.5&&G.hanu&&G.hanu.j<0){const H=G.hanu,R0=3.0;const tg=gp.clone();tg.y=0;const rl=Math.hypot(tg.x,tg.z);if(rl<R0)tg.multiplyScalar(R0/Math.max(rl,.01));
+    const a=H.g.position,ab=tg.clone().sub(a);const t=clamp(-(a.x*ab.x+a.z*ab.z)/Math.max(1e-6,ab.x*ab.x+ab.z*ab.z),0,1);const c=new T.Vector3(a.x+ab.x*t,0,a.z+ab.z*t);
+    H.path=[];if(Math.hypot(c.x,c.z)<R0-.2&&t>0&&t<1){if(c.length()<.01)c.set(-ab.z,0,ab.x);c.setLength(R0+.3);H.path.push(c)}H.path.push(tg)}
   if(gp&&Math.hypot(gp.x,gp.z)<9.5){spawnBloom(S,gp);spawnSparks(S,gp.clone().setY(.3),0xFFF2B0,10);S.U.rip.value.set(gp.x,gp.z,S.U.time.value,1)}
 }
 function groundAt(R,e){const rc=R.canvas.getBoundingClientRect();ndc.set((e.clientX-rc.left)/rc.width*2-1,-(e.clientY-rc.top)/rc.height*2+1);ray.setFromCamera(ndc,R.cam);
@@ -486,10 +529,11 @@ function groundAt(R,e){const rc=R.canvas.getBoundingClientRect();ndc.set((e.clie
 /* bird state machine */
 function bezier(o,a,c,b,t){const u=1-t;o.set(u*u*a.x+2*u*t*c.x+t*t*b.x,u*u*a.y+2*u*t*c.y+t*t*b.y,u*u*a.z+2*u*t*c.z+t*t*b.z);return o}
 const tmpV=new T.Vector3(),tmpV2=new T.Vector3();
+function farAngle(){const c=R&&R.cam?R.cam.position:{x:0,z:1};return Math.atan2(c.z,c.x)+Math.PI+(Math.random()-.5)*1.6}
 function birdStep(S,b,dt,now){
   b.t+=dt;const g=b.g;
   const fly=(from,to,dur,next)=>{b.from.copy(from);b.to.copy(to);b.ctl.copy(from).lerp(to,.5);b.ctl.y=Math.max(from.y,to.y)+1.6;b.dur=dur;b.t=0;b.state=next};
-  if(b.state==='away'){g.visible=false;if(b.t>0){const a=Math.random()*TAU;tmpV.set(Math.cos(a)*22,7+Math.random()*4,Math.sin(a)*22);g.visible=true;fly(tmpV,b.perch,4.2,'in')}return}
+  if(b.state==='away'){g.visible=false;if(b.t>0){const a=farAngle();tmpV.set(Math.cos(a)*22,7+Math.random()*4,Math.sin(a)*22);g.visible=true;fly(tmpV,b.perch,4.2,'in')}return}
   if(b.state==='in'||b.state==='out'||b.state==='loop'){
     const p=clamp(b.t/b.dur,0,1);const e=p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;
     bezier(tmpV,b.from,b.ctl,b.to,e);bezier(tmpV2,b.from,b.ctl,b.to,Math.min(1,e+.02));
@@ -506,7 +550,7 @@ function birdStep(S,b,dt,now){
       if(b.stay){ // a short loop around the tree, then back to its perch
         const a=Math.atan2(b.perch.z,b.perch.x)+2.2;tmpV.set(Math.cos(a)*3.5,b.perch.y+1.2,Math.sin(a)*3.5);
         b.loopBack=true;fly(b.perch,tmpV,2.2,'loop');}
-      else{const a=Math.random()*TAU;tmpV.set(Math.cos(a)*24,9,Math.sin(a)*24);fly(b.perch,tmpV,4,'out')}
+      else{const a=farAngle();tmpV.set(Math.cos(a)*24,9,Math.sin(a)*24);fly(b.perch,tmpV,4,'out')}
     }
     return}
 }
@@ -547,7 +591,7 @@ function bindInput(R){
   c.addEventListener('pointerup',up);c.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'&&R.S)R.S.touching=0});c.addEventListener('pointercancel',e=>{R.ptr.delete(e.pointerId);R.pinch=0});
   c.addEventListener('wheel',e=>{e.preventDefault();o.idle=0;o.tR=clamp(o.tR*Math.exp(e.deltaY*.0012),6.5,17)},{passive:false});
 }
-const ray=new T.Raycaster(),ndc=new T.Vector2();
+const ray=new T.Raycaster(),ndc=new T.Vector2();ray.params.Line.threshold=.01;ray.params.Points.threshold=.01; // note strings and pollen must not catch taps
 function pick(R,e){if(!R.S)return null;const rc=R.canvas.getBoundingClientRect();ndc.set((e.clientX-rc.left)/rc.width*2-1,-(e.clientY-rc.top)/rc.height*2+1);
   ray.setFromCamera(ndc,R.cam);const hit=ray.intersectObjects(R.S.sprites,false)[0];return hit?hit.object:null}
 function hover(R,e){if(e.pointerType!=='mouse')return;const h=pick(R,e);R.canvas.style.cursor=h?'pointer':'grab';R.hov=h}
@@ -612,6 +656,8 @@ window.Tree3D={
   },
   // for tests: render one frame at time t without the loop
   _step(t){if(R&&R.S){R.visible=true;const k=R.raf;frame(t);cancelAnimationFrame(R.raf);R.raf=k}},
+  _hanu(){const H=R&&R.S&&R.S.G&&R.S.G.hanu;return H?{x:H.g.position.x,z:H.g.position.z,walker:!!H.walker,t:H.act?H.act.timeScale:0,path:H.path.length}:null},
+  _screen(x,y,z){if(!R)return null;const v=new T.Vector3(x,y,z).project(R.cam);const rc=R.canvas.getBoundingClientRect();return [rc.left+(v.x+1)/2*rc.width,rc.top+(1-v.y)/2*rc.height]},
   _orbit(th,ph,rr){if(R){Object.assign(R.orb,{th,tTh:th,ph,tPh:ph,r:rr,tR:rr})}}
 };
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&R&&R.canvas.isConnected&&!R.raf){R.last=0;R.raf=requestAnimationFrame(frame)}});

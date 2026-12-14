@@ -133,11 +133,35 @@ textarea.fld.tall{min-height:220px}
 .immtop .hdr{background:linear-gradient(#fffc,#fff0);padding-bottom:6px}
 .icar{display:flex;align-items:flex-start;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 20px 6px;scrollbar-width:none;touch-action:pan-x}
 .icar::-webkit-scrollbar{display:none}
-.islide{flex:0 0 86%;scroll-snap-align:center;max-height:34vh;overflow-y:auto;touch-action:pan-y;border-radius:26px;background:#fffffff0;box-shadow:0 6px 24px #0002;scrollbar-width:none}
+.islide{flex:0 0 84%;scroll-snap-align:center;height:156px;overflow:hidden;border-radius:26px;background:#ffffff42;-webkit-backdrop-filter:blur(16px) saturate(1.5);backdrop-filter:blur(16px) saturate(1.5);border:1px solid #ffffff8c;box-shadow:0 8px 28px #1a3a1a22,inset 0 1px 0 #ffffffb0}
+.iw{height:100%;display:flex;flex-direction:column;padding:12px 14px 12px}
+.iwh{display:flex;align-items:center;gap:8px;height:28px;margin-bottom:8px}
+.iwh img{width:26px;height:26px;object-fit:contain}
+.iwh b{flex:1;font-size:16px;font-weight:800;color:#14261a;text-shadow:0 1px 0 #fff8}
+.iwh button{width:28px;height:28px;border-radius:14px;background:#ffffff70;display:grid;place-items:center}.iwh button svg{width:14px;height:14px}
+.iwb{flex:1;min-height:0;display:flex;align-items:center;gap:10px;color:#1d2f22}
+.iw.two .iwb{align-items:stretch}
+.iwbar{height:8px;border-radius:4px;background:#ffffff66;overflow:hidden;margin-top:8px}.iwbar i{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,#F5B53A,#E0662A)}
+.iwsetu{width:100%}.iwsetu .row{display:flex;align-items:flex-end;gap:6px;height:62px}.iwsetu .row img{width:44px;height:auto}.iwsetu .row .hn{width:56px;margin-left:auto}.iwsetu span{font-size:13px;font-weight:700}
+.iwacts{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.iwacts button{display:flex;align-items:center;gap:5px;border-radius:14px;background:#ffffff70;font-size:12px;font-weight:700;padding:0 8px;color:#1d2f22}
+.iwacts img{width:20px;height:20px;object-fit:contain}.iwacts i{font-style:normal;width:18px;height:18px;border-radius:9px;background:#3BAA5C;color:#fff;font-size:11px;display:grid;place-items:center}
+.iwacts button.ok{background:#d8f3dfcc}
+.iwst{width:78px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:11px;font-weight:700;text-align:center}.iwst img{width:64px}
+.iwq{margin:0;font-size:14px;line-height:1.4;font-weight:600}
+.iwstats{flex:1;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;height:100%}
+.iwstats button{border-radius:16px;background:#ffffff70;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:#1d2f22}
+.iwstats img{width:26px;height:26px;object-fit:contain}.iwstats b{font-size:18px;line-height:1.1}.iwstats span{font-size:11px;font-weight:700;opacity:.75}
+.iwnr{display:flex;gap:12px;align-items:center;width:100%}.iwnr img{width:64px;height:64px;object-fit:contain;filter:brightness(0) opacity(.45)}.iwnr>div{flex:1}.iwnr b{font-size:17px;display:block}.iwnr span{font-size:12px;font-weight:600;opacity:.8}
+.iwcol{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:8px;height:100%}
+.iwcol button{border-radius:18px;background:#ffffff70;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:0 14px;color:#1d2f22}
+.iwcol b{font-size:26px}.iwcol small{font-size:14px;opacity:.6}.iwcol span{font-size:12px;font-weight:700;opacity:.8}
+.iwgame{display:flex;gap:10px;align-items:center;width:100%}.iwgame>div{flex:1;display:flex;flex-direction:column;gap:6px}.iwgame span{font-size:14px;font-weight:600;line-height:1.35}.iwgame em{font-style:normal;font-size:12px;opacity:.75}
+.iwgame .pb{width:auto;height:42px;padding:0 22px;font-size:14px}
 .islide::-webkit-scrollbar{display:none}
 .islide>.sec{padding:14px 14px 10px;background:none}
 .islide>*{margin:0!important}
-.idots{display:flex;justify-content:center;gap:6px;margin-top:4px;pointer-events:none}
+.idots{display:flex;justify-content:center;gap:6px;margin:0 0 8px;pointer-events:none}
 .idots i{width:6px;height:6px;border-radius:3px;background:#ffffff99;transition:width .2s}.idots i.on{width:16px;background:#fff}
 .mrow{display:flex;gap:12px;align-items:center;padding:12px 14px;margin-bottom:10px;width:100%;text-align:left;background:var(--grey)}
 .mrow>img{width:42px;height:42px;object-fit:contain;flex:none}.mrow>div{flex:1}.mrow b{display:block;font-size:15px}.mrow span{display:block;font-size:12.5px;color:var(--sub);line-height:1.35;margin-top:2px}
@@ -1205,7 +1229,7 @@ function vHomeClassic(){
   const fo=S.focus.filter(x=>x.date===tk&&x.done);const fm=fo.reduce((s,x)=>s+x.mins,0);
   const lastG=[...S.grat].sort((a,b)=>a.date<b.date?1:-1)[0];
   const hr=new Date().getHours(),hi=hr<12?'Shubh prabhat':hr<17?'Namaste':'Shubh sandhya';
-  return `<div class="hdr"><div><div style="font-size:13px;color:var(--sub);font-weight:600">${hi}</div><h2>Jai Shri Ram${S.profile&&S.profile.name?', '+esc(S.profile.name):''}!</h2></div><div class="r">${chip()}<button class="x hmb" data-act="menu" aria-label="Menu">${HMB}</button><button class="ava" data-act="profile" aria-label="Profile"><img src="${IMG('mood_4')}" alt=""></button></div></div>
+  return `<div class="hdr"><div><div style="font-size:13px;color:var(--sub);font-weight:600">${hi}</div><h2>Jai Shri Ram${S.profile&&S.profile.name?', '+esc(S.profile.name):''}!</h2></div><div class="r">${chip()}<button class="ava" data-act="profile" aria-label="Profile"><img src="${IMG('mood_4')}" alt=""></button></div></div>
   ${setuHero()}
   ${todayStone()}
   <div class="sec" style="display:none"><div class="card bd tap" data-act="streaks"><div class="sh" style="margin-bottom:8px"><h3 style="font-size:16px">${st}-day diya streak</h3>${MORE('Streaks')}</div>
@@ -1268,13 +1292,34 @@ function mountHome3D(){const el=$('#h3d');if(!el)return;
   loadTree3D().then(()=>{if(!el.isConnected)return;
     try{if(window.Tree3D.mount(el,{key:'g'+y+'-'+m+':'+days.map(d=>d.k+'x'+d.n).join(',')+':'+hanu,count:c,days,month:m,hanu,game:true,hanu3d:!fit,noteSrc:IMG('note_folded'),shiftY:.1,camR:15,onDay:k=>openDay(k)}))el.classList.add('on')}catch(e){console.warn('3D off',e)}
   }).catch(()=>{toast('The 3D meadow could not load on this device')})}
+/* immersive Home: same-size frosted glass widgets for the top carousel */
+function immWidgets(){
+  const tk=dkey(TODAY),a=actsOf(tk),t=actN(tk),L=stones(),n=L.length;
+  const te=S.entries.filter(e=>e.date===tk).length,gm=gMonth(TODAY.getFullYear(),TODAY.getMonth()).length,ma=moodAvg(tk),fo=S.focus.filter(x=>x.date===tk&&x.done);
+  const nr=nextReward(),cur=Math.max(streak(),best()),g=gToday();
+  const ou=OUTFITS.filter(unlocked),own=stOwn();
+  const go={journal:'data-act="write"',grat:'data-tab="jar"',mood:'data-tab="mood"',focus:'data-tab="focus"'};
+  const W=(icon,title,act,body,cls='')=>`<div class="iw ${cls}"><div class="iwh"><img src="${IMG(icon)}" alt=""><b>${title}</b>${act?`<button ${act} aria-label="Open ${title}">${ICO.r}</button>`:''}</div><div class="iwb">${body}</div></div>`;
+  const out=[];
+  out.push(W('setu_stone_4','Akshar Setu','data-act="streaks" data-m="setu"',`<div class="iwsetu tap" data-act="streaks" data-m="setu"><div class="row">${L.slice(-5).map(x=>`<img src="${stoneImg(x.n)}" alt="">`).join('')||'<span>Your first stone is waiting</span>'}<img class="hn" src="${IMG(t?'hanu_carry_stone':'hanu_wait_shore')}" alt=""></div><div class="iwbar"><i style="width:${Math.max(2,n/SETU_GOAL*100)}%"></i></div></div>`));
+  out.push(W('ic_calendar',"Today's stone",'data-act="streaks" data-m="setu"',`<div class="iwacts">${ACTS.map(([k,l,ic])=>`<button class="${a[k]?'ok':''}" ${a[k]?'':go[k]}>${a[k]?'<i>✓</i>':`<img src="${IMG(ic)}" alt="">`}${l}</button>`).join('')}</div><div class="iwst"><img src="${stoneImg(Math.max(1,t))}" style="${t?'':'opacity:.4;filter:grayscale(1)'}" alt=""><span>${t?STONE_NAME[t]:'No stone yet'}</span></div>`,'two'));
+  out.push(W(t>=3?'hanu_cheer':t?'hanu_carry_stone':'hanu_wait_shore','Hanu says','',`<p class="iwq">${HANU_LINE[t]}</p>`));
+  out.push(W('ic_journal',"Today's activities",'',`<div class="iwstats">
+    <button data-tab="journal"><img src="${IMG('ic_journal')}" alt=""><b>${te}</b><span>Journal</span></button>
+    <button data-tab="jar"><img src="${IMG('ic_jar')}" alt=""><b>${gm}</b><span>Gratitude</span></button>
+    <button data-tab="mood"><img src="${IMG(ma===null?'ic_mood':'mood_'+(ma+1))}" alt=""><b>${S.moods.filter(x=>x.date===tk).length}</b><span>Mood</span></button>
+    <button data-tab="focus"><img src="${IMG('ic_focus')}" alt=""><b>${fo.length}</b><span>Focus</span></button></div>`));
+  if(nr)out.push(W('ic_flame',"Hanu's next blessing",'data-act="streaks"',`<div class="iwnr tap" data-act="streaks"><img src="${IMG(nr.img)}" alt=""><div><b>${nr.at-cur} more day${nr.at-cur>1?'s':''}</b><span>A ${nr.at}-day streak reveals a new outfit.</span><div class="iwbar"><i style="width:${Math.round(cur/nr.at*100)}%"></i></div></div></div>`));
+  out.push(W('st_laddoo','Your collection','',`<div class="iwcol"><button data-act="stksheet"><b>${own}<small>/${STK21N}</small></b><span>Stickers</span></button><button data-act="outsheet"><b>${ou.length}<small>/${OUTFITS.length}</small></b><span>Hanu's outfits</span></button></div>`));
+  out.push(W('hanu_cheer','Leap to Lanka','data-act="game"',`<div class="iwgame tap" data-act="game"><div><span>Two minutes with Hanu instead of a scroll.</span><em>Today's best <b>${g.best}</b> · ${gMins(g.secs)} min</em></div><button class="pb" data-act="game">Play</button></div>`));
+  return out;
+}
 function homeImm(html){
   const t=document.createElement('template');t.innerHTML=html;const kids=[...t.content.children];
   const hdr=kids.find(e=>e.classList.contains('hdr'));
-  const slides=kids.filter(e=>e!==hdr&&e.style.display!=='none'&&e.textContent.trim()+e.querySelectorAll('img,button').length);
+  const slides=immWidgets();
   return `<div class="h3d" id="h3d"><span class="t3hint">Drag to look around · tap anything</span></div>
-  <div class="immtop">${hdr?hdr.outerHTML:''}<div class="icar" id="icar">${slides.map(e=>`<div class="islide">${e.outerHTML}</div>`).join('')}</div>
-  <div class="idots">${slides.map((_,i)=>`<i class="${i?'':'on'}"></i>`).join('')}</div></div>`}
+  <div class="immtop">${hdr?hdr.outerHTML:''}<div class="idots">${slides.map((_,i)=>`<i class="${i?'':'on'}"></i>`).join('')}</div><div class="icar" id="icar">${slides.map(e=>`<div class="islide">${e}</div>`).join('')}</div></div>`}
 function bindImm(){const c=$('#icar');if(!c)return;const d=[...document.querySelectorAll('.idots i')];
   c.addEventListener('scroll',()=>{const i=Math.round(c.scrollLeft/(c.firstElementChild?c.firstElementChild.offsetWidth+10:1));d.forEach((x,j)=>x.classList.toggle('on',j===i))},{passive:true})}
 const HMB='<svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>';
@@ -1605,6 +1650,8 @@ function vProfile(){
    <div class="sh" style="margin-top:22px"><h3>Your stickers</h3><div class="tog"><button class="${stMode==='month'?'on':''}" data-act="stm" data-m="month">Month</button><button class="${stMode==='all'?'on':''}" data-act="stm" data-m="all">All time</button></div></div>
    ${top?`<div class="card" style="display:flex;gap:14px;align-items:center"><img src="${IMG('st_'+top[0])}" style="width:72px;height:72px;animation:pop .5s" alt=""><div><span class="more" style="font-size:12px">Your go-to sticker ${stMode==='month'?'this month':'of all time'}</span><b style="display:block;font-size:17px">${nm(top[0])}</b><span style="font-size:13px;color:var(--blue);font-weight:700">Used ${top[1]} times</span></div></div>`:''}
    <div class="card" style="margin-top:10px"><div class="sgrid">${rank.map(([k,n],i)=>`<div><img src="${IMG('st_'+k)}" alt="${nm(k)}"><span>#${i+1} · ×${n}</span></div>`).join('')}</div></div>
+   <div class="sh" style="margin-top:22px"><h3 style="font-size:15px">Settings</h3></div>
+   <div class="card mrow"><img src="${IMG('ic_journal')}" alt=""><div><b>Immersive 3D experience</b><span>Home becomes a 3D meadow around this month's tree. Drag to look around, tap anything.</span></div><button class="sw ${S.immersive?'on':''}" data-act="imm" role="switch" aria-checked="${!!S.immersive}" aria-label="Immersive 3D experience"><i></i></button></div>
    ${LIVE?`<div class="sh" style="margin-top:22px"><h3 style="font-size:15px">Account</h3></div><div class="card" style="display:flex;gap:10px;align-items:center;justify-content:space-between"><span style="font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis">${esc(window.HB.user()?.email)}</span><button class="pb grey sm" data-act="logout">Sign out</button></div>`:`<div class="sh" style="margin-top:22px"><h3 style="font-size:15px">Prototype controls</h3></div>
    <div style="display:flex;flex-wrap:wrap;gap:8px">${[['sMiss','Simulate a missed day'],['sOnb','Replay sign-in & onboarding'],['sReset','Reset sample data']].map(([b,l])=>`<button class="pb white sm" style="color:var(--ink)" data-act="demo" data-b="${b}">${l}</button>`).join('')}<button class="pb white sm" style="color:var(--ink)" data-act="fast">Fast focus: ${$('#sFast').checked?'on':'off'}</button></div>`}
   </div>`;
