@@ -1318,7 +1318,7 @@ function homeImm(html){
   const t=document.createElement('template');t.innerHTML=html;const kids=[...t.content.children];
   const hdr=kids.find(e=>e.classList.contains('hdr'));
   const slides=immWidgets();
-  return `<div class="h3d" id="h3d"><span class="t3hint">Drag to look around · tap anything</span></div>
+  return `<div class="h3d" id="h3d"><span class="t3hint">Drag to look · pinch to zoom · tap anything</span></div>
   <div class="immtop">${hdr?hdr.outerHTML:''}<div class="idots">${slides.map((_,i)=>`<i class="${i?'':'on'}"></i>`).join('')}</div><div class="icar" id="icar">${slides.map(e=>`<div class="islide">${e}</div>`).join('')}</div></div>`}
 function bindImm(){const c=$('#icar');if(!c)return;const d=[...document.querySelectorAll('.idots i')];
   c.addEventListener('scroll',()=>{const i=Math.round(c.scrollLeft/(c.firstElementChild?c.firstElementChild.offsetWidth+10:1));d.forEach((x,j)=>x.classList.toggle('on',j===i))},{passive:true})}
