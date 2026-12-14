@@ -579,6 +579,113 @@ input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;bac
 .gend .shl cite{font-size:11.5px;font-weight:800;color:var(--sub);font-style:normal}
 .gend .bt{display:flex;flex-direction:column;gap:10px}
 .gend .tm{display:block;margin-top:10px;font-size:12px;font-weight:700;color:var(--sub)}
+/* urge breaker */
+.tabs.six button{width:52px;font-size:10px}
+.tabs.six img{width:28px;height:28px}
+.uhero{margin:6px 20px 0;background:linear-gradient(160deg,#3E5A87,#2E4670);border-radius:28px;padding:18px 18px 22px;color:#fff;text-align:center;position:relative;overflow:hidden}
+.uhero .say{display:flex;gap:10px;align-items:center;text-align:left}
+.uhero .say img{width:74px;height:74px;object-fit:contain;flex:none;animation:bob 3.2s ease-in-out infinite}
+.uhero .say b{font-size:17px;line-height:1.25;display:block}
+.uhero .say small{display:block;font-size:13px;opacity:.85;margin-top:4px;font-weight:500}
+.panic{position:relative;width:156px;height:156px;margin:20px auto 4px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#FFB07A,#F07A3A 55%,#D9572A);color:#fff;font-weight:800;font-size:22px;display:grid;place-items:center;box-shadow:0 10px 30px #0005,inset 0 -6px 14px #0002;line-height:1.1}
+.panic small{display:block;font-size:11.5px;font-weight:600;opacity:.9;margin-top:4px}
+.panic::before,.panic::after{content:"";position:absolute;inset:-12px;border-radius:50%;border:2px solid #FFB07A88;animation:ring 2.4s ease-out infinite}
+.panic::after{animation-delay:1.2s}
+@keyframes ring{from{transform:scale(.9);opacity:1}to{transform:scale(1.25);opacity:0}}
+.ustats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.ustats div{background:#fff;border-radius:18px;padding:12px 10px;text-align:center}
+.ustats b{display:block;font-size:22px;line-height:1.1}
+.ustats span{font-size:11.5px;color:var(--sub);font-weight:600}
+.ustats img{width:30px;height:30px;display:block;margin:0 auto 2px}
+.uweek{display:flex;justify-content:space-between;background:#fff;border-radius:20px;padding:14px 10px 10px;margin-top:10px}
+.uweek div{display:flex;flex-direction:column;align-items:center;gap:4px;width:36px;font-size:11px;font-weight:700;color:var(--sub)}
+.uweek .ubar{width:14px;height:64px;border-radius:8px;background:#EEF0F3;display:flex;flex-direction:column-reverse;overflow:hidden}
+.uweek .ubar i{display:block;background:#4A84BD}
+.uweek .ubar i.no{background:#F0A27A}
+.uweek em{font-style:normal;color:var(--ink);font-size:12.5px}
+.uweek .td span{color:var(--ink)}
+.ulegend{display:flex;gap:14px;justify-content:center;font-size:11.5px;color:var(--sub);font-weight:600;margin-top:8px}
+.ulegend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+.ucat{background:#fff;border-radius:20px;padding:14px;margin-bottom:10px}
+.ucat .t{display:flex;justify-content:space-between;align-items:center}
+.ucat .t b{font-size:15.5px}
+.ucat .t span{font-size:12.5px;color:var(--sub);font-weight:600}
+.uchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.uchips span{display:inline-flex;align-items:center;gap:4px;background:var(--grey);border-radius:99px;padding:4px 10px 4px 5px;font-size:12.5px;font-weight:600}
+.uchips img{width:22px;height:22px}
+.urank{display:flex;align-items:center;gap:10px;padding:8px 0}
+.urank img{width:36px;height:36px;flex:none}
+.urank .m{flex:1}
+.urank .m b{font-size:14px;display:block}
+.urank .pr{height:8px;border-radius:6px;background:#EEF0F3;margin-top:5px;overflow:hidden}
+.urank .pr i{display:block;height:100%;background:#7FA9D4;border-radius:6px}
+.urank em{font-style:normal;font-weight:800;font-size:15px;width:26px;text-align:right}
+.ulog{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}
+.ulog:last-child{border:0}
+.ulog img{width:34px;height:34px;flex:none}
+.ulog b{font-size:14px}
+.ulog span{font-size:12px;color:var(--sub);font-weight:600}
+.ulog p{margin:3px 0 0;font-size:13px;color:#444}
+.ulog .ok{margin-left:auto;font-size:11px;font-weight:700;border-radius:99px;padding:3px 9px;white-space:nowrap;background:#E3EEF9;color:#2f6fb0}
+.ulog .ok.no{background:#FDEBDF;color:#C4612B}
+.uempty{text-align:center;padding:6px 10px 4px;color:var(--sub);font-size:13.5px}
+.uempty img{width:110px;display:block;margin:0 auto 6px}
+/* breathing */
+.ubr{position:absolute;inset:0;z-index:80;background:linear-gradient(170deg,#2E4670,#4A6FA5 55%,#9DBEE0);color:#fff;overflow-y:auto;scrollbar-width:none;padding:calc(var(--st) + 6px) 22px calc(30px + var(--sb));animation:fade .4s;text-align:center}
+.ubr::-webkit-scrollbar{display:none}
+.ubr .top{display:flex;justify-content:space-between;align-items:center}
+.ubr .x{background:#ffffff26;color:#fff}
+.ubr .cnt{font-size:12.5px;font-weight:700;opacity:.85}
+.orb{position:relative;width:250px;height:250px;margin:18px auto 0;display:grid;place-items:center;transition:width .6s,height .6s,margin .6s}
+.orb .c{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,#ffffff55,#ffffff12 70%);animation:breathe 12s ease-in-out infinite}
+.orb .c2{position:absolute;inset:30px;border-radius:50%;background:#ffffff1f;animation:breathe 12s ease-in-out infinite .15s}
+.orb img{position:relative;width:62%;filter:drop-shadow(0 8px 14px #0003)}
+@keyframes breathe{0%{transform:scale(.62)}33%{transform:scale(1)}50%{transform:scale(1)}100%{transform:scale(.62)}}
+.ubr .ph{font-size:26px;font-weight:800;margin-top:10px;min-height:36px;transition:opacity .4s}
+.ubr .hint{font-size:14px;opacity:.9;margin:6px auto 0;max-width:290px;line-height:1.45}
+.ubr .say{background:#ffffff26;border-radius:18px;padding:12px 14px;font-size:14px;font-weight:600;margin:16px 0 0;text-align:left;line-height:1.4}
+.ubr.ref .orb{width:130px;height:130px;margin-top:4px}
+.ubr .stage2{display:none;text-align:left;animation:fadeup .5s}
+.ubr.ref .stage2{display:block}
+.ubr.ref .stage1{display:none}
+.ubr h4{margin:18px 0 8px;font-size:15px}
+.ucats{display:flex;flex-wrap:wrap;gap:8px}
+.ucats button{background:#ffffff26;color:#fff;border-radius:99px;padding:8px 14px;font-weight:700;font-size:13.5px}
+.ucats button.on{background:#fff;color:var(--navy)}
+.ubr .fld{background:#ffffff26;color:#fff;font-size:15px;padding:16px 18px}
+.ubr .fld::placeholder{color:#ffffffaa}
+.ubr .fld:focus{background:#ffffff33;box-shadow:none}
+.ubr .pb{background:#fff;color:var(--navy);margin-top:18px}
+.ubr .link{color:#fff;opacity:.85;display:block;margin:14px auto 0}
+.unew{display:flex;gap:8px;margin-top:8px}
+.unew input{flex:1;background:#ffffff26;border:0;outline:0;border-radius:99px;padding:9px 14px;color:#fff;font-weight:600}
+.unew input::placeholder{color:#ffffffaa}
+.unew button{background:#fff;color:var(--navy);border-radius:99px;padding:0 14px;font-weight:700;font-size:13px}
+/* techniques */
+.utech{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 20px}
+.utech button{background:var(--grey);border-radius:22px;padding:14px 12px 12px;text-align:left;display:flex;flex-direction:column;gap:4px;animation:fadeup .35s backwards}
+.utech img{width:48px;height:48px}
+.utech b{font-size:14.5px;line-height:1.2}
+.utech span{font-size:12px;color:var(--sub);line-height:1.3}
+.utop{display:flex;gap:12px;align-items:center;padding:6px 20px 16px}
+.utop img{width:70px;height:70px;object-fit:contain;flex:none}
+.utop .bubble{background:var(--sky);flex:1}
+.utop .bubble::after{border-right-color:var(--sky)}
+.udet img.big{width:96px;height:96px;display:block;margin:0 auto;animation:pop .4s}
+.udet h3{text-align:center;margin:8px 0 4px;font-size:20px}
+.udet ol{margin:10px 0 0;padding-left:20px;font-size:14.5px;line-height:1.5}
+.udet ol li{margin-bottom:6px}
+.udet .why{background:var(--sky);border-radius:16px;padding:12px 14px;font-size:13px;color:#2c3a4d;margin-top:12px}
+.udet .why summary{font-weight:800;color:var(--navy);cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center}
+.udet .why summary::-webkit-details-marker{display:none}
+.udet .why summary::after{content:"+";font-size:18px;line-height:1}
+.udet .why[open] summary::after{content:"–"}
+.udet .why p{margin:8px 0 0;line-height:1.5}
+.udet .srcs{margin-top:8px;border-top:1px solid #cfdcec;padding-top:8px}
+.udet .srcs b{font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:var(--sub)}
+.udet .srcs cite{display:block;font-style:normal;font-size:11.5px;color:#5d6675;margin-top:4px;line-height:1.4}
+.udet .row2{display:flex;gap:8px;margin-top:14px}
+.udet .tmr{font-size:44px;font-weight:800;text-align:center;margin:6px 0 0;font-variant-numeric:tabular-nums}
 </style>
 </head>
 <body>
@@ -643,6 +750,126 @@ const SLIDES=[
   {t:'Earn blessings and outfits',s:'Collect prasad stickers and dress Hanu in garlands, crowns and his gada.',img:'login_5'}
 ];
 
+// ---- urge breaker (shown only where the account has the 'urge' feature; the demo shows it with sample data) ----
+const URGE_CATS0=['Smoking','Scrolling','Sugar','Other'];
+const TECHS=[
+ {k:'surf',n:'Urge surfing',s:'Ride the wave, don\'t fight it',img:'st_conch',mins:10,
+  steps:['Sit down and close your eyes. Notice where you feel the urge in your body.','Rate it from 1 to 10 and keep breathing slowly.','Watch it like a wave: it rises, peaks and falls. Don\'t act, just observe until it drops.'],
+  why:'Fighting or suppressing an urge tends to make it louder. Urge surfing teaches you to notice the craving as body sensations that rise, peak and fall without acting on them. In a trial with smokers, a short urge-surfing instruction reduced how many cigarettes people smoked over the following week, and it weakened the link between feeling an urge and giving in to it.',
+  src:['Bowen, S. & Marlatt, G. A. (2009). Surfing the urge: Brief mindfulness-based intervention for college student smokers. Psychology of Addictive Behaviors, 23(4), 666–671.']},
+ {k:'delay',n:'Wait 10 minutes',s:'Tell the urge "later"',img:'ic_focus',mins:10,
+  steps:['Say to yourself: "If the urge comes, then I wait 10 minutes."','Start the timer and do anything else meanwhile.','When it ends, check in. Often the peak has already passed.'],
+  why:'Cravings come in waves that ease within minutes, so delaying is a core tip in public quit-smoking guides. Turning it into an if-then plan ("if X happens, then I do Y") makes it far more likely you follow through: a meta-analysis of 94 studies found these plans have a medium-to-large effect on reaching goals.',
+  src:['Gollwitzer, P. M. & Sheeran, P. (2006). Implementation intentions and goal achievement: A meta-analysis of effects and processes. Advances in Experimental Social Psychology, 38, 69–119.','Smokefree.gov (US National Cancer Institute): How to manage cravings.']},
+ {k:'cold',n:'Cold water',s:'Splash your face',img:'st_kalash',
+  steps:['Go to a tap and splash cold water on your face 3–4 times, or hold a cold wet cloth over your eyes and cheeks.','Hold your breath for a few seconds while the water is on your face.','Take 3 slow breaths before you leave the sink.'],
+  why:'Cold water on the face triggers the diving reflex: the vagus nerve slows your heart and shifts the body toward its "rest" mode. A lab study showed cold-water face immersion on its own raised this parasympathetic (calming) activity. A calmer body makes the urge easier to ride out.',
+  src:['Kinoshita, T., Nagata, S., Baba, R., Kohmoto, T. & Iwagaki, S. (2006). Cold-water face immersion per se elicits cardiac parasympathetic activity. Circulation Journal, 70(6), 773–776.']},
+ {k:'walk',n:'Brisk walk',s:'Move for 10 minutes',img:'st_kite',mins:10,
+  steps:['Put on your shoes and step outside, or walk the stairs.','Walk at a brisk pace, a little faster than normal.','Leave the phone in your pocket. Look around and name 5 things you see.'],
+  why:'In experiments with people who had stopped smoking for the day, a 15-minute brisk walk cut the urge to smoke compared with sitting, and the drop lasted into the time after the walk. A systematic review of such studies found that short bouts of exercise consistently reduce cravings.',
+  src:['Taylor, A. H., Katomeri, M. & Ussher, M. (2005). Acute effects of self-paced walking on urges to smoke during temporary smoking abstinence. Psychopharmacology, 181(1), 1–7.','Taylor, A. H., Ussher, M. H. & Faulkner, G. (2007). The acute effects of exercise on cigarette cravings, withdrawal symptoms, affect and smoking behaviour: a systematic review. Addiction, 102(4), 534–543.']},
+ {k:'push',n:'Push-ups',s:'Channel it into strength',img:'st_gada',
+  steps:['Drop and do 20 push-ups or 30 squats, at your own level.','Rest 30 seconds and do one more set.','Feel the energy move into your muscles, like Hanuman lifting the mountain.'],
+  why:'Studies found that even 10 minutes of moderate exercise lowered the desire to smoke and withdrawal feelings during and after the activity. Push-ups and squats use the same idea in a burst you can do anywhere, and they also pull your attention fully into your body.',
+  src:['Ussher, M., Nunziata, P., Cropley, M. & West, R. (2001). Effect of a short bout of exercise on tobacco withdrawal symptoms and desire to smoke. Psychopharmacology, 158(1), 66–72.','Taylor, A. H., Ussher, M. H. & Faulkner, G. (2007). Addiction, 102(4), 534–543 (systematic review).']},
+ {k:'water',n:'Drink water',s:'A full glass, slowly',img:'st_coconut',
+  steps:['Pour a full glass of water.','Sip it slowly, one sip per breath.','Notice the temperature and taste. Keep your hands busy with the glass.'],
+  why:'This is practical advice rather than a tested treatment: public health quit guides list sipping water as a way to get through a craving. It gives your hands and mouth something to do instead of the habit, and the slow sips also slow your breathing while the wave passes.',
+  src:['NHS Better Health: Understand your smoking triggers and cravings.','Smokefree.gov (US National Cancer Institute): How to manage cravings.']},
+ {k:'call',n:'Call a friend',s:'Don\'t sit alone with it',img:'st_bell',
+  steps:['Message or call someone you trust, about anything.','You don\'t have to mention the urge unless you want to.','Stay on until you feel lighter.'],
+  why:'Many urges are fed by stress, boredom or loneliness. A classic review of the research showed that support from other people buffers the effects of stress, so the same trigger hits you less hard when you are connected to someone.',
+  src:['Cohen, S. & Wills, T. A. (1985). Stress, social support, and the buffering hypothesis. Psychological Bulletin, 98(2), 310–357.']},
+ {k:'jaap',n:'Chant / jaap',s:'108 times "Ram"',img:'st_rudraksha',
+  steps:['Sit straight, close your eyes.','Chant "Ram" (or the Hanuman Chalisa) slowly, counting on your fingers or a mala.','Let each repetition pull your mind back from the urge.'],
+  why:'A craving grows when the mind starts picturing the thing it wants. Your working memory has limited room, so filling it with another task, like counting and repeating a word, leaves less space for those images. A brain-imaging study also found that silently repeating a single word quiets the brain\'s mind-wandering network.',
+  src:['Kavanagh, D. J., Andrade, J. & May, J. (2005). Imaginary relish and exquisite torture: The elaborated intrusion theory of desire. Psychological Review, 112(2), 446–467.','Berkovich-Ohana, A., Wilf, M., Kahana, R., Arieli, A. & Malach, R. (2015). Repetitive speech elicits widespread deactivation in the human cortex: the "Mantra" effect? Brain and Behavior, 5(7), e00346.']},
+ {k:'write',n:'Write it out',s:'Open your journal',img:'ic_journal',
+  steps:['Write what triggered this: are you Hungry, Angry, Lonely or Tired?','Write what you really need right now.','Write how you will feel in one hour if you don\'t give in.'],
+  why:'Putting a feeling into words, called affect labelling, lowers activity in the amygdala, the brain\'s alarm centre, and raises activity in the area that regulates emotion. Naming what is underneath the urge turns down its intensity.',
+  src:['Lieberman, M. D., Eisenberger, N. I., Crockett, M. J., Tom, S. M., Pfeifer, J. H. & Way, B. M. (2007). Putting feelings into words: Affect labeling disrupts amygdala activity in response to affective stimuli. Psychological Science, 18(5), 421–428.']},
+ {k:'leave',n:'Change the place',s:'Leave the room',img:'st_flag',
+  steps:['Get up and go to a different room, or where other people are.','Leave your phone or the trigger behind.','Do something with your hands: tidy, cook, water plants.'],
+  why:'Habits are triggered by cues: a place, a time, a screen. A meta-analysis found that seeing habit-related cues reliably raises craving. Habit research shows that when the context changes, the automatic link between cue and behaviour weakens, so stepping away from the trigger takes fuel away from the urge.',
+  src:['Carter, B. L. & Tiffany, S. T. (1999). Meta-analysis of cue-reactivity in addiction research. Addiction, 94(3), 327–340.','Wood, W. & Neal, D. T. (2007). A new look at habits and the habit-goal interface. Psychological Review, 114(4), 843–863.']}
+];
+const techOf=k=>TECHS.find(t=>t.k===k)||{k,n:k,img:'st_om'};
+const urgeOn=()=>LIVE?(S.features||[]).includes('urge'):true;
+const uCats=()=>S.urgeCats&&S.urgeCats.length?S.urgeCats:URGE_CATS0;
+let uw=0,U=null,uBreathT=null,uTimer=null;
+function sampleUrges(){const u=[],cs=URGE_CATS0;for(let i=20;i>=0;i--){const n=i===0?2:(i*5)%3;for(let j=0;j<n;j++){const t=TECHS[(i*3+j*7)%10];u.push({id:'u'+i+'_'+j,date:dkey(addDays(TODAY,-i)),time:pad(10+j*6)+':'+pad((i*11)%60),cat:cs[(i+j)%3],tech:t.k,passed:(i+j)%4!==0,note:(i+j)%3?'':'After a long work call, felt restless.'})}}return u}
+function weekOf(off){const s=addDays(TODAY,-((TODAY.getDay()+6)%7)+off*7);return [...Array(7)].map((_,i)=>addDays(s,i))}
+function vUrge(){
+  const L=S.urges||[],days=weekOf(uw),a=dkey(days[0]),b=dkey(days[6]),W=L.filter(x=>x.date>=a&&x.date<=b),tk=dkey(TODAY);
+  const ok=W.filter(x=>x.passed).length,tc={};W.forEach(x=>tc[x.tech]=(tc[x.tech]||0)+1);
+  const rank=Object.entries(tc).sort((p,q)=>q[1]-p[1]),top=rank[0]&&techOf(rank[0][0]);
+  const per=days.map(d=>{const k=dkey(d),l=W.filter(x=>x.date===k);return{d,k,n:l.length,ok:l.filter(x=>x.passed).length}}),mx=Math.max(3,...per.map(p=>p.n));
+  const cats=[...new Set([...uCats(),...W.map(x=>x.cat)])].map(c=>{const l=W.filter(x=>x.cat===c),t={};l.forEach(x=>t[x.tech]=(t[x.tech]||0)+1);return{c,n:l.length,ok:l.filter(x=>x.passed).length,t:Object.entries(t).sort((p,q)=>q[1]-p[1])}}).filter(x=>x.n);
+  const lbl=uw===0?'This week':uw===-1?'Last week':days[0].getDate()+' '+MON[days[0].getMonth()].slice(0,3)+' – '+days[6].getDate()+' '+MON[days[6].getMonth()].slice(0,3);
+  return header('Urge breaker')+`
+  <div class="uhero"><div class="say"><img src="${hImg('hanu_console')}" alt=""><div><b>Feeling a pull right now, mitra?</b><small>Press the button. We'll breathe first, then break it together.</small></div></div>
+   <button class="panic" data-act="upanic" aria-label="Panic button: I have an urge"><span>Panic<small>I have an urge</small></span></button></div>
+  <div class="sec g"><div class="sh"><h3>${lbl}</h3><div class="dnav"><button class="x" data-act="uwprev" aria-label="Previous week">${ICO.l}</button><button class="x" data-act="uwnext" aria-label="Next week" ${uw>=0?'disabled style="opacity:.25"':''}>${ICO.r}</button></div></div>
+   <div class="ustats"><div><b class="cu" data-n="${W.length}">${W.length}</b><span>urges faced</span></div><div><b class="cu" data-n="${ok}">${ok}</b><span>passed without giving in</span></div><div>${top?`<img src="${IMG(top.img)}" alt=""><span style="color:var(--ink)">${top.n}</span><br><span>top technique</span>`:'<b>–</b><span>top technique</span>'}</div></div>
+   <div class="uweek">${per.map(p=>`<div class="${p.k===tk?'td':''}"><em>${p.n||''}</em><span class="ubar"><i style="height:${p.ok/mx*100}%"></i><i class="no" style="height:${(p.n-p.ok)/mx*100}%"></i></span><span>${DOW[p.d.getDay()]}</span></div>`).join('')}</div>
+   <div class="ulegend"><span><i style="background:#4A84BD"></i>Urge passed</span><span><i style="background:#F0A27A"></i>Still there</span></div></div>
+  ${W.length?`<div class="sec"><div class="sh"><h3>By category</h3><span class="more">${cats.length} this week</span></div>
+   ${cats.map(c=>`<div class="ucat" style="background:var(--grey)"><div class="t"><b>${esc(c.c)}</b><span>${c.n} urge${c.n===1?'':'s'} · ${c.ok} passed</span></div><div class="uchips">${c.t.map(([k,n])=>`<span><img src="${IMG(techOf(k).img)}" alt="">${esc(techOf(k).n)} ×${n}</span>`).join('')}</div></div>`).join('')}</div>
+  <div class="sec"><div class="sh"><h3>Techniques used</h3><span class="more">Most used first</span></div>
+   ${rank.map(([k,n])=>{const t=techOf(k),p=W.filter(x=>x.tech===k&&x.passed).length;return `<div class="urank"><img src="${IMG(t.img)}" alt=""><div class="m"><b>${esc(t.n)}</b><span class="more" style="font-size:12px">${p} of ${n} worked</span><div class="pr"><i style="width:${n/rank[0][1]*100}%"></i></div></div><em>${n}</em></div>`}).join('')}</div>
+  <div class="sec"><div class="sh"><h3>Log</h3></div>
+   ${[...W].sort((p,q)=>(p.date+p.time)<(q.date+q.time)?1:-1).map(x=>{const t=techOf(x.tech),d=parse(x.date);return `<div class="ulog"><img src="${IMG(t.img)}" alt=""><div style="flex:1"><b>${esc(x.cat)}</b> <span>· ${['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][d.getDay()]} ${d.getDate()} · ${x.time}</span><br><span>${esc(t.n)}</span>${x.note?`<p>${esc(x.note)}</p>`:''}</div><i class="ok ${x.passed?'':'no'}" style="font-style:normal">${x.passed?'Passed':'Still there'}</i></div>`}).join('')}</div>`
+  :`<div class="sec"><div class="uempty"><img src="${hImg('hanu_meditate')}" alt="">${uw===0?'No urges logged this week. Whenever one comes, press Panic and I\'ll be right here.':'Nothing logged this week.'}</div></div>`}`;
+}
+const PH=[[0,'Breathe in…','4'],[4,'Hold…','2'],[6,'Breathe out…','6']];
+function uPanic(){
+  U={cat:U?.cat||uCats()[0],note:'',breaths:0,t0:Date.now()};
+  layer.innerHTML=`<div class="ubr" id="ubr"><div class="top"><button class="x" data-act="uclose" aria-label="Close">${ICO.x}</button><span class="cnt" id="ubc">Breath 1 of 3</span><span style="width:40px"></span></div>
+   <div class="orb"><i class="c"></i><i class="c2"></i><img src="${hImg('hanu_meditate')}" alt=""></div>
+   <div class="stage1"><div class="ph" id="uph">Breathe in…</div>
+    <div class="say">Before you do anything, mitra, breathe with me. In through the nose, out slowly. Think about what this urge really is: where do you feel it, and what is it asking for?</div>
+    <button class="link" data-act="uref">I'm calmer, skip ahead</button></div>
+   <div class="stage2"><div class="say" style="margin-top:6px">Good. The urge is a wave, and you are the shore. Now tell me what's pulling at you.</div>
+    <h4>What is the urge?</h4><div class="ucats" id="ucats">${uCatBtns()}</div>
+    <div class="unew hidden" id="unew"><input id="unewi" maxlength="24" placeholder="Name it (e.g. Coffee)"><button data-act="ucatadd">Add</button></div>
+    <h4>Reflect for a moment <span style="opacity:.7;font-weight:600">(optional)</span></h4>
+    <textarea class="fld" id="unote" rows="4" placeholder="What triggered it? What do I really need right now?"></textarea>
+    <button class="pb" data-act="utechs">Show me how to break it</button></div></div>`;
+  const ph=$('#uph');clearInterval(uBreathT);
+  uBreathT=setInterval(()=>{const el=(Date.now()-U.t0)/1000,cyc=Math.floor(el/12),s=el%12,p=s<4?0:s<6?1:2;
+    if(!document.getElementById('ubr'))return clearInterval(uBreathT);
+    if(ph&&ph.textContent!==PH[p][1]){ph.style.opacity=0;setTimeout(()=>{ph.textContent=PH[p][1];ph.style.opacity=1},200)}
+    const c=$('#ubc');if(c&&!$('#ubr').classList.contains('ref'))c.textContent=cyc>=3?'':'Breath '+(cyc+1)+' of 3';
+    if(cyc>=3&&!$('#ubr').classList.contains('ref'))uRef()},250);
+}
+const uCatBtns=()=>uCats().map(c=>`<button data-act="ucat" data-c="${esc(c)}" class="${c===U.cat?'on':''}">${esc(c)}</button>`).join('')+`<button data-act="ucatnew" aria-label="Add a category">+ New</button>`;
+function uRef(){const r=$('#ubr');if(!r)return;r.classList.add('ref');$('#ubc').textContent='Reflect';r.scrollTop=0}
+function uTechs(){
+  if($('#unote'))U.note=$('#unote').value.trim();clearInterval(uBreathT);
+  layer.innerHTML=`<div class="sheet"><div class="bar"><button class="x" data-act="uback2" aria-label="Back">${ICO.l}</button><b>Break the urge</b><button class="x" data-act="uclose" aria-label="Close">${ICO.x}</button></div>
+   <div class="utop"><img src="${hImg('hanu_point')}" alt=""><div class="bubble">${U.tried?'That\'s okay, mitra. Waves come back sometimes. Pick another one, we keep going.':`Here are 10 ways to break the ${esc(U.cat.toLowerCase())} urge. Pick one and do it right now. I'll wait.`}</div></div>
+   <div class="utech">${TECHS.map((t,i)=>`<button class="tap" data-act="utech" data-k="${t.k}" style="animation-delay:${i*.03}s"><img src="${IMG(t.img)}" alt=""><b>${t.n}</b><span>${t.s}</span></button>`).join('')}</div></div>`;
+}
+function uDetail(k){
+  const t=techOf(k);clearInterval(uTimer);
+  const ov=document.createElement('div');ov.className='ovl';ov.dataset.act='uclosedet';ov.id='udet';
+  ov.innerHTML=`<div class="box udet"><div style="display:flex;justify-content:flex-end"><button class="x" data-act="uclosedet" aria-label="Close">${ICO.x}</button></div>
+   <img class="big" src="${IMG(t.img)}" alt=""><h3>${t.n}</h3><ol>${t.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol><details class="why"><summary>Why this works</summary><p>${esc(t.why)}</p><div class="srcs"><b>Sources</b>${t.src.map(x=>`<cite>${esc(x)}</cite>`).join('')}</div></details>
+   <div id="udo">${t.mins?`<div class="tmr" id="utm">${pad(t.mins)}:00</div><button class="pb grey" style="margin-top:6px" data-act="utstart" data-m="${t.mins}">Start ${t.mins}-minute timer</button>`:''}
+   <p style="text-align:center;font-weight:700;margin:16px 0 0">Did it help? Did the urge pass?</p>
+   <div class="row2"><button class="pb" data-act="usave" data-k="${k}" data-p="1">Yes, it passed</button><button class="pb grey" data-act="usave" data-k="${k}" data-p="0">Still there</button></div></div></div>`;
+  layer.appendChild(ov);
+}
+function uSave(k,passed){
+  clearInterval(uTimer);const n=new Date();
+  S.urges=S.urges||[];S.urges.push({id:'u'+Date.now(),date:dkey(TODAY),time:pad(n.getHours())+':'+pad(n.getMinutes()),cat:U.cat,tech:k,passed,note:U.tried?'':U.note});save();
+  if(!passed){U.tried=true;uTechs();toast('Logged. Let\'s try another one.');return}
+  layer.innerHTML=`<div class="cele"><img class="hn" src="${hImg('hanu_cheer')}" alt=""><h2 style="margin:16px 0 6px;font-size:26px">You were stronger, mitra!</h2><p style="color:#5d6675;margin:0 0 6px;max-width:290px">The wave came and you stayed on the shore. Jai Bajrangbali! I've added this to your week.</p>
+   <div class="ucat" style="width:100%;margin-top:14px;text-align:left"><div class="t"><b>${esc(U.cat)}</b><span>${esc(techOf(k).n)}</span></div></div>
+   <div style="flex:1"></div><button class="pb" data-act="udone">See my week</button></div>`;
+  confetti(40);
+}
 function sample(){
   const e=[],g=[],m=[],f=[];
   for(let i=75;i>=1;i--){
@@ -657,16 +884,16 @@ function sample(){
   m.push({id:'mt1',date:dkey(TODAY),time:'09:12',v:3,why:'Slept well, sunny morning',tags:['Sleep']});
   for(let i=29;i>=1;i--){const n=(i*7)%4;for(let k=0;k<n;k++)f.push({date:dkey(addDays(TODAY,-i)),mins:[25,30,15,45][(i+k)%4],done:(i+k)%9!==0})}
   f.push({date:dkey(TODAY),mins:25,done:true});
-  return {v:2,authed:false,onboarded:false,treeName:'Ashoka',trees:{},entries:e,grat:g,moods:m,focus:f,worn:'o5',hideCele:false,seen:{},mode:'setu',setuStart:dkey(addDays(TODAY,-34))};
+  return {v:2,authed:false,onboarded:false,treeName:'Ashoka',trees:{},entries:e,grat:g,moods:m,focus:f,urges:sampleUrges(),worn:'o5',hideCele:false,seen:{},mode:'setu',setuStart:dkey(addDays(TODAY,-34))};
 }
 let S,LIVE=false;
 try{S=JSON.parse(localStorage.getItem('hanu2'))}catch(_){}
 if(!S||S.v!==2)S=sample();
-S.mode??='setu';S.setuStart??=dkey(addDays(TODAY,-34));
+S.mode??='setu';S.urges??=sampleUrges();S.setuStart??=dkey(addDays(TODAY,-34));
 const save=()=>{if(LIVE){window.HB.queue();return}try{localStorage.setItem('hanu2',JSON.stringify(S))}catch(_){}};
 // live backend: a fresh account starts empty; its Setu starts on the sign-up day
 const fresh=c=>({mode:'setu',setuStart:dkey(c<TODAY?c:TODAY),treeName:TREENAMES[TODAY.getMonth()],trees:{},worn:null,seen:{},hideCele:false,profile:{...P0,journeys:[]}});
-const blank=()=>({v:2,authed:false,onboarded:false,entries:[],grat:[],moods:[],focus:[],...fresh(TODAY)});
+const blank=()=>({v:2,authed:false,onboarded:false,entries:[],grat:[],moods:[],focus:[],urges:[],...fresh(TODAY)});
 
 const daysWith=()=>new Set(S.entries.map(e=>e.date));
 const ACTS=[['journal','Journal','ic_journal'],['grat','Gratitude','pot_full'],['mood','Mood','ic_mood'],['focus','Focus','ic_focus']];
@@ -724,9 +951,11 @@ const diya=(on,st='',k)=>{const im=`<img class="${on?'lit':'off'}" ${st?`style="
 const stStrip=(id,sel)=>`<div class="strip" id="${id}">${stAvail().map(([k,l])=>`<button type="button" data-st="${k}" class="${k===sel?'on':''}" title="${l}"><img src="${IMG('st_'+k)}" alt="${l}"></button>`).join('')}</div>`;
 const bindStrip=(id,cb)=>{const el=document.getElementById(id);if(el)el.onclick=e=>{const b=e.target.closest('[data-st]');if(!b)return;el.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));b.animate([{transform:'scale(1.25)'},{transform:'none'}],{duration:240});cb(b.dataset.st)}};
 
-const TABS=[['home','Home'],['journal','Journal'],['jar','Jar'],['mood','Mood'],['focus','Focus']];
+const TABS0=[['home','Home'],['journal','Journal'],['jar','Jar'],['mood','Mood'],['focus','Focus']];
+const tabList=()=>urgeOn()?[...TABS0,['urge','Shakti']]:TABS0;
 function renderTabs(){
-  $('#tabs').innerHTML=TABS.map(([k,l])=>`<button data-tab="${k}" class="${tab===k?'on':''}"><img src="${IMG('ic_'+k)}" alt="">${l}</button>`).join('');
+  const TL=tabList();$('#tabs').classList.toggle('six',TL.length>5);
+  $('#tabs').innerHTML=TL.map(([k,l])=>`<button data-tab="${k}" class="${tab===k?'on':''}"><img src="${IMG(k==='urge'?'st_gada':'ic_'+k)}" alt="">${l}</button>`).join('');
   $('#tabs').classList.toggle('hidden',!S.authed||!S.onboarded||S.wt!=null||!!sub);
   try{miniSync()}catch(_){}
   $('#status').classList.toggle('light',tab==='focus'&&!sub&&S.onboarded&&S.authed);
@@ -1444,7 +1673,9 @@ function gEnd(R,win){R.over=1;cancelAnimationFrame(GM.raf);
   <small class="tm">${gMins(t.secs)} min played today</small></div>`;
  GM.el.appendChild(box);if(win||nb&&sc>prev&&prev)confetti(40)}
 
+
 function render(){
+  if(tab==='urge'&&!urgeOn())tab='home';
   renderTabs();
   const app=$('#app');
   if(!S.authed){app.innerHTML=vLogin();bindLogin();return}
@@ -1452,7 +1683,7 @@ function render(){
   if(S.wt!=null){app.innerHTML=`<div class="screen" style="padding-bottom:0">${vWalk()}</div>`;bindWalk();return}
   let v,key=sub||tab;
   if(sub==='profile')v=vProfile();else if(sub==='streaks')v=vStreaks();
-  else v={home:vHome,journal:vJournal,jar:vJar,mood:vMood,focus:vFocus}[tab]();
+  else v={home:vHome,journal:vJournal,jar:vJar,mood:vMood,focus:vFocus,urge:vUrge}[tab]();
   const old=$('#app .screen');const keep=old&&old.dataset.k===key?old.scrollTop:0;
   app.innerHTML=`<div class="screen" data-k="${key}" style="${keep?'animation:none':''}">${v}</div>`;
   $('#app .screen').scrollTop=keep;
@@ -1534,6 +1765,21 @@ document.addEventListener('click',ev=>{
   fconfno(){$('#fconf')?.remove()},
   fconfyes(){$('#fconf')?.remove();endFocus()},
   fclose(){F={mins:F.mins,state:'idle'};layer.innerHTML='';render()},
+  upanic(){uPanic()},
+  uclose(){clearInterval(uBreathT);clearInterval(uTimer);layer.innerHTML='';render()},
+  uref(){uRef()},
+  ucat(){U.cat=t.dataset.c;$('#ucats').innerHTML=uCatBtns()},
+  ucatnew(){$('#unew').classList.remove('hidden');$('#unewi').focus()},
+  ucatadd(){const v=$('#unewi').value.trim().replace(/\s+/g,' ');if(!v)return;if(!uCats().some(c=>c.toLowerCase()===v.toLowerCase())){S.urgeCats=[...uCats(),v];save()}U.cat=uCats().find(c=>c.toLowerCase()===v.toLowerCase());$('#ucats').innerHTML=uCatBtns();$('#unewi').value='';$('#unew').classList.add('hidden')},
+  utechs(){uTechs()},
+  uback2(){const nt=U.note,c=U.cat,tr=U.tried;uPanic();U.cat=c;U.tried=tr;uRef();$('#ucats').innerHTML=uCatBtns();$('#unote').value=nt},
+  utech(){uDetail(t.dataset.k)},
+  uclosedet(){if(t.id==='udet'&&ev.target!==t)return;clearInterval(uTimer);$('#udet')?.remove()},
+  utstart(){const end=Date.now()+(+t.dataset.m)*60000*(($('#sFast')&&$('#sFast').checked)?1/60:1);t.remove();clearInterval(uTimer);uTimer=setInterval(()=>{const el=$('#utm');if(!el)return clearInterval(uTimer);const l=Math.max(0,Math.round((end-Date.now())/1000));el.textContent=pad(Math.floor(l/60))+':'+pad(l%60);if(!l){clearInterval(uTimer);el.textContent='Done!';el.animate([{transform:'scale(1.2)'},{transform:'none'}],{duration:400})}},250)},
+  usave(){uSave(t.dataset.k,t.dataset.p==='1')},
+  udone(){layer.innerHTML='';tab='urge';sub=null;uw=0;render()},
+  uwprev(){uw--;render()},
+  uwnext(){if(uw<0){uw++;render()}},
   demo(){document.getElementById(t.dataset.b).click()},
   fast(){const c=$('#sFast');c.checked=!c.checked;render()}
   })[a]?.();

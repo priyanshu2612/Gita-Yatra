@@ -15,9 +15,11 @@ const COLS={
   moods:{t:'mood_logs',to:x=>({id:x.id,day:x.date,time:x.time||null,value:x.v,why:x.why||'',tags:x.tags||[],sticker:x.sticker||null}),
     from:r=>({id:r.id,date:r.day,time:r.time||'',v:r.value,why:r.why||'',tags:r.tags||[],sticker:r.sticker||undefined})},
   focus:{t:'focus_sessions',to:x=>({id:x.id,day:x.date,mins:x.mins,done:!!x.done,sticker:x.sticker||null}),
-    from:r=>({id:r.id,date:r.day,mins:r.mins,done:r.done,sticker:r.sticker||undefined})}
+    from:r=>({id:r.id,date:r.day,mins:r.mins,done:r.done,sticker:r.sticker||undefined})},
+  urges:{t:'urge_logs',to:x=>({id:x.id,day:x.date,time:x.time||null,category:x.cat||'',technique:x.tech||'',passed:x.passed??null,note:x.note||''}),
+    from:r=>({id:r.id,date:r.day,time:r.time||'',cat:r.category,tech:r.technique,passed:r.passed,note:r.note||''})}
 };
-const LOCAL=new Set(['v','authed','profile','onboarded',...Object.keys(COLS)]);
+const LOCAL=new Set(['v','authed','profile','onboarded','features',...Object.keys(COLS)]);
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 
 let sb=null,user=null,shadow=null,getS=null,timer=null,busy=false,again=false,fails=0,onStatus=()=>{};
@@ -64,9 +66,12 @@ HB.load=async(defaults)=>{
   if(error)throw error;
   if(!p){const r=await sb.from('profiles').insert({id:user.id}).select().single();if(r.error)throw r.error;p=r.data}
   const lists=await Promise.all(Object.values(COLS).map(c=>all(c.t)));
+  // per-user feature switches, set server-side only (table user_features, read-only to the user)
+  const fx=await sb.from('user_features').select('feature');
   const S={v:2,authed:true,onboarded:!!p.onboarded,...defaults(new Date(p.created_at)),...(p.settings||{})};
   if(p.answers&&Object.keys(p.answers).length)S.profile=p.answers;
   Object.keys(COLS).forEach((k,i)=>S[k]=lists[i].map(COLS[k].from));
+  S.features=fx.error?[]:(fx.data||[]).map(r=>r.feature);
   const paths=S.entries.filter(e=>e.photoPath).map(e=>e.photoPath);
   if(paths.length){const {data}=await sb.storage.from(BUCKET).createSignedUrls(paths,60*60*24*7);const m={};(data||[]).forEach(d=>{if(d.signedUrl)m[d.path]=d.signedUrl});S.entries.forEach(e=>{if(e.photoPath)e.photo=m[e.photoPath]||null})}
   shadow=snap(S);
