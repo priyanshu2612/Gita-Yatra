@@ -1881,7 +1881,7 @@ document.addEventListener('click',ev=>{
   fminix(){$('#fconf')?.remove();const c=document.createElement('div');c.id='fconf';c.innerHTML=`<div class="box"><img src="${IMG('mood_2')}" alt=""><h3>Exit the timer?</h3><p>Are you sure you want to exit the timer? Your sapling will wither if you stop now.</p><button class="pb" data-act="fconfno">No, keep going</button><button class="pb grey" data-act="fconfyes">Yes, exit timer</button></div>`;$('#phone').appendChild(c)},
   fconfno(){$('#fconf')?.remove()},
   fconfyes(){$('#fconf')?.remove();endFocus()},
-  fclose(){F={mins:F.mins,state:'idle'};layer.innerHTML='';render()},
+  fclose(){F={mins:F.mins,state:'idle'};layer.innerHTML='';tab='focus';sub=null;render();$('#app .screen')?.scrollTo(0,0)},
   upanic(){uPanic()},
   uclose(){clearInterval(uBreathT);clearInterval(uTimer);layer.innerHTML='';render()},
   uref(){uRef()},
