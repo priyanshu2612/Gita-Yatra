@@ -731,7 +731,13 @@ function renderTabs(){
   try{miniSync()}catch(_){}
   $('#status').classList.toggle('light',tab==='focus'&&!sub&&S.onboarded&&S.authed);
 }
-const chip=()=>S.mode==='setu'?`<button class="chip" style="background:#E3F1FB;color:var(--navy)" data-act="streaks" aria-label="Akshar Setu"><img src="${IMG('setu_stone_2_plain')}" style="width:24px" alt="">${stones().length}</button>`:`<button class="chip" data-act="streaks" aria-label="Streak">${diya(true)}${streak()}</button>`;
+function collSec(title){const c=stkCounts(),own=stOwn(),got=stAvail(),top=[...got].reverse().slice(0,3);
+   const ou=OUTFITS.filter(unlocked),nx=OUTFITS.find(o=>!unlocked(o)),cur=Math.max(streak(),best());
+   return `<div class="sec"><div class="sh"><h3>${title}</h3></div><div class="coll">
+   <button class="tap" data-act="stksheet"><div class="pk">${top.map(([k])=>`<img src="${IMG('st_'+k)}" alt="">`).join('')}</div><b>Stickers</b><span>${own} of ${STK21N} earned · 21-day habit</span><i class="go">${ICO.r}</i></button>
+   <button class="tap" data-act="outsheet"><div class="pk">${OUTFITS.slice(0,4).map(o=>`<img src="${IMG(o.img)}" style="${unlocked(o)?'':'filter:brightness(0) opacity(.45)'}" alt="">`).join('')}</div><b>Hanu's outfits</b><span>${ou.length} of ${OUTFITS.length} unlocked${nx?` · next in ${Math.max(1,nx.at-cur)} day${nx.at-cur===1?'':'s'}`:''}</span><i class="go">${ICO.r}</i></button>
+   </div></div>`}
+const chip=()=>`<button class="chip" data-act="streaks" data-m="diya" aria-label="Diya streak">${diya(true)}${streak()}</button>`;
 const header=t=>`<div class="hdr"><h2>${t}</h2></div>`;
 const backHdr=t=>`<div class="hdr"><button class="x" data-act="back" aria-label="Back">${ICO.l}</button><h2 style="font-size:17px">${t}</h2><span style="width:40px"></span></div>`;
 
@@ -904,12 +910,7 @@ function vHome(){
    <button class="hcard tap" data-tab="mood"><img class="ic" src="${IMG('ic_mood')}" alt=""><h4>Mood</h4><b style="font-size:19px">${ma===null?'–':MOODS[ma][0]}</b><span>${mc} check-in${mc===1?'':'s'} today</span></button>
    <button class="hcard tap" data-tab="focus"><img class="ic" src="${IMG('ic_focus')}" alt=""><h4>Focus</h4><b class="cu" data-n="${fo.length}">${fo.length}</b><span>plant${fo.length===1?'':'s'} today<br>${fm} min focused</span></button>
   </div></div>
-  ${(()=>{const c=stkCounts(),own=stOwn(),got=stAvail(),top=[...got].reverse().slice(0,3);
-   const ou=OUTFITS.filter(unlocked),nx=OUTFITS.find(o=>!unlocked(o)),cur=Math.max(streak(),best());
-   return `<div class="sec"><div class="sh"><h3>Your collection</h3></div><div class="coll">
-   <button class="tap" data-act="stksheet"><div class="pk">${top.map(([k])=>`<img src="${IMG('st_'+k)}" alt="">`).join('')}</div><b>Stickers</b><span>${own} of ${STK21N} earned · 21-day habit</span><i class="go">${ICO.r}</i></button>
-   <button class="tap" data-act="outsheet"><div class="pk">${OUTFITS.slice(0,4).map(o=>`<img src="${IMG(o.img)}" style="${unlocked(o)?'':'filter:brightness(0) opacity(.45)'}" alt="">`).join('')}</div><b>Hanu's outfits</b><span>${ou.length} of ${OUTFITS.length} unlocked${nx?` · next in ${Math.max(1,nx.at-cur)} day${nx.at-cur===1?'':'s'}`:''}</span><i class="go">${ICO.r}</i></button>
-   </div></div>`})()}
+  ${collSec('Your collection')}
   ${gameCard()}`;
 }
 function stkCounts(){const c={};[...S.entries,...S.grat,...S.moods,...S.focus].forEach(x=>{if(x&&x.sticker)c[x.sticker]=(c[x.sticker]||0)+1});return c}
@@ -1116,9 +1117,7 @@ function vStreaks(){
    <div class="week" style="background:#ffffff1a;margin-top:16px">${weekDays().map(d=>`<div style="color:#cfe0f3">${DOW[d.getDay()]}${diya(days.has(dkey(d)),'',dkey(d))}</div>`).join('')}</div></div>
   <div class="sec"><div class="sh"><h3>${MON[m]} diyas</h3><span class="more">${[...days].filter(k=>k.startsWith(y+'-'+pad(m+1))).length} lit</span></div>
    <div class="cal">${['M','T','W','T','F','S','S'].map(x=>`<span>${x}</span>`).join('')}${cells}</div></div>
-  ${outfitsSec()}
-  <div class="sec"><div class="sh"><h3>Stickers earned</h3><button data-act="profile">${MORE('See all')}</button></div>
-   <div style="display:flex;gap:10px;overflow-x:auto;scrollbar-width:none">${stAvail().map(([k,l])=>`<div style="text-align:center;flex:none;width:64px"><img src="${IMG('st_'+k)}" style="width:56px;height:56px" alt="${l}"><div style="font-size:11px;font-weight:700;color:var(--sub)">×${counts[k]||0}</div></div>`).join('')}</div></div>`;
+  ${collSec('Stickers & outfits')}`;
 }
 
 // mood
