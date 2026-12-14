@@ -103,13 +103,13 @@ function pathDist(x,z){let best=1e9;for(let i=0;i<PATH.length-1;i++){const [ax,a
 const riverX=z=>15+Math.sin(z*.12)*4;
 const riverD=(x,z)=>z<-34?99:Math.abs(x-riverX(z))-1.6-Math.sin(z*.3)*.4;
 function hgt(x,z){const r=Math.hypot(x,z);if(r<8.5)return 0;
-  const k=smooth(8.5,17,r);let y=k*(1.2+nz(x,z)*1.1+Math.max(0,r-17)*.11);
+  const k=smooth(8.5,17,r);let y=k*(1.2+nz(x,z)*1.1+Math.max(0,r-17)*.11+Math.max(0,r-55)*.2*(1.1+nz(x*.45,z*.45)*.6));
   const pd=pathDist(x,z);y*=1-.35*(1-smooth(0,2.5,pd));
   const rd=riverD(x,z);if(rd<3){y=lerp(-.75,y,smooth(-1.2,3,rd))}
   return y}
 function smooth(a,b,v){const t=clamp((v-a)/(b-a),0,1);return t*t*(3-2*t)}
 function natureTerrain(S,grassCol,h){
-  const N=170,SZ=150,g=new T.PlaneGeometry(SZ,SZ,N,N);g.rotateX(-Math.PI/2);
+  const N=window.innerWidth<=600?200:240,SZ=300,g=new T.PlaneGeometry(SZ,SZ,N,N);g.rotateX(-Math.PI/2);
   const p=g.attributes.position,cols=new Float32Array(p.count*3);
   const base=grassCol.clone(),dark=grassCol.clone().offsetHSL(.01,.05,-.12),light=grassCol.clone().offsetHSL(-.03,.05,.08),dirt=new T.Color(0xC9A374),dirtD=new T.Color(0xA98258),sand=new T.Color(0xE6D3A0),c=new T.Color();
   for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i);const y=hgt(x,z);p.setY(i,y);
@@ -186,8 +186,8 @@ function natureProps(S,h){
     for(let i=0;i<p.count;i++){pos.push(p.getX(i),p.getY(i),p.getZ(i));nor.push(nn.getX(i),nn.getY(i),nn.getZ(i));cc.copy(A).lerp(B,clamp((p.getY(i)-b.min.y)/(b.max.y-b.min.y),0,1));cl.push(cc.r,cc.g,cc.b)}});
   const pg=new T.BufferGeometry();pg.setAttribute('position',new T.Float32BufferAttribute(pos,3));pg.setAttribute('normal',new T.Float32BufferAttribute(nor,3));pg.setAttribute('color',new T.Float32BufferAttribute(cl,3));
   const pm=new T.MeshLambertMaterial({vertexColors:true,flatShading:true});
-  const NP=70,pines=new T.InstancedMesh(pg,pm,NP);const M=new T.Matrix4(),Q=new T.Quaternion(),P=new T.Vector3(),SC=new T.Vector3();let n=0;
-  while(n<NP){const a=r()*TAU,R=17+r()*22;let x=Math.cos(a)*R,z=Math.sin(a)*R;
+  const NP=170,pines=new T.InstancedMesh(pg,pm,NP);const M=new T.Matrix4(),Q=new T.Quaternion(),P=new T.Vector3(),SC=new T.Vector3();let n=0;
+  while(n<NP){const a=r()*TAU,R=n<70?17+r()*22:39+Math.pow(r(),.8)*80;let x=Math.cos(a)*R,z=Math.sin(a)*R;
     // keep the opening view toward the tree clear, cluster the rest in groves
     if(pathDist(x,z)<2.5||riverD(x,z)<1.2)continue;if(z>0&&Math.abs(x)<10)continue;
     const s=(1.1+r()*1.1)*lerp(.85,1.1,h);Q.setFromAxisAngle(new T.Vector3(0,1,0),r()*TAU);P.set(x,hgt(x,z)-.1,z);SC.set(s,s*(1+r()*.35),s);M.compose(P,Q,SC);pines.setMatrixAt(n++,M)}
@@ -206,7 +206,7 @@ function natureProps(S,h){
   [[70,80,40],[120,62,52],[175,78,38],[95,92,34],[150,90,36]].forEach(([px,py,rr])=>{const gr=x.createRadialGradient(px,py-rr*.3,rr*.2,px,py,rr);gr.addColorStop(0,'#fff');gr.addColorStop(.75,'#F4F7FB');gr.addColorStop(1,'#E6EDF5'+'00');x.fillStyle=gr;x.beginPath();x.arc(px,py,rr,0,TAU);x.fill()});
   x.globalCompositeOperation='source-atop';const sh=x.createLinearGradient(0,40,0,128);sh.addColorStop(0,'#fff0');sh.addColorStop(1,'#B9C8DC88');x.fillStyle=sh;x.fillRect(0,0,256,128);
   const ct=new T.CanvasTexture(cc);ct.encoding=T.sRGBEncoding;S.disp.push(ct);S.clouds=[];
-  for(let i=0;i<9;i++){const m=new T.Sprite(new T.SpriteMaterial({map:ct,transparent:true,depthWrite:false,fog:false}));const a=r()*TAU;m.position.set(Math.cos(a)*60,16+r()*10,Math.sin(a)*60);m.scale.set(26+r()*16,13+r()*6,1);sc.add(m);S.clouds.push({g:m,a,sp:.004+r()*.004,R:60})}
+  for(let i=0;i<9;i++){const m=new T.Sprite(new T.SpriteMaterial({map:ct,transparent:true,depthWrite:false,fog:false}));const a=r()*TAU;const CR=110+r()*40;m.position.set(Math.cos(a)*CR,34+r()*16,Math.sin(a)*CR);m.scale.set(50+r()*30,24+r()*10,1);sc.add(m);S.clouds.push({g:m,a,sp:.004+r()*.004,R:CR})}
 }
 
 /* ---------- scene build ---------- */
@@ -450,7 +450,7 @@ function gameify(S){
   const hT=heartTex();S.disp.push(hT);G.heartT=hT;
   // sun disc and halo low in the sky, behind the tree from the opening view
   const sunM=new T.SpriteMaterial({map:glowW,color:0xFFF3D6,transparent:true,depthWrite:false,fog:false,blending:T.AdditiveBlending});
-  const sunS=new T.Sprite(sunM);sunS.position.set(-30,30,-80);sunS.scale.setScalar(40);sc.add(sunS);
+  const sunS=new T.Sprite(sunM);sunS.position.set(-70,62,-190);sunS.scale.setScalar(70);sc.add(sunS);
   const sunC=new T.Sprite(new T.SpriteMaterial({map:glowW,color:0xFFFFFF,transparent:true,depthWrite:false,fog:false,blending:T.AdditiveBlending}));sunC.position.copy(sunS.position);sunC.scale.setScalar(6);sc.add(sunC);
   // soft mist banks on the horizon
   const mistM=new T.SpriteMaterial({map:glowW,color:0xFFFFFF,transparent:true,opacity:.3,depthWrite:false});
@@ -678,7 +678,7 @@ function ensure(){
   let renderer;try{renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance'})}catch(e){return null}
   renderer.setPixelRatio(Math.min(window.innerWidth<=600?1.75:2,window.devicePixelRatio||1));renderer.outputEncoding=T.sRGBEncoding;
   renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
-  const cam=new T.PerspectiveCamera(42,1,.1,120);
+  const cam=new T.PerspectiveCamera(42,1,.1,320);
   R={canvas,renderer,cam,S:null,key:null,raf:0,last:0,
     orb:{th:.35,ph:1.2,r:10,vt:0,vp:0,tTh:.35,tPh:1.2,tR:10,idle:0},ptr:new Map(),moved:0,pinch:0};
   bindInput(R);
@@ -695,7 +695,7 @@ function bindInput(R){
     if(R.ptr.size===1)touchAt(e);
     const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;p.lt=performance.now();R.moved+=Math.abs(dx)+Math.abs(dy);o.idle=0;
     if(R.ptr.size===1){o.tTh-=dx*.0085;o.vt=-dx*.0085;o.tPh=clamp(o.tPh-dy*.006,.42,1.42)}
-    else if(R.ptr.size===2){const [a,b]=[...R.ptr.values()];const d=Math.hypot(a.x-b.x,a.y-b.y);if(R.pinch){o.tR=clamp(o.tR*R.pinch/d,6.5,R.S&&R.S.G?34:17)}R.pinch=d}});
+    else if(R.ptr.size===2){const [a,b]=[...R.ptr.values()];const d=Math.hypot(a.x-b.x,a.y-b.y);if(R.pinch){o.tR=clamp(o.tR*R.pinch/d,6.5,R.S&&R.S.G?72:17)}R.pinch=d}});
   const up=e=>{const p=R.ptr.get(e.pointerId);R.ptr.delete(e.pointerId);if(R.ptr.size<2)R.pinch=0;if(!R.ptr.size&&R.S&&e.pointerType!=='mouse')R.S.touching=0;
     if(p&&performance.now()-(p.lt||0)>90)o.vt=0;
     if(p&&R.moved<8&&R.ptr.size===0)R.tapOK=1};
@@ -703,7 +703,7 @@ function bindInput(R){
   // would catch that click on its backdrop and close at once
   c.addEventListener('click',e=>{if(R.tapOK){R.tapOK=0;tap(R,e)}});
   c.addEventListener('pointerup',up);c.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'&&R.S)R.S.touching=0});c.addEventListener('pointercancel',e=>{R.ptr.delete(e.pointerId);R.pinch=0});
-  c.addEventListener('wheel',e=>{e.preventDefault();o.idle=0;o.tR=clamp(o.tR*Math.exp(e.deltaY*.0012),6.5,R.S&&R.S.G?34:17)},{passive:false});
+  c.addEventListener('wheel',e=>{e.preventDefault();o.idle=0;o.tR=clamp(o.tR*Math.exp(e.deltaY*.0012),6.5,R.S&&R.S.G?72:17)},{passive:false});
 }
 const ray=new T.Raycaster(),ndc=new T.Vector2();ray.params.Line.threshold=.01;ray.params.Points.threshold=.01; // note strings and pollen must not catch taps
 function pick(R,e){if(!R.S)return null;const rc=R.canvas.getBoundingClientRect();ndc.set((e.clientX-rc.left)/rc.width*2-1,-(e.clientY-rc.top)/rc.height*2+1);
@@ -745,7 +745,7 @@ function frame(ts){
     f.g.rotation.y=-t+Math.PI/2;const w=Math.sin(now*18+f.ph)*1.1;f.g.userData.w[0].rotation.z=w;f.g.userData.w[1].rotation.z=-w});
   S.leaves.forEach(l=>{l.t+=dt*l.sp;const y=4-(l.t%1)*4;l.m.position.set(l.x+Math.sin(l.t*6)*.4,y,l.z+Math.cos(l.t*5)*.3);l.m.rotation.set(l.t*7,l.t*5,l.t*3)});
   S.clouds.forEach(c=>{c.a+=c.sp*dt;c.g.position.x=Math.cos(c.a)*(c.R||26);c.g.position.z=Math.sin(c.a)*(c.R||26)});
-  if(S.G){S.scene.fog.near=o.r+3+Math.max(0,o.r-15)*.4;S.scene.fog.far=Math.min(o.r*2.6+12,o.r+44)}
+  if(S.G){S.scene.fog.near=o.r+3+Math.max(0,o.r-15)*.4;S.scene.fog.far=Math.min(o.r*2.6+12,o.r+44+Math.max(0,o.r-34)*.8)}
   gameStep(S,dt,now,r.cam);
   r.renderer.render(S.scene,r.cam);
 }

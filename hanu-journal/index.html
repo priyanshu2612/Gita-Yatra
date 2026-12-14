@@ -130,7 +130,7 @@ textarea.fld.tall{min-height:220px}
 .h3d.on .t3hint{opacity:1;animation:t3h 1s 4s forwards}
 .immtop{position:absolute;left:0;right:0;top:0;z-index:2;padding-top:var(--st);pointer-events:none}
 .immtop>*{pointer-events:auto}
-.immtop .hdr{background:linear-gradient(#fffc,#fff0);padding-bottom:6px}
+.immtop{background:linear-gradient(#fff 0,#fffc calc(var(--st) + 4px),#fff0 calc(var(--st) + 150px))}.immtop .hdr{background:none;padding-bottom:6px}
 .icar{display:flex;align-items:flex-start;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 20px 6px;scrollbar-width:none;touch-action:pan-x}
 .icar::-webkit-scrollbar{display:none}
 .islide{flex:0 0 84%;scroll-snap-align:center;height:156px;overflow:hidden;border-radius:26px;background:#ffffff42;-webkit-backdrop-filter:blur(16px) saturate(1.5);backdrop-filter:blur(16px) saturate(1.5);border:1px solid #ffffff8c;box-shadow:0 8px 28px #1a3a1a22,inset 0 1px 0 #ffffffb0}
@@ -361,7 +361,7 @@ img.lit{animation:flick 1.6s ease-in-out infinite alternate}
 .potbig{position:relative;width:300px;height:300px;margin:4px auto 0;cursor:pointer}
 .potbig>img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transition:transform .2s}
 .potbig .win{position:absolute;left:23.75%;top:38.1%;width:49%;height:47.5%;border-radius:50%;overflow:hidden}
-.potbig .sc{position:absolute;width:36%;filter:drop-shadow(0 2px 2px #0004);transition:transform .35s cubic-bezier(.3,1.4,.5,1);transform:translateX(calc(var(--tx,0px) * var(--k))) rotate(calc(var(--r) + var(--tx,0px) * .4deg))}
+.potbig .sc{position:absolute;width:36%;filter:drop-shadow(0 2px 2px #0004);transition:transform .35s cubic-bezier(.3,1.4,.5,1);transform:translateX(calc(var(--tx,0px) * var(--k))) rotate(calc(var(--r) + var(--tn,0) * .4deg))}
 .potbig .gl{pointer-events:none}
 .tilt{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;color:var(--blue);background:var(--sky);border-radius:99px;padding:6px 12px;margin-top:8px}
 .mgraph{background:#fff;border-radius:22px;padding:12px 12px 8px}
@@ -1303,7 +1303,6 @@ function immWidgets(){
   const out=[];
   out.push(W('setu_stone_4','Akshar Setu','data-act="streaks" data-m="setu"',`<div class="iwsetu tap" data-act="streaks" data-m="setu"><div class="row">${L.slice(-5).map(x=>`<img src="${stoneImg(x.n)}" alt="">`).join('')||'<span>Your first stone is waiting</span>'}<img class="hn" src="${IMG(t?'hanu_carry_stone':'hanu_wait_shore')}" alt=""></div><div class="iwbar"><i style="width:${Math.max(2,n/SETU_GOAL*100)}%"></i></div></div>`));
   out.push(W('ic_calendar',"Today's stone",'data-act="streaks" data-m="setu"',`<div class="iwacts">${ACTS.map(([k,l,ic])=>`<button class="${a[k]?'ok':''}" ${a[k]?'':go[k]}>${a[k]?'<i>✓</i>':`<img src="${IMG(ic)}" alt="">`}${l}</button>`).join('')}</div><div class="iwst"><img src="${stoneImg(Math.max(1,t))}" style="${t?'':'opacity:.4;filter:grayscale(1)'}" alt=""><span>${t?STONE_NAME[t]:'No stone yet'}</span></div>`,'two'));
-  out.push(W(t>=3?'hanu_cheer':t?'hanu_carry_stone':'hanu_wait_shore','Hanu says','',`<p class="iwq">${HANU_LINE[t]}</p>`));
   out.push(W('ic_journal',"Today's activities",'',`<div class="iwstats">
     <button data-tab="journal"><img src="${IMG('ic_journal')}" alt=""><b>${te}</b><span>Journal</span></button>
     <button data-tab="jar"><img src="${IMG('ic_jar')}" alt=""><b>${gm}</b><span>Gratitude</span></button>
@@ -1444,7 +1443,7 @@ function vJar(){
   <div class="sec g"><div class="sh"><h3>${cur?'This month\'s blessings':MON[gm.m]+'\'s blessings'}</h3></div>
   ${g.length?g.map(x=>{const d=parse(x.date);return `<div class="gnote ${x.id===newG?'new':''}"><img src="${IMG('scroll')}" alt=""><div style="flex:1">${esc(x.text)}<small>${d.getDate()} ${MON[d.getMonth()].slice(0,3)}</small></div><img src="${IMG('st_'+x.sticker)}" alt=""></div>`}).join(''):'<p class="more">No palm leaves this month.</p>'}</div>`;
 }
-function setTilt(x){const w=$('#potw');if(w)w.style.setProperty('--tx',Math.max(-40,Math.min(40,x))+'px')}
+function setTilt(x){const w=$('#potw');if(!w)return;const v=Math.max(-40,Math.min(40,x));w.style.setProperty('--tx',v+'px');w.style.setProperty('--tn',v)} // --tn: unitless copy, since px * deg is invalid CSS and dropped the whole transform
 let tiltBound=false;
 function bindTilt(){if(tiltBound)return;tiltBound=true;window.addEventListener('deviceorientation',e=>{if(e.gamma!=null){tiltOn=true;setTilt(e.gamma*1.4)}});}
 function bindJar(){
