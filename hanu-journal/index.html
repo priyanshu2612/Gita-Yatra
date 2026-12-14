@@ -488,6 +488,25 @@ input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;bac
 @keyframes grow{from{transform:translateX(-50%) scale(.5)}}
 .frun .ring{position:absolute;left:50%;top:calc(var(--st) + 155px);width:270px;height:270px;transform:translateX(-50%) rotate(-90deg)}
 .frun .ring circle{fill:none;stroke-width:6;stroke-linecap:round;transition:stroke-dashoffset .25s linear}
+.frun .fmin{position:absolute;left:16px;top:calc(var(--st) + 8px);width:40px;height:40px;border-radius:50%;background:#ffffff40;color:#fff;display:grid;place-items:center;z-index:2;backdrop-filter:blur(6px)}
+.frun .fmin svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+#fmini{position:absolute;left:12px;right:12px;bottom:calc(94px + var(--sb));z-index:45;display:flex;align-items:center;gap:10px;padding:8px 8px 8px 10px;border-radius:22px;background:var(--navy);color:#fff;box-shadow:0 8px 24px #1d3a6a55;animation:slideup .3s cubic-bezier(.2,.8,.2,1);cursor:pointer}
+.tabs.hidden~#fmini{bottom:calc(18px + var(--sb))}
+#fmini .fpl{width:40px;height:40px;border-radius:14px;background:#ffffff1f;display:grid;place-items:center;flex:none}
+#fmini .fpl img{width:32px;height:32px;object-fit:contain}
+#fmini .ftx{flex:1;min-width:0;line-height:1.2}
+#fmini .ftx b{display:block;font-size:18px;letter-spacing:.5px;font-variant-numeric:tabular-nums}
+#fmini .ftx small{font-size:12px;opacity:.8}
+#fmini .fbar{position:absolute;left:18px;right:18px;bottom:4px;height:3px;border-radius:2px;background:#ffffff26;overflow:hidden}
+#fmini .fbar i{display:block;height:100%;background:#fff;border-radius:2px}
+#fmini .x{width:36px;height:36px;background:#ffffff26;color:#fff}
+.phone.hasmini .screen{padding-bottom:calc(180px + var(--sb))}
+#fconf{position:absolute;inset:0;z-index:95;background:#0007;display:flex;align-items:center;justify-content:center;padding:24px;animation:fade .2s}
+#fconf .box{background:#fff;border-radius:28px;padding:22px 20px 18px;text-align:center;width:100%;max-width:330px;animation:pop .35s}
+#fconf img{width:86px}
+#fconf h3{margin:6px 0 4px;font-size:20px}
+#fconf p{margin:0 0 16px;color:var(--sub);font-size:14px}
+#fconf .pb+.pb{margin-top:8px}
 .frun .panel{position:absolute;left:12px;right:12px;bottom:calc(18px + var(--sb));background:#fff;border-radius:26px;padding:14px 16px 16px;box-shadow:0 6px 30px #0002}
 
 /* login */
@@ -698,6 +717,7 @@ const TABS=[['home','Home'],['journal','Journal'],['jar','Jar'],['mood','Mood'],
 function renderTabs(){
   $('#tabs').innerHTML=TABS.map(([k,l])=>`<button data-tab="${k}" class="${tab===k?'on':''}"><img src="${IMG('ic_'+k)}" alt="">${l}</button>`).join('');
   $('#tabs').classList.toggle('hidden',!S.authed||!S.onboarded||S.wt!=null||!!sub);
+  try{miniSync()}catch(_){}
   $('#status').classList.toggle('light',tab==='focus'&&!sub&&S.onboarded&&S.authed);
 }
 const chip=()=>S.mode==='setu'?`<button class="chip" style="background:#E3F1FB;color:var(--navy)" data-act="streaks" aria-label="Akshar Setu"><img src="${IMG('setu_stone_2_plain')}" style="width:24px" alt="">${stones().length}</button>`:`<button class="chip" data-act="streaks" aria-label="Streak">${diya(true)}${streak()}</button>`;
@@ -1045,7 +1065,8 @@ function openGAdd(){
     const n=document.createElement('img');n.src=IMG('scroll');n.className='drop';$('#potw')?.appendChild(n);
     setTimeout(()=>{$('#potw>img')?.classList.add('wobble')},950);setTimeout(()=>toast('Rolled into the pot. Hanu has your stone!'),1000)};
 }
-function pickScroll(){const pool=gMonth(gm.y,gm.m),L=pool.length?pool:S.grat;const x=L[Math.floor(Math.random()*L.length)];if(!x)return;const d=parse(x.date);const p=$('#potw>img');
+function potEmpty(){layer.innerHTML=`<div class="ovl" data-act="close" style="align-items:center;padding:24px"><div class="box" style="text-align:center;border-radius:28px;padding:22px 20px 18px;animation:pop .35s"><img src="${IMG('hanu_jar')}" style="width:120px" alt=""><h3 style="margin:6px 0 4px;font-size:20px">Your pot is empty, mitra</h3><p style="margin:0 0 16px;color:var(--sub);font-size:14px">You don't have any gratitude in here yet. Add one, and Hanu will keep it safe for a day you need it.</p><button class="pb" data-act="gadd">Add gratitude</button><button class="pb grey" style="margin-top:8px" data-act="close">Maybe later</button></div></div>`}
+function pickScroll(){const pool=gMonth(gm.y,gm.m),L=pool.length?pool:S.grat;const x=L[Math.floor(Math.random()*L.length)];if(!x){potEmpty();return}const d=parse(x.date);const p=$('#potw>img');
   if(p){p.classList.remove('wobble');void p.offsetWidth;p.classList.add('wobble')}
   setTimeout(()=>{layer.innerHTML=`<div class="ovl" data-act="close"><div class="box" style="text-align:center"><img src="${IMG('scroll')}" style="width:84px;animation:pop .5s" alt=""><div class="more" style="justify-content:center;width:100%;margin-top:6px">A blessing from your pot</div><p style="font-size:20px;font-weight:700;margin:8px 0 4px">“${esc(x.text)}”</p><div class="more" style="font-size:12px;justify-content:center;width:100%">${d.getDate()} ${MON[d.getMonth()]}</div><button class="pb mid" style="display:flex" data-act="close">Roll it back in</button></div></div>`},300)}
 
@@ -1176,20 +1197,34 @@ function focusRun(){
   if(F.state==='run')p=`<div class="fcta"><img src="${IMG('hanu_meditate')}" alt=""><p>Breathe, mitra. Gather your strength.<small>Like Hanuman before the great leap. Stay, and your sapling keeps growing.</small></p></div><button class="pb grey" style="margin-top:12px" data-act="fquit">Give up</button>`;
   else if(F.state==='done')p=`<div class="fcta"><img src="${IMG('hanu_cheer')}" alt=""><p>Shabaash! Your timer is done.<small>${F.mins} minutes, one new sapling and a stone for Ram ji.</small></p></div><div class="more" style="margin:12px 0 8px;font-weight:600">Tag this plant with a sticker</div>${stStrip('fst',null)}<button class="pb" style="margin-top:12px" data-act="fclose">Back to my garden</button>`;
   else p=`<div class="fcta"><img src="${IMG('mood_2')}" alt=""><p>The sapling withered this time.<small>Even Hanuman needed a reminder of his strength. Try again soon.</small></p></div><button class="pb" style="margin-top:12px" data-act="fclose">Try again later</button>`;
-  return `<div class="frun"><img class="bg" src="${IMG('focus_bg')}" alt="">
+  return `<div class="frun"><img class="bg" src="${IMG('focus_bg')}" alt="">${F.state==='run'?'<button class="fmin" data-act="fmin" aria-label="Minimise timer"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>':''}
    <div class="tm" id="ftm">${pad(Math.floor(left/60))}:${pad(Math.floor(left%60))}<small>${F.state==='done'?'Session complete':F.state==='quit'?'Session ended':F.mins+' min session'}</small></div>
    <svg class="ring" viewBox="0 0 270 270"><circle cx="135" cy="135" r="130" stroke="#ffffff55"/><circle id="fring" cx="135" cy="135" r="130" stroke="#fff" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-frac)}"/></svg>
    <div class="pot"><img src="${IMG('plot_empty')}" alt=""><img class="gp grow" id="fpl" src="${IMG(st)}" alt=""></div>
    <div class="panel">${p}</div></div>`;
 }
+function miniSync(){
+  const ph=$('#phone');let m=$('#fmini');const on=F.min&&F.state==='run'&&S.authed&&S.onboarded;
+  ph.classList.toggle('hasmini',!!on);
+  if(!on){m?.remove();$('#fconf')?.remove();return}
+  if(!m){m=document.createElement('div');m.id='fmini';m.dataset.act='fopen';m.setAttribute('role','button');m.setAttribute('aria-label','Open focus timer');
+    m.innerHTML=`<div class="fpl"><img id="fmpl" src="${IMG('plant_1')}" alt=""></div><div class="ftx"><b id="fmt">--:--</b><small>Focus timer running</small></div><button class="x" data-act="fminix" aria-label="Exit timer">${ICO.x}</button><div class="fbar"><i id="fmbar"></i></div>`;
+    $('#tabs').after(m)}
+  miniTick();
+}
+function miniTick(){const t=$('#fmt');if(!t)return;const left=Math.max(0,F.mins*60-F.el),frac=Math.min(1,F.el/(F.mins*60));
+  t.textContent=pad(Math.floor(left/60))+':'+pad(Math.floor(left%60));$('#fmbar').style.width=(frac*100)+'%';
+  const st=PL[Math.min(3,Math.floor(frac*4))];const im=$('#fmpl');if(!im.src.endsWith(st+'.webp'))im.src=IMG(st)}
+function endFocus(){clearInterval(fTimer);F.state='quit';F.min=false;miniSync();S.focus.push({date:dkey(TODAY),mins:F.mins,done:false});save();layer.innerHTML=focusRun()}
 function fTick(){
   F.el=(Date.now()-F.start)/1000*fSpeed();
   const frac=Math.min(1,F.el/(F.mins*60));
-  if(frac>=1){clearInterval(fTimer);F.state='done';F.el=F.mins*60;const rec={date:dkey(TODAY),mins:F.mins,done:true};S.focus.push(rec);save();layer.innerHTML=focusRun();bindStrip('fst',k=>{rec.sticker=k;save()});confetti(40);return}
+  if(frac>=1){clearInterval(fTimer);if(F.min){F.min=false;miniSync()}F.state='done';F.el=F.mins*60;const rec={date:dkey(TODAY),mins:F.mins,done:true};S.focus.push(rec);save();layer.innerHTML=focusRun();bindStrip('fst',k=>{rec.sticker=k;save()});confetti(40);return}
   const st=PL[Math.min(3,Math.floor(frac*4))];const pl=$('#fpl');
   if(pl&&!pl.src.endsWith(st+'.webp')){pl.src=IMG(st);pl.classList.remove('grow');void pl.offsetWidth;pl.classList.add('grow')}
   const left=F.mins*60-F.el;const t=$('#ftm');if(t)t.firstChild.textContent=pad(Math.floor(left/60))+':'+pad(Math.floor(left%60));
   const r=$('#fring');if(r)r.style.strokeDashoffset=2*Math.PI*130*(1-frac);
+  if(F.min)miniTick();
 }
 
 // profile
@@ -1430,7 +1465,7 @@ document.addEventListener('click',ev=>{
   ({
   signup(){if(LIVE)return openAuth('up');clearInterval(slideT);S.authed=true;save();render()},
   signin(){if(LIVE)return openAuth('in');clearInterval(slideT);S.authed=true;save();render()},
-  async logout(){await window.HB.signOut();S=blank();tab='home';sub=null;layer.innerHTML='';render();toast('Signed out. Jai Shri Ram!')},
+  async logout(){clearInterval(fTimer);F={mins:F.mins,state:'idle'};await window.HB.signOut();S=blank();tab='home';sub=null;layer.innerHTML='';render();toast('Signed out. Jai Shri Ram!')},
   reload(){location.reload()},
   obnext(){if(t.disabled)return;obPad=false;ob=Math.min(ob+1,OB.length-1);save();render();if(OB[ob].splash)confetti(50)},
   obback(){obPad=false;if(OB[ob].ana)obAna=null;ob=Math.max(0,ob-1);render()},
@@ -1458,8 +1493,8 @@ document.addEventListener('click',ev=>{
   gtoday(){gm={y:TODAY.getFullYear(),m:TODAY.getMonth()};render()},
   tilt(){const go=()=>{bindTilt();tiltOn=true;render();toast('Tilt your phone left and right')};if(typeof DeviceOrientationEvent!=='undefined'&&DeviceOrientationEvent.requestPermission){DeviceOrientationEvent.requestPermission().then(r=>{if(r==='granted')go();else toast('Motion access was not allowed')}).catch(()=>toast('Motion is not available here'))}else if('DeviceOrientationEvent' in window&&'ontouchstart' in window)go();else toast('On a phone, tilt to roll the leaves. Here, move your mouse over the pot.')},
   allpages(){const L=[...monthEntries(jm.y,jm.m)].sort((a,b)=>(a.date+a.time)<(b.date+b.time)?1:-1);layer.innerHTML=`<div class="ovl" data-act="close"><div class="box"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><b style="font-size:19px">${MON[jm.m]} pages</b><button class="x" data-act="close" aria-label="Close">${ICO.x}</button></div>${L.map(entRow).join('')}</div></div>`},
-  pick2(){const x=S.grat[Math.floor(Math.random()*S.grat.length)];if(!x)return;const d=parse(x.date);layer.innerHTML=`<div class="ovl" data-act="close"><div class="box" style="text-align:center"><img src="${IMG('scroll')}" style="width:84px;animation:pop .5s" alt=""><div class="more" style="justify-content:center;width:100%;margin-top:6px">From your gratitude pot</div><p style="font-size:20px;font-weight:700;margin:8px 0 4px">“${esc(x.text)}”</p><div class="more" style="font-size:12px;justify-content:center;width:100%">${d.getDate()} ${MON[d.getMonth()]}</div><button class="pb mid" style="display:flex" data-act="close">Thank you, Hanu</button></div></div>`},
-  focus15(){tab='focus';sub=null;F={mins:15,state:'idle'};render();setTimeout(()=>document.querySelector('[data-act=fstart]')?.click(),350)},
+  pick2(){const x=S.grat[Math.floor(Math.random()*S.grat.length)];if(!x){potEmpty();return}const d=parse(x.date);layer.innerHTML=`<div class="ovl" data-act="close"><div class="box" style="text-align:center"><img src="${IMG('scroll')}" style="width:84px;animation:pop .5s" alt=""><div class="more" style="justify-content:center;width:100%;margin-top:6px">From your gratitude pot</div><p style="font-size:20px;font-weight:700;margin:8px 0 4px">“${esc(x.text)}”</p><div class="more" style="font-size:12px;justify-content:center;width:100%">${d.getDate()} ${MON[d.getMonth()]}</div><button class="pb mid" style="display:flex" data-act="close">Thank you, Hanu</button></div></div>`},
+  focus15(){tab='focus';sub=null;if(F.state!=='run')F={mins:15,state:'idle'};render();setTimeout(()=>document.querySelector('[data-act=fstart]')?.click(),350)},
   trees(){openTrees()},
   pickm(){jm={y:+t.dataset.y,m:+t.dataset.m};layer.innerHTML='';tab='journal';sub=null;render();$('#app .screen').scrollTo({top:250,behavior:'smooth'})},
   locked(){t.animate([{transform:'translateX(-5px)'},{transform:'translateX(5px)'},{transform:'none'}],{duration:240});toast('This tree unlocks when its month arrives')},
@@ -1481,8 +1516,13 @@ document.addEventListener('click',ev=>{
   dprev(){mday=dkey(addDays(parse(mday),-1));render()},
   dnext(){if(mday<dkey(TODAY)){mday=dkey(addDays(parse(mday),1));render()}},
   fmin(){F.mins=+t.dataset.m;render()},
-  fstart(){F={mins:F.mins,start:Date.now(),el:0,state:'run'};layer.innerHTML=focusRun();clearInterval(fTimer);fTimer=setInterval(fTick,250)},
-  fquit(){clearInterval(fTimer);F.state='quit';S.focus.push({date:dkey(TODAY),mins:F.mins,done:false});save();layer.innerHTML=focusRun()},
+  fstart(){if(F.state==='run'){F.min=false;miniSync();layer.innerHTML=focusRun();return}F={mins:F.mins,start:Date.now(),el:0,state:'run'};layer.innerHTML=focusRun();clearInterval(fTimer);fTimer=setInterval(fTick,250)},
+  fquit(){endFocus()},
+  fmin(){F.min=true;layer.innerHTML='';render()},
+  fopen(){F.min=false;miniSync();layer.innerHTML=focusRun()},
+  fminix(){$('#fconf')?.remove();const c=document.createElement('div');c.id='fconf';c.innerHTML=`<div class="box"><img src="${IMG('mood_2')}" alt=""><h3>Exit the timer?</h3><p>Are you sure you want to exit the timer? Your sapling will wither if you stop now.</p><button class="pb" data-act="fconfno">No, keep going</button><button class="pb grey" data-act="fconfyes">Yes, exit timer</button></div>`;$('#phone').appendChild(c)},
+  fconfno(){$('#fconf')?.remove()},
+  fconfyes(){$('#fconf')?.remove();endFocus()},
   fclose(){F={mins:F.mins,state:'idle'};layer.innerHTML='';render()},
   demo(){document.getElementById(t.dataset.b).click()},
   fast(){const c=$('#sFast');c.checked=!c.checked;render()}
