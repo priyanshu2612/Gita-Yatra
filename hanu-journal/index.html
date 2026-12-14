@@ -37,7 +37,7 @@ body:not(.live) .lv,body.live .dm,body.live #sReset,body.live #sOnb,body.live #s
 .status{position:absolute;top:0;left:0;right:0;height:46px;display:flex;align-items:center;justify-content:space-between;padding:0 28px 0 34px;font-weight:700;font-size:15px;z-index:50;pointer-events:none}
 .status.light{color:#fff}
 .notch{position:absolute;top:10px;left:50%;transform:translateX(-50%);width:120px;height:32px;border-radius:20px;background:#000;z-index:51}
-@media(max-width:500px){html,body{height:100%;overflow:hidden;overscroll-behavior:none}body{display:block;padding:0;background:#fff}.phone{border-radius:0;box-shadow:none;width:100vw;height:100vh;height:100dvh}.notch,.status{display:none!important}:root{--st:max(env(safe-area-inset-top),14px);--sb:env(safe-area-inset-bottom)}}
+@media(max-width:500px){html,body{height:100%;overflow:hidden;overscroll-behavior:none}body{display:block;padding:0;background:#fff}.phone{position:fixed;top:0;left:0;right:0;bottom:0;border-radius:0;box-shadow:none;width:auto;height:auto}.notch,.status{display:none!important}:root{--st:max(env(safe-area-inset-top),14px);--sb:env(safe-area-inset-bottom)}}
 .screen{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;padding-top:var(--st);padding-bottom:calc(110px + var(--sb));scrollbar-width:none;background:#fff;animation:fadeup .28s ease}
 .screen::-webkit-scrollbar{display:none}
 @keyframes fadeup{from{opacity:0;transform:translateY(8px)}}
@@ -750,7 +750,7 @@ function vOnb(){
   if(o.splash){const nm=P.name?', '+esc(P.name):'';return `<div class="splash"><h2>Welcome aboard${nm}!</h2><p>You're in the right place. Hanu has your journey ready. Let's lay the first stone together.</p>
    <div class="hn"><img src="${IMG('hanu_cheer')}" alt="Hanu"><i class="sp" style="left:14%;top:18%">✦</i><i class="sp" style="right:16%;top:12%;animation-delay:.5s">✦</i><i class="sp" style="right:10%;bottom:26%;animation-delay:.9s;font-size:16px">✦</i><i class="sp" style="left:20%;bottom:20%;animation-delay:1.2s;font-size:14px">✦</i></div>
    <button class="pb white" style="color:var(--navy)" data-act="obdone">Let's go</button></div>`}
-  const top=`<div class="bar">${ob?`<button class="x" data-act="obback" aria-label="Back">${ICO.l}</button>`:'<span style="width:40px"></span>'}<div class="pgb"><i style="width:${pc}%"></i></div>${o.q||o.sci?`<button class="sk" data-act="obskip">Skip</button>`:'<span style="width:40px"></span>'}</div>${o.q?`<div class="qn">Question ${o.q} of ${QN}</div>`:''}`;
+  const top=`<div class="bar">${ob?`<button class="x" data-act="obback" aria-label="Back">${ICO.l}</button>`:'<span style="width:40px"></span>'}<div class="pgb"><i style="width:${pc}%"></i></div><span style="width:40px"></span></div>`;
   const cta=(l,dis)=>`<button class="pb cta" data-act="obnext" ${dis?'disabled':''}>${l}</button>`;
   let b='';
   if(o.input)b=`<h2>${o.t}</h2><p class="sub">Hanu will greet you by this name.</p><input class="fld" id="obin" style="margin-top:22px" maxlength="20" value="${esc(P.name)}" placeholder="${o.ph}" autocomplete="given-name"><div style="flex:1"></div>${cta('Continue')}`;
@@ -805,7 +805,7 @@ function vWalk(){
    <div class="wgoal"><span><img src="${stoneImg(1)}" alt="">Day 1</span><div class="tr"><i></i></div><span>Lanka<b>${SETU_GOAL}</b></span></div>${cta("Let's build it")}`;
   return `<div class="ob">${top}${b}</div>`;
 }
-function bindWalk(){const i=$('#wtin');if(i){i.oninput=()=>{S.wtText=i.value;save();const b=$('[data-act=wtnext]');b.disabled=!i.value.trim()};setTimeout(()=>i.focus(),300)}
+function bindWalk(){const i=$('#wtin');if(i){i.oninput=()=>{S.wtText=i.value;save();const b=$('[data-act=wtnext]');b.disabled=!i.value.trim()};setTimeout(()=>i.focus({preventScroll:true}),300)}
   if(S.wt>=4){confetti(70);setTimeout(()=>confetti(40),700)}}
 
 // all-four-done celebration
@@ -928,7 +928,7 @@ function openWrite(photo){
      <button class="pb mid" style="display:flex;margin-top:24px" id="wsave" disabled>Hang it on the tree</button>
    </div></div>`;
   renderTabs();
-  const ta=$('#wt');setTimeout(()=>ta.focus(),300);
+  const ta=$('#wt');setTimeout(()=>ta.focus({preventScroll:true}),300);
   ta.oninput=()=>{draft.text=ta.value;$('#wsave').disabled=!ta.value.trim()};
   $('#wst').onclick=ev=>{const b=ev.target.closest('[data-st]');if(!b)return;draft.sticker=b.dataset.st;$('#wst').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));b.animate([{transform:'scale(1.25)'},{transform:'scale(1)'}],{duration:250})};
   $('#wfile').onchange=ev=>{const f=ev.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>shrink(r.result,ph=>{draft.photo=ph;$('#wph').innerHTML=`<img src="${ph}" style="width:100%;border-radius:18px;margin-top:10px;animation:pop .4s" alt="">`});r.readAsDataURL(f)};
@@ -1037,7 +1037,7 @@ function openGAdd(){
      <div class="more" style="margin:16px 0 8px;font-weight:600">Seal it with a prasad sticker</div>${stStrip('gst',st)}
      <button class="pb mid" type="submit" style="display:flex">Roll it into the pot</button></form></div>`;
   renderTabs();bindStrip('gst',k=>st=k);
-  const f=$('#gform'),i=$('#gin');setTimeout(()=>i.focus(),300);
+  const f=$('#gform'),i=$('#gin');setTimeout(()=>i.focus({preventScroll:true}),300);
   i.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();f.requestSubmit()}};
   f.onsubmit=ev=>{ev.preventDefault();const t=i.value.trim();if(!t){i.focus();i.animate([{transform:'translateX(-6px)'},{transform:'translateX(6px)'},{transform:'none'}],{duration:240});return}
     gSt=st;const g={id:'g'+Date.now(),date:dkey(TODAY),text:t,sticker:st};S.grat.push(g);newG=g.id;save();
@@ -1514,7 +1514,7 @@ function openAuth(mode){
     <button class="pb mid" style="display:flex;margin-top:8px" id="ago">${up?'Sign up':'Sign in'}</button>
     <button type="button" class="pb grey mid" style="display:flex;margin-top:10px" data-act="${up?'signin':'signup'}">${up?'I already have an account':'Create a new account'}</button>
    </form></div>`;
-  renderTabs();setTimeout(()=>$('#aem')?.focus(),300);
+  renderTabs();setTimeout(()=>$('#aem')?.focus({preventScroll:true}),300);
   $('#authf').onsubmit=async ev=>{
     ev.preventDefault();const em=$('#aem').value.trim(),pw=$('#apw').value,er=$('#aerr'),b=$('#ago');
     if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em)){er.textContent='Please enter a valid email.';return}
@@ -1535,5 +1535,6 @@ function openAuth(mode){
 })();
 }
 </script>
+<script>(function(){if(!matchMedia('(max-width:500px)').matches)return;const z=()=>{if(scrollY||scrollX)scrollTo(0,0)};addEventListener('scroll',z,{passive:true});addEventListener('focusout',()=>setTimeout(z,60));addEventListener('resize',z);visualViewport&&visualViewport.addEventListener('resize',()=>setTimeout(z,60))})()</script>
 </body>
 </html>
