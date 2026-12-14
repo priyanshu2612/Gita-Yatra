@@ -1229,7 +1229,7 @@ function treeMood(c,cur){
    :['🌸','Tree mood: in full bloom','Every bird is home. Jai Shri Ram, mitra!'];
   if(!cur)st[2]=st[2].replace(/\d+ more.*$/,'').trim()||st[2];
   return `<div class="tmood"><div class="bar">${st[0]}</div><div><b>${st[1]}</b><span>${st[2]}</span></div></div>`}
-let t3load=null;const MEADOW3D=false; // free-orbit 3D meadow, switched on once Kabir approves it
+let t3load=null;const MEADOW3D=true; // free-orbit 3D meadow (Kabir approved 2026-12-14)
 function loadTree3D(){if(t3load)return t3load;const add=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s)});
   const gl=(()=>{try{const c=document.createElement('canvas');return !!(c.getContext('webgl2')||c.getContext('webgl'))}catch(_){return false}})();
   t3load=gl&&MEADOW3D?(window.THREE?Promise.resolve():add('vendor/three.min.js')).then(()=>window.Meadow3D||add('meadow3d.js')).then(()=>'3d').catch(()=>add('meadow.js').then(()=>'2d')):add('meadow.js').then(()=>'2d');return t3load}
