@@ -582,11 +582,11 @@ input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;bac
 /* urge breaker */
 .tabs.six button{width:52px;font-size:10px}
 .tabs.six img{width:28px;height:28px}
-.uhero{margin:6px 20px 0;background:linear-gradient(160deg,#3E5A87,#2E4670);border-radius:28px;padding:18px 18px 22px;color:#fff;text-align:center;position:relative;overflow:hidden}
+.uhero{margin:6px 20px 0;background:var(--sky);border-radius:26px;padding:18px;color:var(--ink);position:relative;overflow:hidden}
 .uhero .say{display:flex;gap:10px;align-items:center;text-align:left}
 .uhero .say img{width:74px;height:74px;object-fit:contain;flex:none;animation:bob 3.2s ease-in-out infinite}
 .uhero .say b{font-size:17px;line-height:1.25;display:block}
-.uhero .say small{display:block;font-size:13px;opacity:.85;margin-top:4px;font-weight:500}
+.uhero .say small{display:block;font-size:13px;color:#5d6675;margin-top:4px;font-weight:500}
 .panic{position:relative;width:156px;height:156px;margin:20px auto 4px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#FFB07A,#F07A3A 55%,#D9572A);color:#fff;font-weight:800;font-size:22px;display:grid;place-items:center;box-shadow:0 10px 30px #0005,inset 0 -6px 14px #0002;line-height:1.1}
 .panic small{display:block;font-size:11.5px;font-weight:600;opacity:.9;margin-top:4px}
 .panic::before,.panic::after{content:"";position:absolute;inset:-12px;border-radius:50%;border:2px solid #FFB07A88;animation:ring 2.4s ease-out infinite}
@@ -809,7 +809,7 @@ function vUrge(){
   const lbl=uw===0?'This week':uw===-1?'Last week':days[0].getDate()+' '+MON[days[0].getMonth()].slice(0,3)+' – '+days[6].getDate()+' '+MON[days[6].getMonth()].slice(0,3);
   return header('Urge breaker')+`
   <div class="uhero"><div class="say"><img src="${hImg('hanu_console')}" alt=""><div><b>Feeling a pull right now, mitra?</b><small>Press the button. We'll breathe first, then break it together.</small></div></div>
-   <button class="panic" data-act="upanic" aria-label="Panic button: I have an urge"><span>Panic<small>I have an urge</small></span></button></div>
+   <button class="pb" style="margin-top:16px" data-act="upanic">Panic: I have an urge</button></div>
   <div class="sec g"><div class="sh"><h3>${lbl}</h3><div class="dnav"><button class="x" data-act="uwprev" aria-label="Previous week">${ICO.l}</button><button class="x" data-act="uwnext" aria-label="Next week" ${uw>=0?'disabled style="opacity:.25"':''}>${ICO.r}</button></div></div>
    <div class="ustats"><div><b class="cu" data-n="${W.length}">${W.length}</b><span>urges faced</span></div><div><b class="cu" data-n="${ok}">${ok}</b><span>passed without giving in</span></div><div>${top?`<img src="${IMG(top.img)}" alt=""><span style="color:var(--ink)">${top.n}</span><br><span>top technique</span>`:'<b>–</b><span>top technique</span>'}</div></div>
    <div class="uweek">${per.map(p=>`<div class="${p.k===tk?'td':''}"><em>${p.n||''}</em><span class="ubar"><i style="height:${p.ok/mx*100}%"></i><i class="no" style="height:${(p.n-p.ok)/mx*100}%"></i></span><span>${DOW[p.d.getDay()]}</span></div>`).join('')}</div>
