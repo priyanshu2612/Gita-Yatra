@@ -130,6 +130,8 @@ textarea.fld.tall{min-height:220px}
 .h3d.on .t3hint{opacity:1;animation:t3h 1s 4s forwards}
 .immtop{position:absolute;left:0;right:0;top:0;z-index:2;padding-top:var(--st);pointer-events:none}
 .immtop>*{pointer-events:auto}
+.fsimp{position:absolute;left:50%;bottom:calc(132px + var(--sb));transform:translateX(-50%);z-index:3;background:#1E2A3Bd9;color:#fff;font:700 12.5px inherit;font-family:inherit;padding:7px 12px;border-radius:99px;border:0;white-space:nowrap}.fsimp b{margin-left:6px;opacity:.8}
+.fsimr{display:flex;gap:6px;margin-top:12px}.fsimr button{flex:1;border:0;background:var(--fill);border-radius:99px;padding:8px 0;font:700 12.5px inherit;font-family:inherit;color:var(--ink)}.fsimr button.on{background:var(--ink);color:#fff}
 .immtop{background:linear-gradient(#fff 0,#fffc calc(var(--st) + 4px),#fff0 calc(var(--st) + 150px))}.immtop .hdr{background:none;padding-bottom:6px}
 .icar{display:flex;align-items:flex-start;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 20px 6px;scrollbar-width:none;touch-action:pan-x}
 .icar::-webkit-scrollbar{display:none}
@@ -1285,12 +1287,18 @@ let t3load=null;
 function loadTree3D(){if(t3load)return t3load;const add=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s)});
   t3load=(window.THREE?Promise.resolve():add('vendor/three.min.js')).then(()=>window.Tree3D||add('tree3d.js'));t3load.catch(()=>{t3load=null});return t3load}
 /* Immersive home: the month's 3D meadow fills the screen behind the Home cards */
+/* focus flowers for the 3D meadow: this month's finished sessions, or a preview of N days (never saved) */
+let FSIM=(()=>{const v=sessionStorage.getItem('hanuFSim');return v===null?null:+v})();
+function focusFlowers(){const y=TODAY.getFullYear(),m=TODAY.getMonth();
+  if(FSIM!==null){const out=[];let sd=FSIM*7+3;const rnd=()=>{sd=(sd*16807)%2147483647;return sd/2147483647};
+    for(let d=0;d<FSIM;d++){const n=1+Math.floor(rnd()*2.4);for(let j=0;j<n;j++){const g=d/Math.max(1,FSIM-1);const pool=g<.33?[15,15,25,30]:g<.66?[15,25,30,45,45]:[25,30,45,60,60];out.push({date:'sim'+d,mins:pool[Math.floor(rnd()*pool.length)],done:true,sim:1})}}return out}
+  return (S.focus||[]).filter(f=>f.done&&f.date&&parse(f.date).getFullYear()===y&&parse(f.date).getMonth()===m)}
 function mountHome3D(){const el=$('#h3d');if(!el)return;
   const y=TODAY.getFullYear(),m=TODAY.getMonth(),ents=monthEntries(y,m),by={};ents.forEach(e=>by[e.date]=(by[e.date]||0)+1);
   const days=Object.keys(by).sort().map(k=>({k,d:parse(k).getDate(),n:by[k]}));
-  const c=ents.length,fit=outfitImg(),hanu=IMG(fit||(c<4?'hanu_write':'hanu_cheer'));
+  const c=ents.length,fit=outfitImg(),hanu=IMG(fit||(c<4?'hanu_write':'hanu_cheer'));const fl=focusFlowers();
   loadTree3D().then(()=>{if(!el.isConnected)return;
-    try{if(window.Tree3D.mount(el,{key:'g'+y+'-'+m+':'+days.map(d=>d.k+'x'+d.n).join(',')+':'+hanu,count:c,days,month:m,hanu,game:true,hanu3d:!fit,noteSrc:IMG('note_folded'),shiftY:.1,camR:15,onDay:k=>openDay(k)}))el.classList.add('on')}catch(e){console.warn('3D off',e)}
+    try{if(window.Tree3D.mount(el,{key:'g'+y+'-'+m+':'+days.map(d=>d.k+'x'+d.n).join(',')+':'+hanu+':f'+(FSIM===null?'':'s'+FSIM)+fl.map(f=>f.mins).join('.'),count:c,days,flowers:fl,onFlower:f=>toast(f.sim?`Preview: a ${f.mins}-minute focus flower`:`${f.mins}-minute focus on ${parse(f.date).getDate()} ${MON[parse(f.date).getMonth()].slice(0,3)}. Shabash, mitra!`),month:m,hanu,game:true,hanu3d:!fit,noteSrc:IMG('note_folded'),shiftY:.1,camR:15,onDay:k=>openDay(k)}))el.classList.add('on')}catch(e){console.warn('3D off',e)}
   }).catch(()=>{toast('The 3D meadow could not load on this device')})}
 /* immersive Home: same-size frosted glass widgets for the top carousel */
 function immWidgets(){
@@ -1317,7 +1325,7 @@ function homeImm(html){
   const t=document.createElement('template');t.innerHTML=html;const kids=[...t.content.children];
   const hdr=kids.find(e=>e.classList.contains('hdr'));
   const slides=immWidgets();
-  return `<div class="h3d" id="h3d"><span class="t3hint">Drag to look · pinch to zoom · tap anything</span></div>
+  return `<div class="h3d" id="h3d">${FSIM!==null?`<button class="fsimp" data-act="fsim" data-n="">Preview: ${FSIM} days of focus <b>✕</b></button>`:""}<span class="t3hint">Drag to look · pinch to zoom · tap anything</span></div>
   <div class="immtop">${hdr?hdr.outerHTML:''}<div class="idots">${slides.map((_,i)=>`<i class="${i?'':'on'}"></i>`).join('')}</div><div class="icar" id="icar">${slides.map(e=>`<div class="islide">${e}</div>`).join('')}</div></div>`}
 function bindImm(){const c=$('#icar');if(!c)return;const d=[...document.querySelectorAll('.idots i')];
   c.addEventListener('scroll',()=>{const i=Math.round(c.scrollLeft/(c.firstElementChild?c.firstElementChild.offsetWidth+10:1));d.forEach((x,j)=>x.classList.toggle('on',j===i))},{passive:true})}
@@ -1651,6 +1659,8 @@ function vProfile(){
    <div class="card" style="margin-top:10px"><div class="sgrid">${rank.map(([k,n],i)=>`<div><img src="${IMG('st_'+k)}" alt="${nm(k)}"><span>#${i+1} · ×${n}</span></div>`).join('')}</div></div>
    <div class="sh" style="margin-top:22px"><h3 style="font-size:15px">Settings</h3></div>
    <div class="card mrow"><img src="${IMG('ic_journal')}" alt=""><div><b>Immersive 3D experience</b><span>Home becomes a 3D meadow around this month's tree. Drag to look around, tap anything.</span></div><button class="sw ${S.immersive?'on':''}" data-act="imm" role="switch" aria-checked="${!!S.immersive}" aria-label="Immersive 3D experience"><i></i></button></div>
+   <div class="card" style="margin-top:10px"><div style="display:flex;gap:12px;align-items:center"><img src="${IMG('st_lotus')}" style="width:44px;height:44px;object-fit:contain" alt=""><div><b style="font-size:15px">Focus flowers preview</b><span style="display:block;font-size:12.5px;color:var(--mute)">Every finished focus session blooms around your tree: a bud for short ones, a lotus for 50+ minutes. Preview how the meadow looks after some days. Your real data is not changed.</span></div></div>
+    <div class="fsimr">${[['','Real'],['0','0 days'],['10','10 days'],['20','20 days'],['30','30 days']].map(([n,l])=>`<button class="${(FSIM===null?'':String(FSIM))===n?'on':''}" data-act="fsim" data-n="${n}">${l}</button>`).join('')}</div></div>
    ${LIVE?`<div class="sh" style="margin-top:22px"><h3 style="font-size:15px">Account</h3></div><div class="card" style="display:flex;gap:10px;align-items:center;justify-content:space-between"><span style="font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis">${esc(window.HB.user()?.email)}</span><button class="pb grey sm" data-act="logout">Sign out</button></div>`:`<div class="sh" style="margin-top:22px"><h3 style="font-size:15px">Prototype controls</h3></div>
    <div style="display:flex;flex-wrap:wrap;gap:8px">${[['sMiss','Simulate a missed day'],['sOnb','Replay sign-in & onboarding'],['sReset','Reset sample data']].map(([b,l])=>`<button class="pb white sm" style="color:var(--ink)" data-act="demo" data-b="${b}">${l}</button>`).join('')}<button class="pb white sm" style="color:var(--ink)" data-act="fast">Fast focus: ${$('#sFast').checked?'on':'off'}</button></div>`}
   </div>`;
@@ -1915,6 +1925,7 @@ document.addEventListener('click',ev=>{
   wear(){S.worn=S.worn===t.dataset.id?null:t.dataset.id;save();layer.innerHTML='';render();toast(S.worn?'Hanu changed outfits!':'Back to the classic look');if(S.worn)confetti(20)},
   profile(){sub='profile';layer.innerHTML='';render()},
   menu(){openMenu()},
+  fsim(){const n=t.dataset.n;FSIM=n===''?null:+n;if(FSIM===null)sessionStorage.removeItem('hanuFSim');else sessionStorage.setItem('hanuFSim',n);layer.innerHTML='';if(FSIM!==null&&!S.immersive){S.immersive=true;save()}tab='home';sub=null;render();toast(FSIM===null?'Showing your real focus flowers':`Previewing ${FSIM} days of focus`)},
   imm(){S.immersive=!S.immersive;save();layer.innerHTML='';tab='home';sub=null;render();toast(S.immersive?'Welcome to the meadow, mitra. Drag to look around.':'Back to the classic home')},
   streaks(){if(t.dataset.m)S.mode=t.dataset.m;sub='streaks';layer.innerHTML='';render();},
   mode(){S.mode=t.dataset.m;save();render();toast(S.mode==='setu'?'Streak style: Akshar Setu':'Streak style: Diyas');if(S.mode==='setu')$('[data-act=mode]')&&null},
