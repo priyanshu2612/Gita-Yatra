@@ -101,7 +101,8 @@ function frame(){
   if(!M)return;if(!M.el.isConnected){M.raf=0;return}
   M.raf=requestAnimationFrame(frame);
   // while a sheet or pop-up is open, hide the scene so iOS can't route taps to it
-  const lay=document.getElementById('layer'),open=!!(lay&&lay.firstElementChild);M.S.root.style.visibility=open?'hidden':'';if(open)return;
+  const open=!!document.querySelector('#layer>:not(.toast),#gold,#game,#fconf'); // hide under any sheet or pop-up (toasts excepted) so iOS taps reach it
+  M.S.root.style.visibility=open?'hidden':'';if(open)return;
   const P=M.P;let tx=P.tx,ty=P.ty;
   if(P.tilt&&P.ptr.size===0){tx=clamp(tx+P.tilt[0]*.6,-1,1);ty=clamp(ty+P.tilt[1]*.4,-1,1)}
   if(P.ptr.size===0&&!P.tilt){P.idle=(P.idle||0)+1;if(P.idle>200)P.tx=Math.sin(P.idle/260)*.5}else P.idle=0;
