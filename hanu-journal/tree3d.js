@@ -195,7 +195,7 @@ function natureProps(S,h){
     // keep the opening view toward the tree clear, cluster the rest in groves
     if(pathDist(x,z)<2.5||riverD(x,z)<1.2)continue;if(z>0&&Math.abs(x)<10)continue;
     const s=(1.1+r()*1.1)*lerp(.85,1.1,h);Q.setFromAxisAngle(new T.Vector3(0,1,0),r()*TAU);P.set(x,hgt(x,z)-.1,z);SC.set(s,s*(1+r()*.35),s);M.compose(P,Q,SC);pines.setMatrixAt(n++,M)}
-  pines.castShadow=false;sc.add(pines);S.disp.push(pg,pm);
+  pines.castShadow=false;sc.add(pines);S.codePines=pines;S.disp.push(pg,pm);
   // rocks and a few big cliff stones, low-poly and warm grey
   const rg=new T.IcosahedronGeometry(1,1);const rp=rg.attributes.position;const rv=rng(3);
   for(let i=0;i<rp.count;i++){const v=new T.Vector3(rp.getX(i),rp.getY(i),rp.getZ(i));const j=.78+Math.abs(Math.sin(v.x*3.1+v.y*2.3)*Math.cos(v.z*2.7))*.4;v.multiplyScalar(j);v.y=Math.max(v.y,-.35);rp.setXYZ(i,v.x,v.y,v.z)}
@@ -213,6 +213,72 @@ function natureProps(S,h){
   for(let i=0;i<9;i++){const m=new T.Sprite(new T.SpriteMaterial({map:ct,transparent:true,depthWrite:false,fog:false}));const a=r()*TAU;const CR=110+r()*40;m.position.set(Math.cos(a)*CR,34+r()*16,Math.sin(a)*CR);m.scale.set(50+r()*30,24+r()*10,1);sc.add(m);S.clouds.push({g:m,a,sp:.004+r()*.004,R:CR})}
 }
 
+/* ---------- Quaternius Stylized Nature MegaKit (CC0) props, instanced ---------- */
+let KIT=null,GLP=null;const gltfL=()=>T.GLTFLoader?Promise.resolve():(GLP||(GLP=addScript('vendor/GLTFLoader.js')));
+function loadKit(){return KIT||(KIT=gltfL().then(()=>fetch('m3d/kit.json')).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>new Promise((ok,no)=>{
+  const s2=atob(j.b64),u=new Uint8Array(s2.length);for(let i=0;i<s2.length;i++)u[i]=s2.charCodeAt(i);
+  new T.GLTFLoader().parse(u.buffer,'',gl=>{const out={},mats={};
+    const matOf=m=>{if(mats[m.uuid])return mats[m.uuid];const leaf=m.alphaTest>0||m.transparent||/Leaves|Leaf|Flowers|Grass/.test(m.name);const tex=m.map;
+      const L=new T.MeshLambertMaterial({map:tex,emissiveMap:tex,emissive:tex?0xffffff:0,emissiveIntensity:leaf?.55:.25,alphaTest:leaf?.45:0,side:leaf?T.DoubleSide:T.FrontSide});L.name=m.name;camFade(L,7);return mats[m.uuid]=L};
+    gl.scenes.forEach(sc=>{const top=sc.children[0];if(!top)return;sc.updateMatrixWorld(true);const parts=[];
+      sc.traverse(o=>{if(!o.isMesh)return;const g=new T.BufferGeometry();const src=o.geometry;
+        ['position','normal','uv'].forEach(k=>{const a=src.attributes[k];if(!a)return;const n=a.itemSize,f=new Float32Array(a.count*n);for(let i=0;i<a.count;i++){f[i*n]=a.getX(i);if(n>1)f[i*n+1]=a.getY(i);if(n>2)f[i*n+2]=a.getZ(i)}g.setAttribute(k,new T.BufferAttribute(f,n))});
+        if(src.index)g.setIndex(Array.from(src.index.array));g.applyMatrix4(o.matrixWorld);if(!g.attributes.normal)g.computeVertexNormals();
+        (Array.isArray(o.material)?o.material:[o.material]).forEach(m=>parts.push({g,m:matOf(m)}))});
+      const bb=new T.Box3();parts.forEach(p=>{p.g.computeBoundingBox();bb.union(p.g.boundingBox)});out[top.name]={parts,bb}});
+    ok(out)},no)})).catch(e=>{console.warn('kit off',e);return null}))}
+function kitPlace(S,K,name,list){const k=K[name];if(!k||!list.length)return;const ims=[];
+  k.parts.forEach(p=>{const im=new T.InstancedMesh(p.g,p.m,list.length);list.forEach((M,i)=>im.setMatrixAt(i,M));im.castShadow=false;im.receiveShadow=true;S.scene.add(im);ims.push(im);S.disp.push(p.g)});
+  (S.kitMeshes=S.kitMeshes||[]).push(...ims)}
+function natureKit(S,h){loadKit().then(K=>{if(!K||S.dead)return;
+  const r=rng(313),M=()=>new T.Matrix4(),Q=new T.Quaternion(),P=new T.Vector3(),V=new T.Vector3(),UP=new T.Vector3(0,1,0);
+  const mat=(name,x,z,hgtW,yr,sink)=>{const k=K[name];const bh=k.bb.max.y-k.bb.min.y||1;const s=hgtW/bh;Q.setFromAxisAngle(UP,yr==null?r()*TAU:yr);P.set(x,hgt(x,z)-(sink||0)*hgtW-k.bb.min.y*s,z);V.set(s,s,s);return M().compose(P,Q,V)};
+  const free=(x,z,pd,rd)=>pathDist(x,z)>pd&&riverD(x,z)>rd&&Math.hypot(x-2.7,z-3.1)>1.1&&Math.hypot(x+2.5,z-3)>.9;
+  const bucket={};const add=(n,m)=>(bucket[n]=bucket[n]||[]).push(m);
+  // forest: MegaKit pines and broadleaf trees replace the code pines
+  if(S.codePines)S.codePines.visible=false;
+  const PN=['Pine_1','Pine_2','Pine_4','Pine_5'],BL=['CommonTree_1','CommonTree_3','CommonTree_5'];let n=0,tries=0;
+  while(n<150&&tries<3000){tries++;const inner=n<60;const a=r()*TAU,R=inner?16+r()*16:32+Math.pow(r(),.8)*85;const x=Math.cos(a)*R,z=Math.sin(a)*R;
+    if(!free(x,z,2.6,1.4))continue;if(z>0&&Math.abs(x)<9&&R<30)continue;
+    const broad=inner?r()<.45:r()<.2;const nm=broad?BL[Math.floor(r()*BL.length)]:PN[Math.floor(r()*PN.length)];
+    add(nm,mat(nm,x,z,(broad?5.5+r()*2.5:7+r()*5)*lerp(.85,1.08,h),null,.02));n++}
+  // natural broadleaf trees replace the round background banyans around the meadow
+  S.kitOn=1;if(S.G)S.G.bgTrees.forEach(g=>g.visible=false);
+  for(let i=0,t=0;i<13&&t<800;t++){const a=r()*TAU,R=10.5+r()*7;const x=Math.cos(a)*R,z=Math.sin(a)*R;if(!free(x,z,2.2,1.4))continue;if(z>0&&Math.abs(x)<6)continue;const nm=BL[Math.floor(r()*BL.length)];add(nm,mat(nm,x,z,(4.6+r()*2)*lerp(.85,1.05,h),null,.02));i++}
+  // bushes ring the meadow
+  for(let i=0,t=0;i<46&&t<900;t++){const a=r()*TAU,R=8.6+r()*12;const x=Math.cos(a)*R,z=Math.sin(a)*R;if(!free(x,z,1.2,.8))continue;
+    const nm=r()<.4?'Bush_Common_Flowers':'Bush_Common';add(nm,mat(nm,x,z,.9+r()*.8));i++}
+  // ferns, leafy plants and clover in soft patches
+  const UND=[['Fern_1',.75,.3],['Plant_1_Big',.7,.25],['Fern_1',.55,.2],['Plant_1_Big',.5,.25]];
+  for(let i=0,t=0;i<150&&t<2400;t++){const a=r()*TAU,R=3.4+Math.pow(r(),.7)*20;const x=Math.cos(a)*R,z=Math.sin(a)*R;if(!free(x,z,.85,.4))continue;
+    if(nz(x*1.3+5,z*1.3)<-.1&&R>8.5)continue;const u=r(),k=UND[u<.3?0:u<.55?1:u<.75?2:3];add(k[0],mat(k[0],x,z,k[1]*(.8+r()*.5)));i++}
+  // wildflower clumps
+  for(let i=0,t=0;i<38&&t<1500;t++){const a=r()*TAU,R=5+r()*22;const x=Math.cos(a)*R,z=Math.sin(a)*R;if(!free(x,z,.9,.6))continue;if(nz(x*.9,z*.9-3)<.15)continue;
+    const nm=r()<.5?'Flower_3_Group':'Flower_4_Group';add(nm,mat(nm,x,z,.3+r()*.16));i++}
+  // tall wispy grass along the path and the river bank
+  for(let i=0,t=0;i<120&&t<2500;t++){const x=-30+r()*60,z=-34+r()*70;const pd=pathDist(x,z),rd=riverD(x,z);
+    if(!((pd>.75&&pd<1.6)||(rd>.15&&rd<1.4)))continue;if(Math.hypot(x,z)<3)continue;add('Grass_Wispy_Tall',mat('Grass_Wispy_Tall',x,z,.55+r()*.35));i++}
+  // stepping stones down the dirt path, pebbles by the water, medium rocks in the grass
+  for(let i=0;i<PATH.length-1;i++){const [ax,az]=PATH[i],[bx,bz]=PATH[i+1];const L=Math.hypot(bx-ax,bz-az);for(let d=0;d<L;d+=1.05){const t=d/L;const x=ax+(bx-ax)*t+(r()-.5)*.35,z=az+(bz-az)*t+(r()-.5)*.35;if(Math.hypot(x,z)<4.2)continue;
+    const nm='RockPath_Round_Small_'+(1+Math.floor(r()*3));const k=K[nm];if(!k)continue;const w=Math.max(k.bb.max.x-k.bb.min.x,k.bb.max.z-k.bb.min.z)||1;const s=(.55+r()*.25)/w;
+    Q.setFromAxisAngle(UP,r()*TAU);P.set(x,hgt(x,z)-k.bb.min.y*s-.03,z);V.set(s,s,s);add(nm,M().compose(P,Q,V))}}
+  for(let i=0,t=0;i<50&&t<2000;t++){const z=-34+r()*70,x=riverX(z)+(r()<.5?-1:1)*(2.2+r()*1.4);if(riverD(x,z)<0||Math.hypot(x,z)<9)continue;const nm=r()<.5?'Pebble_Round_1':'Pebble_Round_2';add(nm,mat(nm,x,z,.12+r()*.18,null,.2));i++}
+  for(let i=0,t=0;i<26&&t<900;t++){const a=r()*TAU,R=6+r()*18;const x=Math.cos(a)*R,z=Math.sin(a)*R;if(!free(x,z,1.2,.6))continue;const nm='Rock_Medium_'+(1+Math.floor(r()*3));add(nm,mat(nm,x,z,.35+r()*.6,null,.15));i++}
+  Object.keys(bucket).forEach(nm=>kitPlace(S,K,nm,bucket[nm]));
+})}
+/* code-built cliffs: stacked jagged rock columns with grassy caps, out on the hills */
+function natureCliffs(S){const r=rng(57),parts=[];const side=new T.Color(0xB9A992),dark=new T.Color(0x8C7E6C),cap=new T.Color(0x7FAE4A),c=new T.Color();
+  const pos=[],cols=[];
+  const spots=[[-38,-46],[44,-40],[-60,8],[58,22],[-30,62],[18,-70],[66,-6],[-52,-34]];
+  spots.forEach(([cx,cz])=>{const base=hgt(cx,cz);const N=4+Math.floor(r()*4);
+    for(let i=0;i<N;i++){const w=2.2+r()*3,ht=7+r()*12,x=cx+(r()-.5)*9,z=cz+(r()-.5)*9;const g=new T.CylinderGeometry(w*(.75+r()*.2),w,ht,6+Math.floor(r()*3),3);
+      const p=g.attributes.position;for(let k=0;k<p.count;k++){const y=p.getY(k),a=Math.atan2(p.getZ(k),p.getX(k));const j=1+.22*Math.sin(a*3+y*.7+i)+.1*Math.sin(a*7-y);if(Math.abs(y)<ht/2-.01){p.setX(k,p.getX(k)*j);p.setZ(k,p.getZ(k)*j)}}
+      g.translate(x,base+ht/2-1.5,z);const ng=g.toNonIndexed();ng.computeVertexNormals();const pp=ng.attributes.position,nn=ng.attributes.normal;
+      for(let k=0;k<pp.count;k++){pos.push(pp.getX(k),pp.getY(k),pp.getZ(k));const up=nn.getY(k);if(up>.6)c.copy(cap);else{c.copy(dark).lerp(side,clamp((pp.getY(k)-base)/ht,0,1)*.8+.2*Math.sin(pp.getY(k)*1.7));}cols.push(c.r,c.g,c.b)}
+      g.dispose();ng.dispose()}});
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('color',new T.Float32BufferAttribute(cols,3));g.computeVertexNormals();
+  const m=new T.MeshLambertMaterial({vertexColors:true,flatShading:true});camFade(m,9);const mesh=new T.Mesh(g,m);S.scene.add(mesh);S.disp.push(g,m)}
+
 /* ---------- scene build ---------- */
 function build(opts){
   const S={opts,objs:[],tags:[],birds:[],flies:[],leaves:[],sprites:[],disp:[]};
@@ -224,8 +290,8 @@ function build(opts){
   scene.background=skyTex(skyT,skyM,skyB);S.disp.push(scene.background);
   scene.fog=G?new T.Fog(new T.Color(skyB),17,44):new T.Fog(new T.Color(skyB),22,48);
 
-  const hemi=new T.HemisphereLight(col(0xD8D8DC,0xF3E6F0,h),col(0x7D7656,0x5E8A3C,h),.95);scene.add(hemi);
-  const sun=new T.DirectionalLight(col(0xFFF4E0,0xFFE9CF,h),lerp(.9,1.45,h));sun.position.set(-7,10,4);if(G)sun.position.set(-8,9,-5);sun.castShadow=true;
+  const hemi=G?new T.HemisphereLight(col(0xD9E2EA,0xE4EEF6,h),col(0x6F6A4A,0x5B7E36,h),.9):new T.HemisphereLight(col(0xD8D8DC,0xF3E6F0,h),col(0x7D7656,0x5E8A3C,h),.95);scene.add(hemi);
+  const sun=new T.DirectionalLight(col(0xFFF4E0,0xFFE9CF,h),lerp(.9,1.45,h));sun.position.set(-7,10,4);if(G){sun.position.set(-8,9,-5);sun.color.set(col(0xFFE7C2,0xFFDDA8,h));sun.intensity=lerp(1.2,1.6,h)}sun.castShadow=true;
   sun.shadow.mapSize.set(1024,1024);Object.assign(sun.shadow.camera,{left:-7,right:7,top:7,bottom:-7,near:1,far:30});sun.shadow.bias=-.0015;sun.shadow.radius=3;
   scene.add(sun);
 
@@ -290,7 +356,7 @@ function build(opts){
     else do{x=(r()*2-1)*GR;z=(r()*2-1)*GR;d=Math.hypot(x,z)}while(d>GR||d<.75);
     const sh=(G?lerp(.32,.5,h):lerp(.2,.38,h))*(.6+r()*.8)*(1-d/(G?24:18));E.set((r()-.5)*.35,r()*TAU,(r()-.5)*.35);Q.setFromEuler(E);P.set(x,0,z);SC.set(G?1+r()*.8:1.4+r()*1.2,sh,G?sh:1);
     M.compose(P,Q,SC);grass.setMatrixAt(i,M);grass.setColorAt(i,tipA.clone().lerp(tipB,r()))}
-  grass.receiveShadow=true;if(G){grass.dispose();natureGrass(S,h,grassCol);natureProps(S,h)}else scene.add(grass);
+  grass.receiveShadow=true;if(G){grass.dispose();natureGrass(S,h,grassCol);natureProps(S,h);natureCliffs(S);natureKit(S,h)}else scene.add(grass);
 
   // wildflowers in clumps: pink spikes, yellow "eye" flowers, white daisies, little blue ones
   const NF=Math.round(320*h*h+(h>.12?8:0));
@@ -526,7 +592,7 @@ function gameify(S){
     const tint=col(0xD8CFA6,0xFFFFFF,clamp((h-.05)/.4,0,1));mat.color.copy(tint);mat.emissive.copy(tint);S.disp.push(mat);
     for(let i=0;i<11;i++){const ang=i/11*TAU+rr()*.3,d=11.5+rr()*6;const g=new T.Group();g.position.set(Math.cos(ang)*d,0,Math.sin(ang)*d);
       const H=lerp(2.8,3.8,h)*(.8+rr()*.5),mesh=new T.Mesh(m.g,mat);const s2=H/(m.max[1]-m.min[1]);mesh.scale.set(s2*1.2,s2,s2*1.2);mesh.position.y=-m.min[1]*s2-H*.04;
-      g.rotation.y=rr()*TAU;g.add(mesh);g.userData.ph=rr()*6;sc.add(g);G.bgTrees.push(g)}
+      g.rotation.y=rr()*TAU;g.add(mesh);g.userData.ph=rr()*6;sc.add(g);G.bgTrees.push(g);if(S.kitOn)g.visible=false}
   });
 }
 function spawnSparks(S,p,color,n){const G=S.G;const N=n||14,pos=new Float32Array(N*3),v=[];
@@ -548,7 +614,7 @@ function leafBurst(S){const G=S.G,m=new T.MeshLambertMaterial({color:S.h<.2?0xC2
   G.fx.push({kind:'disp',t:0,life:3.3,list:[m,geo]})}
 let WALK=null;
 function addScript(src){return new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
-function loadWalker(){return WALK||(WALK=(T.GLTFLoader?Promise.resolve():addScript('vendor/GLTFLoader.js')).then(()=>fetch('m3d/hanu_walk.json')).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>new Promise((ok,no)=>{
+function loadWalker(){return WALK||(WALK=gltfL().then(()=>fetch('m3d/hanu_walk.json')).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>new Promise((ok,no)=>{
     const s2=atob(j.b64),u=new Uint8Array(s2.length);for(let i=0;i<s2.length;i++)u[i]=s2.charCodeAt(i);
     new T.GLTFLoader().parse(u.buffer,'',gl=>{
       const root=gl.scene,clip=gl.animations[0];if(!clip){no();return}
