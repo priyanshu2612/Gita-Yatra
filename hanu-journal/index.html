@@ -117,6 +117,27 @@ textarea.fld.tall{min-height:220px}
 .tree.t3d{position:relative;z-index:0;isolation:isolate;width:auto;height:470px;margin:10px -4px 0;border-radius:28px;overflow:hidden;background:linear-gradient(#B3A6CC,#F2D9CC 60%,#79A847 60%)}
 .tree.t3d.on>img,.tree.t3d.on>.cl{display:none}
 .tree.t3d canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab}
+.screen.immS{overflow:hidden;padding:0;background:#CFE6FA}
+.h3d{position:absolute;inset:0;z-index:0;background:linear-gradient(#B3A6CC,#F2D9CC 55%,#79A847 55%)}
+.h3d canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab}
+.h3d .t3hint{position:absolute;left:50%;bottom:calc(98px + var(--sb));transform:translateX(-50%);z-index:2;background:#fffd;color:var(--ink);font-size:12px;font-weight:700;padding:6px 12px;border-radius:99px;pointer-events:none;white-space:nowrap;opacity:0}
+.h3d.on .t3hint{opacity:1;animation:t3h 1s 4s forwards}
+.immtop{position:absolute;left:0;right:0;top:0;z-index:2;padding-top:var(--st);pointer-events:none}
+.immtop>*{pointer-events:auto}
+.immtop .hdr{background:linear-gradient(#fffc,#fff0);padding-bottom:6px}
+.icar{display:flex;align-items:flex-start;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 20px 6px;scrollbar-width:none;touch-action:pan-x}
+.icar::-webkit-scrollbar{display:none}
+.islide{flex:0 0 86%;scroll-snap-align:center;max-height:34vh;overflow-y:auto;touch-action:pan-y;border-radius:26px;background:#fffffff0;box-shadow:0 6px 24px #0002;scrollbar-width:none}
+.islide::-webkit-scrollbar{display:none}
+.islide>.sec{padding:14px 14px 10px;background:none}
+.islide>*{margin:0!important}
+.idots{display:flex;justify-content:center;gap:6px;margin-top:4px;pointer-events:none}
+.idots i{width:6px;height:6px;border-radius:3px;background:#ffffff99;transition:width .2s}.idots i.on{width:16px;background:#fff}
+.mrow{display:flex;gap:12px;align-items:center;padding:12px 14px;margin-bottom:10px;width:100%;text-align:left;background:var(--grey)}
+.mrow>img{width:42px;height:42px;object-fit:contain;flex:none}.mrow>div{flex:1}.mrow b{display:block;font-size:15px}.mrow span{display:block;font-size:12.5px;color:var(--sub);line-height:1.35;margin-top:2px}
+.sw{flex:none;width:50px;height:30px;border-radius:15px;background:#D3D6DB;position:relative;transition:background .2s}
+.sw i{position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0003;transition:left .2s}
+.sw.on{background:var(--blue)}.sw.on i{left:23px}
 .mw{position:absolute;inset:-5% -16%;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
 .mw img{-webkit-user-drag:none;pointer-events:none}
 .mwl{position:absolute;inset:0;pointer-events:none}
@@ -1168,7 +1189,8 @@ function todayStone(only){
    <div class="sec" style="padding-top:0"><div class="hbub" style="margin-top:0"><img src="${IMG(t>=3?'hanu_cheer':t?'hanu_carry_stone':'hanu_wait_shore')}" alt="Hanu"><div>${HANU_LINE[t]}</div></div></div>
    ${S.hideStoneTip?'':`<div class="sec" style="padding-top:22px"><div class="card" style="background:var(--sky);position:relative;padding:14px 14px 12px"><button class="x" data-act="tipx" aria-label="Dismiss" style="position:absolute;top:8px;right:8px;width:30px;height:30px;background:#ffffffaa">${ICO.x}</button><b style="font-size:15px;display:block;margin-bottom:10px">How your stone grows</b><div class="legend">${[1,2,3,4].map(k=>`<div><img src="${stoneImg(k)}" alt="">${k} ${k>1?'activities':'activity'}<br><span style="font-weight:600">${STONE_NAME[k]}</span></div>`).join('')}</div><p style="margin:10px 0 0;font-size:12px;line-height:1.45;color:var(--sub);font-weight:600">Journal, gratitude, mood and focus are your four activities. Do more and Hanuman carries a bigger stone for Ram ji.</p></div></div>`}`}`;
 }
-function vHome(){
+function vHome(){const h=vHomeClassic();return S.immersive?homeImm(h):h}
+function vHomeClassic(){
   const h=moodHint()||hanuState(),st=streak(),days=daysWith();
   const nr=nextReward(),cur=Math.max(st,best());
   const tk=dkey(TODAY),te=S.entries.filter(e=>e.date===tk).length,me=monthEntries(TODAY.getFullYear(),TODAY.getMonth()).length;
@@ -1176,7 +1198,7 @@ function vHome(){
   const fo=S.focus.filter(x=>x.date===tk&&x.done);const fm=fo.reduce((s,x)=>s+x.mins,0);
   const lastG=[...S.grat].sort((a,b)=>a.date<b.date?1:-1)[0];
   const hr=new Date().getHours(),hi=hr<12?'Shubh prabhat':hr<17?'Namaste':'Shubh sandhya';
-  return `<div class="hdr"><div><div style="font-size:13px;color:var(--sub);font-weight:600">${hi}</div><h2>Jai Shri Ram${S.profile&&S.profile.name?', '+esc(S.profile.name):''}!</h2></div><div class="r">${chip()}<button class="ava" data-act="profile" aria-label="Profile"><img src="${IMG('mood_4')}" alt=""></button></div></div>
+  return `<div class="hdr"><div><div style="font-size:13px;color:var(--sub);font-weight:600">${hi}</div><h2>Jai Shri Ram${S.profile&&S.profile.name?', '+esc(S.profile.name):''}!</h2></div><div class="r">${chip()}<button class="x hmb" data-act="menu" aria-label="Menu">${HMB}</button><button class="ava" data-act="profile" aria-label="Profile"><img src="${IMG('mood_4')}" alt=""></button></div></div>
   ${setuHero()}
   ${todayStone()}
   <div class="sec" style="display:none"><div class="card bd tap" data-act="streaks"><div class="sh" style="margin-bottom:8px"><h3 style="font-size:16px">${st}-day diya streak</h3>${MORE('Streaks')}</div>
@@ -1215,9 +1237,8 @@ function vJournal(){
   <div class="hero ${h.k}"><div class="top"><div class="face"><img src="${IMG(h.face)}" alt="Hanu"></div><div class="say">${h.t}<small>${h.s}</small></div></div>
   <div class="btns"><button class="pb white" data-act="write">${wt?'Write more':'Write today'}</button><button class="pb white" data-act="write" data-photo="1">Add a photo</button></div></div>`:'')+`
   <div class="sec"><div class="tnav"><button class="x" data-act="mprev" aria-label="Previous month">${ICO.l}</button><h3>${MON[jm.m]}${jm.y!==TODAY.getFullYear()?' '+jm.y:''}'s tree</h3><button class="x" data-act="mnext" aria-label="Next month" ${cur?'disabled':''}>${ICO.r}</button></div>
-  <div class="tree t3d" id="t3d"><img src="${IMG(treeImg(jm.m))}" alt="">${clusters}<span class="t3hint">Drag to walk around · pinch to zoom</span></div>
+  <div class="tree"><img src="${IMG(treeImg(jm.m))}" alt="">${clusters}</div>
   <div class="treeName">“${esc(name)}”<small>${ents.length} note${ents.length===1?'':'s'} on ${days.length} day${days.length===1?'':'s'}</small></div>
-  ${treeMood(ents.length,cur)}
   <div class="backm"><button class="pb grey sm" data-act="trees">All trees</button>${cur?'':'<button class="pb sm" style="margin-left:8px" data-act="mtoday">Back to this month</button>'}</div></div>
   <div class="sec g"><div class="sh"><h3>${cur?'Recent pages':MON[jm.m]+' pages'}</h3>${ents.length>6?`<button data-act="allpages">${MORE('See all '+ents.length)}</button>`:''}</div>
   ${recent.length?recent.map(entRow).join(''):'<p class="more">No pages this month.</p>'}</div>`;
@@ -1229,17 +1250,32 @@ function treeMood(c,cur){
    :['🌸','Tree mood: in full bloom','Every bird is home. Jai Shri Ram, mitra!'];
   if(!cur)st[2]=st[2].replace(/\d+ more.*$/,'').trim()||st[2];
   return `<div class="tmood"><div class="bar">${st[0]}</div><div><b>${st[1]}</b><span>${st[2]}</span></div></div>`}
-let t3load=null;const MEADOW3D=true; // free-orbit 3D meadow (Kabir approved 2026-12-14)
+let t3load=null;
 function loadTree3D(){if(t3load)return t3load;const add=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s)});
-  const gl=(()=>{try{const c=document.createElement('canvas');return !!(c.getContext('webgl2')||c.getContext('webgl'))}catch(_){return false}})();
-  t3load=gl&&MEADOW3D?(window.THREE?Promise.resolve():add('vendor/three.min.js')).then(()=>window.Meadow3D||add('meadow3d.js')).then(()=>'3d').catch(()=>add('meadow.js').then(()=>'2d')):add('meadow.js').then(()=>'2d');return t3load}
-function mountTree3D(){const el=$('#t3d');if(!el)return;
-  const ents=monthEntries(jm.y,jm.m),by={};ents.forEach(e=>by[e.date]=(by[e.date]||0)+1);
+  t3load=(window.THREE?Promise.resolve():add('vendor/three.min.js')).then(()=>window.Tree3D||add('tree3d.js'));t3load.catch(()=>{t3load=null});return t3load}
+/* Immersive home: the month's 3D meadow fills the screen behind the Home cards */
+function mountHome3D(){const el=$('#h3d');if(!el)return;
+  const y=TODAY.getFullYear(),m=TODAY.getMonth(),ents=monthEntries(y,m),by={};ents.forEach(e=>by[e.date]=(by[e.date]||0)+1);
   const days=Object.keys(by).sort().map(k=>({k,d:parse(k).getDate(),n:by[k]}));
   const c=ents.length,hanu=IMG(outfitImg()||(c<4?'hanu_write':'hanu_cheer'));
-  loadTree3D().then(mode=>{if(!el.isConnected)return;
-    try{if((mode==='3d'?window.Meadow3D:window.Meadow).mount(el,{key:jm.y+'-'+jm.m+':'+days.map(d=>d.k+'x'+d.n).join(',')+':'+hanu,count:c,days,month:jm.m,hanu,noteSrc:IMG('note_folded'),img:IMG,onDay:k=>openDay(k)}))el.classList.add('on')}catch(e){console.warn('Meadow off',e)}
-  }).catch(()=>{})}
+  loadTree3D().then(()=>{if(!el.isConnected)return;
+    try{if(window.Tree3D.mount(el,{key:y+'-'+m+':'+days.map(d=>d.k+'x'+d.n).join(',')+':'+hanu,count:c,days,month:m,hanu,noteSrc:IMG('note_folded'),shiftY:.1,camR:15,onDay:k=>openDay(k)}))el.classList.add('on')}catch(e){console.warn('3D off',e)}
+  }).catch(()=>{toast('The 3D meadow could not load on this device')})}
+function homeImm(html){
+  const t=document.createElement('template');t.innerHTML=html;const kids=[...t.content.children];
+  const hdr=kids.find(e=>e.classList.contains('hdr'));
+  const slides=kids.filter(e=>e!==hdr&&e.style.display!=='none'&&e.textContent.trim()+e.querySelectorAll('img,button').length);
+  return `<div class="h3d" id="h3d"><span class="t3hint">Drag to look around · pinch to zoom</span></div>
+  <div class="immtop">${hdr?hdr.outerHTML:''}<div class="icar" id="icar">${slides.map(e=>`<div class="islide">${e.outerHTML}</div>`).join('')}</div>
+  <div class="idots">${slides.map((_,i)=>`<i class="${i?'':'on'}"></i>`).join('')}</div></div>`}
+function bindImm(){const c=$('#icar');if(!c)return;const d=[...document.querySelectorAll('.idots i')];
+  c.addEventListener('scroll',()=>{const i=Math.round(c.scrollLeft/(c.firstElementChild?c.firstElementChild.offsetWidth+10:1));d.forEach((x,j)=>x.classList.toggle('on',j===i))},{passive:true})}
+const HMB='<svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>';
+function openMenu(){const on=!!S.immersive;
+  layer.innerHTML=`<div class="ovl" data-act="close"><div class="box"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><h3 style="margin:0;font-size:19px">Menu</h3><button class="x" data-act="close" aria-label="Close">${ICO.x}</button></div>
+   <button class="card mrow tap" data-act="profile"><img src="${IMG('mood_4')}" alt=""><div><b>Profile</b><span>Streaks, stickers and your account</span></div></button>
+   <div class="card mrow"><img src="${IMG('ic_journal')}" alt=""><div><b>Immersive 3D experience</b><span>Home becomes a 3D meadow around this month's tree. Drag to look around, tap a note to open it.</span></div><button class="sw ${on?'on':''}" data-act="imm" role="switch" aria-checked="${on}" aria-label="Immersive 3D experience"><i></i></button></div>
+  </div></div>`}
 const entRow=e=>{const d=parse(e.date);return `<button class="card ent tap" data-act="open" data-id="${e.id}"><div class="d"><b>${d.getDate()}</b><span>${MON[d.getMonth()].slice(0,3)}</span></div><div class="t"><small>${e.time||''}</small>${esc(e.text)}</div>${e.photo?`<img class="ph" src="${e.photo==='sample'?IMG('scene_unlock'):e.photo}" alt="">`:''}<img class="stk" src="${IMG('st_'+e.sticker)}" alt=""></button>`};
 let draft={};
 function openWrite(photo){
@@ -1759,7 +1795,7 @@ function render(){
   $('#app .screen').scrollTop=keep;
   if(!keep)app.querySelectorAll('.cu').forEach(countUp);
   if(key==='jar')bindJar();if(key==='mood')bindMood();
-  if(key==='journal')mountTree3D();
+  if(key==='home'&&S.immersive){$('#app .screen').classList.add('immS');mountHome3D();bindImm()}
   bindStrk();goldCheck();const w=$('#setuw'),hs=$('#hanuS');if(w&&hs&&!keep)w.scrollTop=hs.offsetTop-w.clientHeight/2+40;
 }
 function bindStrk(){const e=$('#strk');if(!e)return;e.scrollLeft=e.scrollWidth;let d=null;
@@ -1818,6 +1854,8 @@ document.addEventListener('click',ev=>{
   share(){const txt=`I've lit my journaling diya ${streak()} days in a row with Hanu!`;(navigator.clipboard?.writeText(txt)||Promise.reject()).then(()=>toast('Streak copied to share'),()=>toast(txt))},
   wear(){S.worn=S.worn===t.dataset.id?null:t.dataset.id;save();layer.innerHTML='';render();toast(S.worn?'Hanu changed outfits!':'Back to the classic look');if(S.worn)confetti(20)},
   profile(){sub='profile';layer.innerHTML='';render()},
+  menu(){openMenu()},
+  imm(){S.immersive=!S.immersive;save();layer.innerHTML='';tab='home';sub=null;render();toast(S.immersive?'Welcome to the meadow, mitra. Drag to look around.':'Back to the classic home')},
   streaks(){if(t.dataset.m)S.mode=t.dataset.m;sub='streaks';layer.innerHTML='';render();},
   mode(){S.mode=t.dataset.m;save();render();toast(S.mode==='setu'?'Streak style: Akshar Setu':'Streak style: Diyas');if(S.mode==='setu')$('[data-act=mode]')&&null},
   back(){sub=null;render()},
