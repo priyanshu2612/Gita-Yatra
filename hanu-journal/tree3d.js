@@ -111,7 +111,7 @@ function smooth(a,b,v){const t=clamp((v-a)/(b-a),0,1);return t*t*(3-2*t)}
 function natureTerrain(S,grassCol,h){
   const N=window.innerWidth<=600?200:240,SZ=300,g=new T.PlaneGeometry(SZ,SZ,N,N);g.rotateX(-Math.PI/2);
   const p=g.attributes.position,cols=new Float32Array(p.count*3);
-  const base=grassCol.clone(),dark=grassCol.clone().offsetHSL(.01,.05,-.12),light=grassCol.clone().offsetHSL(-.03,.05,.08),dirt=new T.Color(0xC9A374),dirtD=new T.Color(0xA98258),sand=new T.Color(0xE6D3A0),c=new T.Color();
+  const base=grassCol.clone().offsetHSL(.005,.02,-.07),dark=grassCol.clone().offsetHSL(.01,.04,-.13),light=grassCol.clone().offsetHSL(-.02,.05,.0),dirt=new T.Color(0xC9A374),dirtD=new T.Color(0xA98258),sand=new T.Color(0xE6D3A0),c=new T.Color();
   for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i);const y=hgt(x,z);p.setY(i,y);
     const n=nz(x*2.3,z*2.3);c.copy(base).lerp(n>0?light:dark,Math.min(1,Math.abs(n)*.55));
     const pd=pathDist(x,z);if(pd<1.3)c.lerp(pd<.7?dirt:dirtD,1-smooth(.45,1.3,pd));
@@ -130,22 +130,22 @@ function natureTerrain(S,grassCol,h){
   wg.dispose();
 }
 function natureGrass(S,h,grassCol){
-  const mob=window.innerWidth<=600;const NG=Math.round((mob?26000:40000)*lerp(.75,1,h));
-  // one curved blade, 3 tapered segments; y runs 0..1 from root to tip
-  const ys=[0,.36,.7,1],ws=[.06,.05,.032,0],pos=[],idx=[];
-  ys.forEach((y,j)=>{pos.push(-ws[j],y,.2*y*y, ws[j],y,.2*y*y)});
-  for(let j=0;j<3;j++){const a=j*2;idx.push(a,a+1,a+2,a+1,a+3,a+2)}
+  // lush stylized grass: soft wide blades in tufts, root colour = ground colour, bright sunlit tips
+  const mob=window.innerWidth<=600;const NG=Math.round((mob?44000:64000)*lerp(.8,1,h));
+  const ys=[0,.3,.6,.85,1],ws=[.085,.08,.06,.035,0],pos=[],idx=[];
+  ys.forEach((y,j)=>{const bend=.32*y*y;pos.push(-ws[j],y,bend, ws[j],y,bend)});
+  for(let j=0;j<4;j++){const a=j*2;idx.push(a,a+1,a+2,a+1,a+3,a+2)}
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setIndex(idx);
   S.fogN={get value(){return S.scene.fog.near}};S.fogF={get value(){return S.scene.fog.far}};
-  const U=S.U;U.tip=U.tip||{value:new T.Color()};U.root=U.root||{value:new T.Color()};U.shadow=U.shadow||{value:new T.Vector4(0,0,0,0)};
-  U.tip.value.copy(grassCol).offsetHSL(-.04,.08,.2);U.root.value.copy(grassCol).offsetHSL(.02,.1,-.28);
-  const mat=new T.ShaderMaterial({side:T.DoubleSide,uniforms:{uTime:U.time,uWind:U.wind,uTouch:U.touch,uRip:U.rip,uTip:U.tip,uRoot:U.root,uShadow:U.shadow,fogColor:{value:S.scene.fog.color},fogNear:S.fogN,fogFar:S.fogF},
-    vertexShader:`uniform float uTime,uWind;uniform vec4 uTouch,uRip;varying float vH;varying vec3 vC;varying float vD;varying float vG;varying vec2 vXZ;
+  const U=S.U;U.tip=U.tip||{value:new T.Color()};U.root=U.root||{value:new T.Color()};U.shadow=U.shadow||{value:new T.Vector4(0,0,0,0)};U.mid=U.mid||{value:new T.Color()};
+  U.root.value.copy(grassCol).offsetHSL(.005,.02,-.07);U.mid.value.copy(grassCol).offsetHSL(-.01,.06,.03);U.tip.value.copy(grassCol).offsetHSL(-.045,.08,.17);
+  const mat=new T.ShaderMaterial({side:T.DoubleSide,uniforms:{uTime:U.time,uWind:U.wind,uTouch:U.touch,uRip:U.rip,uTip:U.tip,uMid:U.mid,uRoot:U.root,uShadow:U.shadow,fogColor:{value:S.scene.fog.color},fogNear:S.fogN,fogFar:S.fogF},
+    vertexShader:`uniform float uTime,uWind;uniform vec4 uTouch,uRip;varying float vH;varying vec3 vC;varying float vD;varying float vG;varying vec2 vXZ;varying float vS;
     void main(){float hg=position.y;vH=hg;
       vec4 wp=modelMatrix*instanceMatrix*vec4(position,1.);float bl=length(instanceMatrix[1].xyz);
-      float w=sin(wp.x*.22+uTime*1.5)+.7*sin(wp.z*.19+uTime*1.05+wp.x*.09);float gust=smoothstep(-.4,1.7,w);vG=gust;
-      float b=(.12+gust*.55)*uWind*hg*hg*bl;
-      wp.x+=b*.85+sin(uTime*3.1+wp.z*3.)*.02*hg*bl;wp.z+=b*.4;wp.y-=b*b*.6;
+      float w=sin(wp.x*.18+uTime*1.3)+.7*sin(wp.z*.15+uTime*.9+wp.x*.07);float gust=smoothstep(-.3,1.8,w);vG=gust;
+      float b=(.1+gust*.5)*uWind*hg*hg*bl;
+      wp.x+=b*.8+sin(uTime*2.4+wp.z*2.1+wp.x)*.025*hg*bl;wp.z+=b*.45;wp.y-=b*b*.5;
       vec2 dv=wp.xz-uTouch.xz;float dd=length(dv)+.001;float push=uTouch.w*max(0.,1.-dd/1.4);push*=push;
       float rt=uTime-uRip.z;vec2 rv=wp.xz-uRip.xy;float rd=length(rv)+.001;float ring=rt>0.?exp(-pow(rd-rt*4.,2.)*2.5)*exp(-rt*1.3)*uRip.w:0.;
       wp.xz+=(dv/dd*push+rv/rd*ring*.7)*hg*.45;wp.y-=push*hg*.1;
@@ -154,25 +154,30 @@ function natureGrass(S,h,grassCol){
       #else
       vC=vec3(1.);
       #endif
+      // blades leaning toward the sun catch more light
+      vec3 fw=normalize(mat3(modelMatrix*instanceMatrix)*vec3(0.,0.,1.));vS=clamp(dot(fw.xz,normalize(vec2(-.8,-.5)))*.5+.5,0.,1.);
       vXZ=wp.xz;vec4 mv=viewMatrix*wp;vD=-mv.z;gl_Position=projectionMatrix*mv;}`,
-    fragmentShader:`uniform vec3 uTip,uRoot,fogColor;uniform float fogNear,fogFar;uniform vec4 uShadow;varying float vH;varying vec3 vC;varying float vD;varying float vG;varying vec2 vXZ;
-    void main(){vec3 c=mix(uRoot,uTip*vC,smoothstep(0.,1.,vH));
-      c+=vec3(.06,.07,.02)*vG*vH;
-      float sd=length(vXZ-uShadow.xy);c*=mix(1.,.62,(1.-smoothstep(uShadow.z*.55,uShadow.z,sd))*uShadow.w);
+    fragmentShader:`uniform vec3 uTip,uMid,uRoot,fogColor;uniform float fogNear,fogFar;uniform vec4 uShadow;varying float vH;varying vec3 vC;varying float vD;varying float vG;varying vec2 vXZ;varying float vS;
+    void main(){vec3 c=mix(uRoot,uMid*vC,smoothstep(0.,.55,vH));c=mix(c,uTip*vC,smoothstep(.5,1.,vH));
+      c*=.9+.22*vS*vH;c+=vec3(.07,.07,.02)*vG*vH;
+      float sd=length(vXZ-uShadow.xy);c*=mix(1.,.7,(1.-smoothstep(uShadow.z*.55,uShadow.z,sd))*uShadow.w);
       float f=smoothstep(fogNear,fogFar,vD);gl_FragColor=vec4(mix(c,fogColor,f),1.);
       #include <encodings_fragment>
     }`});
   const im=new T.InstancedMesh(g,mat,NG);im.frustumCulled=false;
   const M=new T.Matrix4(),Q=new T.Quaternion(),P=new T.Vector3(),SC=new T.Vector3(),E=new T.Euler(),c=new T.Color(),r=rng(41);
-  const yel=new T.Color(0xF2E7A0),drk=new T.Color(0x9CC79A);let n=0,tries=0;
-  while(n<NG&&tries<NG*4){tries++;
-    // denser near the tree, thinning toward the hills
-    const R=r()<.45?Math.sqrt(r())*9:9+Math.pow(r(),1.3)*24;const a=r()*TAU;const x=Math.cos(a)*R,z=Math.sin(a)*R;
-    if(R<.9||pathDist(x,z)<.55||riverD(x,z)<.2)continue;
-    const y=hgt(x,z);const k=nz(x*1.7,z*1.7);
-    const bh=(lerp(.3,.46,h)+Math.max(0,k)*.18)*(.65+r()*.7)*(1+Math.min(R,24)*.03)*(1-.45*(1-smooth(.55,1.5,pathDist(x,z))));
-    E.set((r()-.5)*.4,r()*TAU,(r()-.5)*.4);Q.setFromEuler(E);P.set(x,y-.02,z);SC.set(1+r()*.7,bh,bh);M.compose(P,Q,SC);im.setMatrixAt(n,M);
-    c.setRGB(1,1,1).lerp(k>.2?yel:drk,Math.min(.55,Math.abs(k)*.4+r()*.15));im.setColorAt(n,c);n++}
+  const yel=new T.Color(0xFFF0A8),cool=new T.Color(0xB8E0B0);let n=0,tries=0;
+  while(n<NG&&tries<NG*3){tries++;
+    // tufts: 5-9 blades fanning out from one root, denser near the tree
+    const R=r()<.55?1+Math.sqrt(r())*9.5:9+Math.pow(r(),1.25)*26;const a=r()*TAU;const cx=Math.cos(a)*R,cz=Math.sin(a)*R;
+    const pdc=pathDist(cx,cz);if(R<1.1||pdc<.5||riverD(cx,cz)<.25)continue;
+    const k=nz(cx*1.5,cz*1.5),k2=nz(cx*.6+9,cz*.6);const th=(lerp(.38,.5,h)+Math.max(0,k)*.16)*(1+Math.min(R,22)*.022)*(1-.5*(1-smooth(.5,1.4,pdc)));
+    const tc=c.setRGB(1,1,1).lerp(k2>.25?yel:cool,Math.min(.45,Math.abs(k2)*.35)).clone();
+    const nb=5+Math.floor(r()*5);
+    for(let b=0;b<nb&&n<NG;b++){const ba=r()*TAU,off=r()*.09;const x=cx+Math.cos(ba)*off,z=cz+Math.sin(ba)*off;
+      E.set(0,ba+Math.PI/2+(r()-.5)*.6,0,'YXZ');E.x=-(.12+r()*.3);Q.setFromEuler(E);
+      const bh=th*(.6+r()*.6);P.set(x,hgt(x,z)-.01,z);SC.set(.8+r()*.6,bh,bh);M.compose(P,Q,SC);im.setMatrixAt(n,M);
+      c.copy(tc).multiplyScalar(.93+r()*.12);im.setColorAt(n,c);n++}}
   im.count=n;S.scene.add(im);S.disp.push(g,mat);
 }
 // props near the camera dissolve (dithered) so a pine never blocks the view while orbiting
@@ -243,7 +248,7 @@ function natureKit(S,h){loadKit().then(K=>{if(!K||S.dead)return;
     const broad=inner?r()<.45:r()<.2;const nm=broad?BL[Math.floor(r()*BL.length)]:PN[Math.floor(r()*PN.length)];
     add(nm,mat(nm,x,z,(broad?5.5+r()*2.5:7+r()*5)*lerp(.85,1.08,h),null,.02));n++}
   // natural broadleaf trees replace the round background banyans around the meadow
-  S.kitOn=1;if(S.G)S.G.bgTrees.forEach(g=>g.visible=false);
+  S.kitOn=1;if(S.G)S.G.bgTrees.forEach(g=>g.visible=false);kitHero(S,K);
   for(let i=0,t=0;i<13&&t<800;t++){const a=r()*TAU,R=10.5+r()*7;const x=Math.cos(a)*R,z=Math.sin(a)*R;if(!free(x,z,2.2,1.4))continue;if(z>0&&Math.abs(x)<6)continue;const nm=BL[Math.floor(r()*BL.length)];add(nm,mat(nm,x,z,(4.6+r()*2)*lerp(.85,1.05,h),null,.02));i++}
   // bushes ring the meadow
   for(let i=0,t=0;i<46&&t<900;t++){const a=r()*TAU,R=8.6+r()*12;const x=Math.cos(a)*R,z=Math.sin(a)*R;if(!free(x,z,1.2,.8))continue;
@@ -655,12 +660,35 @@ function canopyPts(m){
   const perches=top.filter(i=>i!=null).map(i=>new T.Vector3(P[i*3],P[i*3+1],P[i*3+2]));
   return {anchors,perches};
 }
+/* hero tree from the MegaKit: the broadleaf tree with the widest crown, notes hung from its lower leaves */
+function kitHero(S,K){const G=S.G;if(!G)return;const BL=['CommonTree_1','CommonTree_3','CommonTree_5'].filter(n=>K[n]);if(!BL.length)return;
+  const pickN=BL.map(n=>{const b=K[n].bb;return [n,(b.max.x-b.min.x+b.max.z-b.min.z)/2/(b.max.y-b.min.y)]}).sort((a,b)=>b[1]-a[1])[0][0];
+  const k=K[pickN],hh=S.h,H=lerp(6,7.2,hh),s=H/(k.bb.max.y-k.bb.min.y),W=1.3;
+  const tint=col(0xD9C58E,0xFFFFFF,clamp((hh-.05)/.4,0,1));
+  const grp=new T.Group();k.parts.forEach(p=>{const m=p.m.clone();if(/Leaves/.test(m.name)){m.color.copy(tint);m.emissive.copy(tint)}m.onBeforeCompile=()=>{};m.customProgramCacheKey=()=>'hero';const me=new T.Mesh(p.g,m);me.castShadow=true;me.receiveShadow=true;grp.add(me);S.disp.push(m)});
+  grp.scale.set(s*W,s,s*W);grp.position.y=-k.bb.min.y*s-.05;
+  if(G.heroMesh&&G.heroMesh.parent)G.heroMesh.parent.remove(G.heroMesh);
+  if(!G.hero){S.tree.visible=false;S.canopy.children.forEach(o=>{if(o.isMesh)o.visible=false});const hero=new T.Group();S.scene.add(hero);hero.add(S.canopy);G.hero=hero}
+  S.canopy.add(grp);G.heroMesh=grp;S.kitHero=1;
+  // leaf vertices in canopy space: low outer ones hold notes, the top ones are perches
+  const leaf=k.parts.filter(p=>/Leaves/.test(p.m.name));const pts=[];leaf.forEach(p=>{const a=p.g.attributes.position;for(let i=0;i<a.count;i+=3)pts.push(new T.Vector3(a.getX(i)*s*W,a.getY(i)*s+grp.position.y,a.getZ(i)*s*W))});
+  if(!pts.length)return;let y0=1e9,y1=-1e9;pts.forEach(v=>{y0=Math.min(y0,v.y);y1=Math.max(y1,v.y)});const yr=y1-y0;
+  const NB=12,anchors=[],perches=[];
+  for(let bI=0;bI<NB;bI++){const L=pts.filter(v=>{const a=((Math.atan2(v.z,v.x)/TAU)+1)%1;return Math.floor(a*NB)===bI});if(!L.length)continue;
+    const top=L.reduce((m,v)=>v.y>m.y?v:m,L[0]);perches.push(top.clone());
+    const low=L.filter(v=>v.y<y0+yr*.14).sort((a,b)=>Math.hypot(b.x,b.z)-Math.hypot(a.x,a.z));const c=low[Math.floor(low.length*.15)]||L[0];anchors.push(c.clone())}
+  if(anchors.length){anchors.sort((a,b)=>Math.atan2(a.x,a.z)-Math.atan2(b.x,b.z));
+    S.tags.forEach((piv,i)=>{const a=anchors[(i*5)%anchors.length],out=new T.Vector3(a.x,0,a.z).normalize();const tier=Math.floor(i/anchors.length);
+      piv.position.set(a.x*.92+out.x*tier*.25,a.y+.15-tier*.18,a.z*.92+out.z*tier*.25)})}
+  G.perch=perches.map(l=>({l,w:new T.Vector3()}));S.birds.forEach((b,i)=>{if(G.perch.length)b.perch=G.perch[(i*3+1)%G.perch.length].w});
+  G.heroLeaf=anchors.length?anchors:[new T.Vector3(0,H*.7,0)];
+}
 function heroTree(S,m){
-  const G=S.G,hh=S.h;const H=lerp(4.2,5.3,hh);const mesh=modelMesh(m,H,.42);
+  if(S.kitHero)return;const G=S.G,hh=S.h;const H=lerp(4.2,5.3,hh);const mesh=modelMesh(m,H,.42);
   // a thin month looks dry and pale; it greens up as notes come in
   const tint=col(0xD9C58E,0xFFFFFF,clamp((hh-.05)/.4,0,1));mesh.material.color.copy(tint);mesh.material.emissive.copy(tint);
   S.tree.visible=false;S.canopy.children.forEach(o=>{if(o.isMesh)o.visible=false});
-  const hero=new T.Group();S.scene.add(hero);hero.add(S.canopy);S.canopy.add(mesh);mesh.position.y-=H*.045; // sink the model's grass base into the meadow
+  const hero=new T.Group();S.scene.add(hero);hero.add(S.canopy);S.canopy.add(mesh);G.heroMesh=mesh;mesh.position.y-=H*.045; // sink the model's grass base into the meadow
   mesh.scale.x*=1.2;mesh.scale.z*=1.2; // a wider, rounder crown
   const sc=mesh.scale.y,sw=mesh.scale.x,oy=mesh.position.y,toL=v=>new T.Vector3(v.x*sw,v.y*sc+oy,v.z*sw);
   const cp=canopyPts(m);
@@ -728,7 +756,7 @@ function gameStep(S,dt,now,cam){
 function gameTap(R,e){
   const S=R.S,G=S.G;const rc=R.canvas.getBoundingClientRect();ndc.set((e.clientX-rc.left)/rc.width*2-1,-(e.clientY-rc.top)/rc.height*2+1);ray.setFromCamera(ndc,R.cam);
   const hit=(objs)=>{const x=ray.intersectObjects(objs.filter(Boolean),true);return x[0]||null};
-  if(G.hanu&&hit([G.hanu.g])){if(G.hanu.j<0)G.hanu.j=0;spawnHearts(S,G.hanu.g.position.clone().add(new T.Vector3(0,1.7,0)));return}
+  if(G.hanu&&hit([G.hanu.g])){if(G.hanu.j<0)G.hanu.j=0;spawnHearts(S,G.hanu.g.position.clone().add(new T.Vector3(0,1.7,0)));S.opts.onHanu&&S.opts.onHanu();return}
   if(G.diya&&hit([G.diya.g])){G.diya.flare=1;spawnSparks(S,G.diya.g.position.clone().add(new T.Vector3(0,.6,0)),0xFFB54A,18);return}
   const bh=hit(S.birds.filter(b=>b.g.visible).map(b=>b.g));
   if(bh){const b=S.birds.find(x=>{let o=bh.object;while(o){if(o===x.g)return true;o=o.parent}return false});if(b&&b.state==='sit')b.t=b.sit+1;return}
@@ -875,6 +903,7 @@ window.Tree3D={
   // for tests: render one frame at time t without the loop
   _step(t){if(R&&R.S){R.visible=true;const k=R.raf;frame(t);cancelAnimationFrame(R.raf);R.raf=k}},
   _hanu(){const H=R&&R.S&&R.S.G&&R.S.G.hanu;return H?{x:H.g.position.x,z:H.g.position.z,walker:!!H.walker,t:H.act?H.act.timeScale:0,path:H.path.length}:null},
+  hanuScreen(){const H=R&&R.S&&R.S.G&&R.S.G.hanu;if(!H||!R.visible)return null;const v=H.g.position.clone();v.y+=2.05+(H.walker?0:.1);v.project(R.cam);if(v.z>1||Math.abs(v.x)>1.2||Math.abs(v.y)>1.2)return null;const rc=R.canvas.getBoundingClientRect();return [rc.left+(v.x+1)/2*rc.width,rc.top+(1-v.y)/2*rc.height]},
   _screen(x,y,z){if(!R)return null;const v=new T.Vector3(x,y,z).project(R.cam);const rc=R.canvas.getBoundingClientRect();return [rc.left+(v.x+1)/2*rc.width,rc.top+(1-v.y)/2*rc.height]},
   _dbg(){const gl=R.renderer.getContext();const p=R.renderer.info.programs.find(p=>p.cacheKey.endsWith('cf9'));const sh=p&&gl.getAttachedShaders(p.program);return {cam:R.cam.position.toArray().map(v=>+v.toFixed(1)),src:sh?sh.map(s=>{const t=gl.getShaderSource(s);const i=t.indexOf('cf');return t.slice(Math.max(0,i-80),i+300)}):null}},
   _orbit(th,ph,rr){if(R){Object.assign(R.orb,{th,tTh:th,ph,tPh:ph,r:rr,tR:rr})}}
