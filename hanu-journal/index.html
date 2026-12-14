@@ -120,6 +120,12 @@ textarea.fld.tall{min-height:220px}
 .screen.immS{overflow:hidden;padding:0;background:#CFE6FA}
 .h3d{position:absolute;inset:0;z-index:0;background:linear-gradient(#B3A6CC,#F2D9CC 55%,#79A847 55%)}
 .h3d canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab}
+.t3fx{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:1}
+.t3fx i{position:absolute;top:-30%;left:-10%;width:22%;height:150%;background:linear-gradient(90deg,#fff0,#fff7d6aa,#fff0);transform-origin:top left;transform:rotate(-28deg);opacity:.35;mix-blend-mode:screen;animation:t3ray 7s ease-in-out infinite alternate}
+.t3fx i:nth-child(2){left:8%;width:12%;opacity:.25;animation-duration:9s;animation-delay:-3s}
+.t3fx i:nth-child(3){left:-22%;width:30%;opacity:.2;animation-duration:11s;animation-delay:-6s}
+.t3fx b{position:absolute;inset:0;background:radial-gradient(120% 90% at 50% 55%,#0000 60%,#2a3d1a33 100%)}
+@keyframes t3ray{from{opacity:.12}to{opacity:.4}}
 .h3d .t3hint{position:absolute;left:50%;bottom:calc(98px + var(--sb));transform:translateX(-50%);z-index:2;background:#fffd;color:var(--ink);font-size:12px;font-weight:700;padding:6px 12px;border-radius:99px;pointer-events:none;white-space:nowrap;opacity:0}
 .h3d.on .t3hint{opacity:1;animation:t3h 1s 4s forwards}
 .immtop{position:absolute;left:0;right:0;top:0;z-index:2;padding-top:var(--st);pointer-events:none}
@@ -1258,15 +1264,15 @@ function loadTree3D(){if(t3load)return t3load;const add=src=>new Promise((ok,no)
 function mountHome3D(){const el=$('#h3d');if(!el)return;
   const y=TODAY.getFullYear(),m=TODAY.getMonth(),ents=monthEntries(y,m),by={};ents.forEach(e=>by[e.date]=(by[e.date]||0)+1);
   const days=Object.keys(by).sort().map(k=>({k,d:parse(k).getDate(),n:by[k]}));
-  const c=ents.length,hanu=IMG(outfitImg()||(c<4?'hanu_write':'hanu_cheer'));
+  const c=ents.length,fit=outfitImg(),hanu=IMG(fit||(c<4?'hanu_write':'hanu_cheer'));
   loadTree3D().then(()=>{if(!el.isConnected)return;
-    try{if(window.Tree3D.mount(el,{key:y+'-'+m+':'+days.map(d=>d.k+'x'+d.n).join(',')+':'+hanu,count:c,days,month:m,hanu,noteSrc:IMG('note_folded'),shiftY:.1,camR:15,onDay:k=>openDay(k)}))el.classList.add('on')}catch(e){console.warn('3D off',e)}
+    try{if(window.Tree3D.mount(el,{key:'g'+y+'-'+m+':'+days.map(d=>d.k+'x'+d.n).join(',')+':'+hanu,count:c,days,month:m,hanu,game:true,hanu3d:!fit,noteSrc:IMG('note_folded'),shiftY:.1,camR:15,onDay:k=>openDay(k)}))el.classList.add('on')}catch(e){console.warn('3D off',e)}
   }).catch(()=>{toast('The 3D meadow could not load on this device')})}
 function homeImm(html){
   const t=document.createElement('template');t.innerHTML=html;const kids=[...t.content.children];
   const hdr=kids.find(e=>e.classList.contains('hdr'));
   const slides=kids.filter(e=>e!==hdr&&e.style.display!=='none'&&e.textContent.trim()+e.querySelectorAll('img,button').length);
-  return `<div class="h3d" id="h3d"><span class="t3hint">Drag to look around · pinch to zoom</span></div>
+  return `<div class="h3d" id="h3d"><span class="t3hint">Drag to look around · tap anything</span></div>
   <div class="immtop">${hdr?hdr.outerHTML:''}<div class="icar" id="icar">${slides.map(e=>`<div class="islide">${e.outerHTML}</div>`).join('')}</div>
   <div class="idots">${slides.map((_,i)=>`<i class="${i?'':'on'}"></i>`).join('')}</div></div>`}
 function bindImm(){const c=$('#icar');if(!c)return;const d=[...document.querySelectorAll('.idots i')];
