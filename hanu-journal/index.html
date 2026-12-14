@@ -130,10 +130,20 @@ textarea.fld.tall{min-height:220px}
 .h3d.on .t3hint{opacity:1;animation:t3h 1s 4s forwards}
 .immtop{position:absolute;left:0;right:0;top:0;z-index:2;padding-top:var(--st);pointer-events:none}
 .immtop>*{pointer-events:auto}
+.hdlg{position:absolute;z-index:3;left:0;top:0;width:250px;pointer-events:auto;transform-origin:50% 100%;animation:hdIn .42s cubic-bezier(.3,1.6,.5,1) both}
+.hdlg .bx{position:relative;background:#FFF8EA;border:3px solid #5B3A1E;border-radius:18px;padding:16px 16px 14px;box-shadow:0 5px 0 #5B3A1E,0 12px 24px #0003;font-size:14.5px;line-height:1.38;font-weight:650;color:#3A2614;min-height:58px}
+.hdlg .nm{position:absolute;left:14px;top:-15px;background:linear-gradient(#FFB347,#F08A24);color:#fff;font-weight:900;font-size:13px;letter-spacing:.3px;padding:3px 12px 4px;border-radius:10px;border:3px solid #5B3A1E;text-shadow:0 1px 0 #8A4A10}
+.hdlg .tl{position:absolute;left:50%;bottom:-13px;width:20px;height:20px;margin-left:-10px;background:#FFF8EA;border-right:3px solid #5B3A1E;border-bottom:3px solid #5B3A1E;transform:rotate(45deg);border-bottom-right-radius:5px}
+.hdlg .nx{position:absolute;right:12px;bottom:6px;font-size:11px;color:#C0702A;opacity:0;animation:hdNx .8s ease-in-out infinite alternate}.hdlg.done .nx{opacity:1}
+.hdlg .pg{position:absolute;right:14px;top:-13px;background:#5B3A1E;color:#FFE9C2;font-size:10.5px;font-weight:800;padding:2px 7px;border-radius:8px}
+.hemo{position:absolute;z-index:3;left:0;top:0;width:40px;height:40px;margin:-46px 0 0 -20px;border-radius:50%;background:#fff;border:3px solid #5B3A1E;display:grid;place-items:center;font-weight:900;font-size:22px;color:#F08A24;box-shadow:0 4px 0 #5B3A1E;pointer-events:none;animation:hdEmo .9s cubic-bezier(.3,1.8,.5,1) both}
+@keyframes hdIn{0%{opacity:0;scale:.6}100%{opacity:1;scale:1}}
+@keyframes hdEmo{0%{opacity:0;scale:.2}25%{opacity:1;scale:1.2}40%{scale:1}85%{opacity:1;scale:1}100%{opacity:0;scale:.7}}
+@keyframes hdNx{to{translate:0 3px}}
 .fsimp{position:absolute;left:50%;bottom:calc(132px + var(--sb));transform:translateX(-50%);z-index:3;background:#1E2A3Bd9;color:#fff;font:700 12.5px inherit;font-family:inherit;padding:7px 12px;border-radius:99px;border:0;white-space:nowrap}.fsimp b{margin-left:6px;opacity:.8}
 .fsimr{display:flex;gap:6px;margin-top:12px}.fsimr button{flex:1;border:0;background:var(--fill);border-radius:99px;padding:8px 0;font:700 12.5px inherit;font-family:inherit;color:var(--ink)}.fsimr button.on{background:var(--ink);color:#fff}
 .immtop{background:linear-gradient(#fff 0,#fffc calc(var(--st) + 4px),#fff0 calc(var(--st) + 150px))}.immtop .hdr{background:none;padding-bottom:6px}
-.icar{display:flex;align-items:flex-start;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 20px 6px;scrollbar-width:none;touch-action:pan-x}
+.icar{display:flex;align-items:flex-start;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:10px 20px 30px;scrollbar-width:none;touch-action:pan-x}
 .icar::-webkit-scrollbar{display:none}
 .islide{flex:0 0 84%;scroll-snap-align:center;height:156px;overflow:hidden;border-radius:26px;background:#ffffff42;-webkit-backdrop-filter:blur(16px) saturate(1.5);backdrop-filter:blur(16px) saturate(1.5);border:1px solid #ffffff8c;box-shadow:0 8px 28px #1a3a1a22,inset 0 1px 0 #ffffffb0}
 .iw{height:100%;display:flex;flex-direction:column;padding:12px 14px 12px}
@@ -163,7 +173,7 @@ textarea.fld.tall{min-height:220px}
 .islide::-webkit-scrollbar{display:none}
 .islide>.sec{padding:14px 14px 10px;background:none}
 .islide>*{margin:0!important}
-.idots{display:flex;justify-content:center;gap:6px;margin:0 0 8px;pointer-events:none}
+.idots{display:flex;justify-content:center;gap:6px;margin:-18px 0 0;pointer-events:none}
 .idots i{width:6px;height:6px;border-radius:3px;background:#ffffff99;transition:width .2s}.idots i.on{width:16px;background:#fff}
 .mrow{display:flex;gap:12px;align-items:center;padding:12px 14px;margin-bottom:10px;width:100%;text-align:left;background:var(--grey)}
 .mrow>img{width:42px;height:42px;object-fit:contain;flex:none}.mrow>div{flex:1}.mrow b{display:block;font-size:15px}.mrow span{display:block;font-size:12.5px;color:var(--sub);line-height:1.35;margin-top:2px}
@@ -1293,12 +1303,32 @@ function focusFlowers(){const y=TODAY.getFullYear(),m=TODAY.getMonth();
   if(FSIM!==null){const out=[];let sd=FSIM*7+3;const rnd=()=>{sd=(sd*16807)%2147483647;return sd/2147483647};
     for(let d=0;d<FSIM;d++){const n=1+Math.floor(rnd()*2.4);for(let j=0;j<n;j++){const g=d/Math.max(1,FSIM-1);const pool=g<.33?[15,15,25,30]:g<.66?[15,25,30,45,45]:[25,30,45,60,60];out.push({date:'sim'+d,mins:pool[Math.floor(rnd()*pool.length)],done:true,sim:1})}}return out}
   return (S.focus||[]).filter(f=>f.done&&f.date&&parse(f.date).getFullYear()===y&&parse(f.date).getMonth()===m)}
+/* game-style Hanu dialogue that floats above the 3D Hanu in the meadow */
+let HD=null;
+function hanuDialog(lines){const host=$('#h3d');if(!host||!window.Tree3D||!Tree3D.hanuScreen)return;closeHanuDialog();
+  const emo=document.createElement('div');emo.className='hemo';emo.textContent='!';host.appendChild(emo);
+  HD={host,lines,i:0,c:0,emo,el:null,raf:0,tmr:0};
+  const place=()=>{if(!HD||!HD.host.isConnected){closeHanuDialog();return}const p=Tree3D.hanuScreen();const hr=HD.host.getBoundingClientRect();
+    [HD.emo,HD.el].forEach(e=>{if(!e)return;if(!p){e.style.visibility='hidden';return}e.style.visibility='';let x=p[0]-hr.left,y=p[1]-hr.top;
+      if(e===HD.el){const w=e.offsetWidth,h=e.offsetHeight;const lx=Math.max(10,Math.min(hr.width-w-10,x-w/2));e.style.left=lx+'px';e.style.top=Math.max(8,y-h-16)+'px';e.querySelector('.tl').style.left=Math.max(22,Math.min(w-22,x-lx))+'px'}
+      else{e.style.left=x+'px';e.style.top=y+'px'}});
+    HD.raf=requestAnimationFrame(place)};
+  place();
+  HD.tmr=setTimeout(()=>{if(!HD)return;emo.remove();HD.emo=null;const el=document.createElement('div');el.className='hdlg';el.setAttribute('role','dialog');el.setAttribute('aria-label','Hanu says');
+    el.innerHTML='<div class="bx"><span class="nm">Hanu</span>'+(lines.length>1?'<span class="pg"></span>':'')+'<span class="tx"></span><span class="nx">▼ tap</span></div><i class="tl"></i>';
+    el.addEventListener('click',e=>{e.stopPropagation();hdAdvance()});host.appendChild(el);HD.el=el;hdType()},700)}
+function hdType(){if(!HD||!HD.el)return;const t=HD.lines[HD.i],tx=HD.el.querySelector('.tx'),pg=HD.el.querySelector('.pg');if(pg)pg.textContent=(HD.i+1)+'/'+HD.lines.length;HD.c=0;HD.el.classList.remove('done');
+  clearInterval(HD.ti);HD.ti=setInterval(()=>{if(!HD){return}HD.c+=1;tx.textContent=t.slice(0,HD.c);if(HD.c>=t.length){clearInterval(HD.ti);HD.el.classList.add('done')}},26)}
+function hdAdvance(){if(!HD||!HD.el)return;const t=HD.lines[HD.i];if(HD.c<t.length){clearInterval(HD.ti);HD.c=t.length;HD.el.querySelector('.tx').textContent=t;HD.el.classList.add('done');return}
+  if(HD.i<HD.lines.length-1){HD.i++;HD.el.style.animation='none';void HD.el.offsetWidth;HD.el.style.animation='';hdType()}else closeHanuDialog()}
+function closeHanuDialog(){if(!HD)return;cancelAnimationFrame(HD.raf);clearTimeout(HD.tmr);clearInterval(HD.ti);HD.emo&&HD.emo.remove();HD.el&&HD.el.remove();HD=null}
+function hanuLines(){const t=actN(dkey(TODAY)),nm=(S.profile&&S.profile.name)||'mitra';const h=new Date().getHours();return [`${h<12?'Shubh prabhat':h<17?'Namaste':'Shubh sandhya'}, ${nm}! Jai Shri Ram!`,HANU_LINE[Math.min(t,4)]]}
 function mountHome3D(){const el=$('#h3d');if(!el)return;
   const y=TODAY.getFullYear(),m=TODAY.getMonth(),ents=monthEntries(y,m),by={};ents.forEach(e=>by[e.date]=(by[e.date]||0)+1);
   const days=Object.keys(by).sort().map(k=>({k,d:parse(k).getDate(),n:by[k]}));
   const c=ents.length,fit=outfitImg(),hanu=IMG(fit||(c<4?'hanu_write':'hanu_cheer'));const fl=focusFlowers();
   loadTree3D().then(()=>{if(!el.isConnected)return;
-    try{if(window.Tree3D.mount(el,{key:'g'+y+'-'+m+':'+days.map(d=>d.k+'x'+d.n).join(',')+':'+hanu+':f'+(FSIM===null?'':'s'+FSIM)+fl.map(f=>f.mins).join('.'),count:c,days,flowers:fl,onFlower:f=>toast(f.sim?`Preview: a ${f.mins}-minute focus flower`:`${f.mins}-minute focus on ${parse(f.date).getDate()} ${MON[parse(f.date).getMonth()].slice(0,3)}. Shabash, mitra!`),month:m,hanu,game:true,hanu3d:!fit,noteSrc:IMG('note_folded'),shiftY:.1,camR:15,onDay:k=>openDay(k)}))el.classList.add('on')}catch(e){console.warn('3D off',e)}
+    try{if(window.Tree3D.mount(el,{key:'g'+y+'-'+m+':'+days.map(d=>d.k+'x'+d.n).join(',')+':'+hanu+':f'+(FSIM===null?'':'s'+FSIM)+fl.map(f=>f.mins).join('.'),count:c,days,flowers:fl,onFlower:f=>toast(f.sim?`Preview: a ${f.mins}-minute focus flower`:`${f.mins}-minute focus on ${parse(f.date).getDate()} ${MON[parse(f.date).getMonth()].slice(0,3)}. Shabash, mitra!`),month:m,hanu,game:true,hanu3d:!fit,noteSrc:IMG('note_folded'),shiftY:.1,camR:15,onDay:k=>openDay(k),onHanu:()=>{if(HD&&HD.el)hdAdvance();else if(!HD)hanuDialog(hanuLines())}}))el.classList.add('on');if(!sessionStorage.getItem('hanuHi')){sessionStorage.setItem('hanuHi','1');setTimeout(()=>{if(el.isConnected&&!HD)hanuDialog(hanuLines())},3800)}}catch(e){console.warn('3D off',e)}
   }).catch(()=>{toast('The 3D meadow could not load on this device')})}
 /* immersive Home: same-size frosted glass widgets for the top carousel */
 function immWidgets(){
@@ -1326,7 +1356,7 @@ function homeImm(html){
   const hdr=kids.find(e=>e.classList.contains('hdr'));
   const slides=immWidgets();
   return `<div class="h3d" id="h3d">${FSIM!==null?`<button class="fsimp" data-act="fsim" data-n="">Preview: ${FSIM} days of focus <b>✕</b></button>`:""}<span class="t3hint">Drag to look · pinch to zoom · tap anything</span></div>
-  <div class="immtop">${hdr?hdr.outerHTML:''}<div class="idots">${slides.map((_,i)=>`<i class="${i?'':'on'}"></i>`).join('')}</div><div class="icar" id="icar">${slides.map(e=>`<div class="islide">${e}</div>`).join('')}</div></div>`}
+  <div class="immtop">${hdr?hdr.outerHTML:''}<div class="icar" id="icar">${slides.map(e=>`<div class="islide">${e}</div>`).join('')}</div><div class="idots">${slides.map((_,i)=>`<i class="${i?'':'on'}"></i>`).join('')}</div></div>`}
 function bindImm(){const c=$('#icar');if(!c)return;const d=[...document.querySelectorAll('.idots i')];
   c.addEventListener('scroll',()=>{const i=Math.round(c.scrollLeft/(c.firstElementChild?c.firstElementChild.offsetWidth+10:1));d.forEach((x,j)=>x.classList.toggle('on',j===i))},{passive:true})}
 const HMB='<svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>';
