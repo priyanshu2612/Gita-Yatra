@@ -1446,17 +1446,21 @@ function vJar(){
   <div class="sec"><div class="tnav"><button class="x" data-act="gprev" aria-label="Previous month">${ICO.l}</button><h3>${MON[gm.m]}${gm.y!==TODAY.getFullYear()?' '+gm.y:''}'s pot</h3><button class="x" data-act="gnext" aria-label="Next month" ${cur?'disabled':''}>${ICO.r}</button></div>
    <div class="potbig" id="potw" data-act="pick" role="button" aria-label="Pull out a gratitude"><img src="${IMG('pot_empty')}" alt="Earthen pot"><div class="win">${sp}</div><img class="gl" src="${IMG('pot_glass')}" alt=""></div>
    <div style="text-align:center"><div style="font-weight:800;font-size:17px"><span class="cu" data-n="${g.length}">${g.length}</span> palm leaves in ${MON[gm.m]}'s pot</div>
-   <button class="tilt" data-act="tilt">${tiltOn?'Tilt your phone to roll the leaves':'Tap to tilt the pot with your phone'}</button>
+   <button class="tilt" data-act="tilt">${tiltOn?'Tilt your phone to roll the leaves':(tiltNote||'Tap to tilt the pot with your phone')}</button>
    ${cur?'':'<div class="backm" style="margin-top:12px"><button class="pb sm" data-act="gtoday">Back to this month</button></div>'}</div></div>
   <div class="sec g"><div class="sh"><h3>${cur?'This month\'s blessings':MON[gm.m]+'\'s blessings'}</h3></div>
   ${g.length?g.map(x=>{const d=parse(x.date);return `<div class="gnote ${x.id===newG?'new':''}"><img src="${IMG('scroll')}" alt=""><div style="flex:1">${esc(x.text)}<small>${d.getDate()} ${MON[d.getMonth()].slice(0,3)}</small></div><img src="${IMG('st_'+x.sticker)}" alt=""></div>`}).join(''):'<p class="more">No palm leaves this month.</p>'}</div>`;
 }
 function setTilt(x){const w=$('#potw');if(!w)return;const v=Math.max(-40,Math.min(40,x));w.style.setProperty('--tx',v+'px');w.style.setProperty('--tn',v)} // --tn: unitless copy, since px * deg is invalid CSS and dropped the whole transform
-let tiltBound=false;
-function bindTilt(){if(tiltBound)return;tiltBound=true;window.addEventListener('deviceorientation',e=>{if(e.gamma!=null){tiltOn=true;setTilt(e.gamma*1.4)}});}
+let tiltBound=false,tiltLive=false,tiltNote='';
+function bindTilt(){if(tiltBound)return;tiltBound=true;window.addEventListener('deviceorientation',e=>{if(e.gamma!=null){tiltLive=true;setTilt(e.gamma*1.4)}});}
 function bindJar(){
   const w=$('#potw');if(!w)return;
-  w.onpointermove=e=>{if(e.pointerType==='mouse'){const b=w.getBoundingClientRect();setTilt(((e.clientX-b.left)/b.width-.5)*80)}};
+  // drag the pot sideways with a finger to roll the leaves (works even without motion access)
+  let dx=null;w.style.touchAction='pan-y';
+  w.onpointerdown=e=>{if(e.pointerType!=='mouse')dx=e.clientX};
+  w.onpointermove=e=>{if(e.pointerType==='mouse'){const b=w.getBoundingClientRect();setTilt(((e.clientX-b.left)/b.width-.5)*80)}else if(dx!=null)setTilt((e.clientX-dx)*.6)};
+  w.onpointerup=w.onpointercancel=e=>{if(e.pointerType!=='mouse'){dx=null;if(!tiltLive)setTilt(0)}};
   w.onpointerleave=e=>{if(e.pointerType==='mouse')setTilt(0)};
   if(tiltOn)bindTilt();
 }
@@ -1909,7 +1913,14 @@ document.addEventListener('click',ev=>{
   gprev(){gm.m--;if(gm.m<0){gm.m=11;gm.y--}render()},
   gnext(){gm.m++;if(gm.m>11){gm.m=0;gm.y++}render()},
   gtoday(){gm={y:TODAY.getFullYear(),m:TODAY.getMonth()};render()},
-  tilt(){const go=()=>{bindTilt();tiltOn=true;render();toast('Tilt your phone left and right')};if(typeof DeviceOrientationEvent!=='undefined'&&DeviceOrientationEvent.requestPermission){DeviceOrientationEvent.requestPermission().then(r=>{if(r==='granted')go();else toast('Motion access was not allowed')}).catch(()=>toast('Motion is not available here'))}else if('DeviceOrientationEvent' in window&&'ontouchstart' in window)go();else toast('On a phone, tilt to roll the leaves. Here, move your mouse over the pot.')},
+  tilt(){// requestPermission must run inside this tap; every outcome is shown on the pill, not a passing toast
+    const note=m=>{tiltOn=false;tiltNote=m;render()};
+    const go=()=>{bindTilt();tiltOn=true;tiltNote='';render();toast('Tilt your phone left and right');setTimeout(()=>{if(!tiltLive)note('No motion data. Drag the pot sideways instead')},2500)};
+    const D=typeof DeviceOrientationEvent!=='undefined'?DeviceOrientationEvent:null;
+    if(D&&typeof D.requestPermission==='function'){let done=false;setTimeout(()=>{if(!done)note('No motion prompt. Drag the pot sideways instead')},5000);
+      let pr;try{pr=D.requestPermission()}catch(e){note('Motion is not available here. Drag the pot sideways');return}
+      Promise.resolve(pr).then(r=>{done=true;if(r==='granted')go();else note('Motion is off: Settings › Safari › Motion & Orientation Access. Or drag the pot')}).catch(()=>{done=true;note('Motion is not available here. Drag the pot sideways')})}
+    else if(D&&'ontouchstart' in window)go();else toast('On a phone, tilt to roll the leaves. Here, move your mouse over the pot.')},
   allpages(){const L=[...monthEntries(jm.y,jm.m)].sort((a,b)=>(a.date+a.time)<(b.date+b.time)?1:-1);layer.innerHTML=`<div class="ovl" data-act="close"><div class="box"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><b style="font-size:19px">${MON[jm.m]} pages</b><button class="x" data-act="close" aria-label="Close">${ICO.x}</button></div>${L.map(entRow).join('')}</div></div>`},
   pick2(){const x=S.grat[Math.floor(Math.random()*S.grat.length)];if(!x){potEmpty();return}const d=parse(x.date);layer.innerHTML=`<div class="ovl" data-act="close"><div class="box" style="text-align:center"><img src="${IMG('scroll')}" style="width:84px;animation:pop .5s" alt=""><div class="more" style="justify-content:center;width:100%;margin-top:6px">From your gratitude pot</div><p style="font-size:20px;font-weight:700;margin:8px 0 4px">“${esc(x.text)}”</p><div class="more" style="font-size:12px;justify-content:center;width:100%">${d.getDate()} ${MON[d.getMonth()]}</div><button class="pb mid" style="display:flex" data-act="close">Thank you, Hanu</button></div></div>`},
   focus15(){tab='focus';sub=null;if(F.state!=='run')F={mins:15,state:'idle'};render();setTimeout(()=>document.querySelector('[data-act=fstart]')?.click(),350)},
