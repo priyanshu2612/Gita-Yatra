@@ -114,12 +114,12 @@ textarea.fld.tall{min-height:220px}
 @keyframes sway{from{transform:rotate(-5deg)}to{transform:rotate(5deg)}}
 .treeName{text-align:center;font-weight:800;font-size:15px;margin-top:-4px}
 .treeName small{display:block;color:var(--sub);font-weight:500;font-size:12px}
-.tree.t3d{width:auto;height:470px;margin:10px -4px 0;border-radius:28px;overflow:hidden;background:linear-gradient(#B3A6CC,#F2D9CC 60%,#79A847 60%)}
+.tree.t3d{position:relative;z-index:0;isolation:isolate;width:auto;height:470px;margin:10px -4px 0;border-radius:28px;overflow:hidden;background:linear-gradient(#B3A6CC,#F2D9CC 60%,#79A847 60%)}
 .tree.t3d.on>img,.tree.t3d.on>.cl{display:none}
 .tree.t3d canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab}
 .mw{position:absolute;inset:-5% -16%;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
 .mw img{-webkit-user-drag:none;pointer-events:none}
-.mwl{position:absolute;inset:0;will-change:transform}
+.mwl{position:absolute;inset:0}
 .mwl.bg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .mwl.bg .dry{transition:opacity 1s}
 .mwtree{position:absolute;left:50%;bottom:20%;width:64%;transform:translateX(-50%)}
@@ -1215,7 +1215,7 @@ function vJournal(){
   <div class="hero ${h.k}"><div class="top"><div class="face"><img src="${IMG(h.face)}" alt="Hanu"></div><div class="say">${h.t}<small>${h.s}</small></div></div>
   <div class="btns"><button class="pb white" data-act="write">${wt?'Write more':'Write today'}</button><button class="pb white" data-act="write" data-photo="1">Add a photo</button></div></div>`:'')+`
   <div class="sec"><div class="tnav"><button class="x" data-act="mprev" aria-label="Previous month">${ICO.l}</button><h3>${MON[jm.m]}${jm.y!==TODAY.getFullYear()?' '+jm.y:''}'s tree</h3><button class="x" data-act="mnext" aria-label="Next month" ${cur?'disabled':''}>${ICO.r}</button></div>
-  <div class="tree t3d" id="t3d"><img src="${IMG(treeImg(jm.m))}" alt="">${clusters}<span class="t3hint">Drag or tilt to look around</span></div>
+  <div class="tree t3d" id="t3d"><img src="${IMG(treeImg(jm.m))}" alt="">${clusters}<span class="t3hint">Drag to walk around · pinch to zoom</span></div>
   <div class="treeName">“${esc(name)}”<small>${ents.length} note${ents.length===1?'':'s'} on ${days.length} day${days.length===1?'':'s'}</small></div>
   ${treeMood(ents.length,cur)}
   <div class="backm"><button class="pb grey sm" data-act="trees">All trees</button>${cur?'':'<button class="pb sm" style="margin-left:8px" data-act="mtoday">Back to this month</button>'}</div></div>
@@ -1229,20 +1229,22 @@ function treeMood(c,cur){
    :['🌸','Tree mood: in full bloom','Every bird is home. Jai Shri Ram, mitra!'];
   if(!cur)st[2]=st[2].replace(/\d+ more.*$/,'').trim()||st[2];
   return `<div class="tmood"><div class="bar">${st[0]}</div><div><b>${st[1]}</b><span>${st[2]}</span></div></div>`}
-let t3load=null;
+let t3load=null;const MEADOW3D=false; // free-orbit 3D meadow, switched on once Kabir approves it
 function loadTree3D(){if(t3load)return t3load;const add=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s)});
-  t3load=window.Meadow?Promise.resolve():add('meadow.js');return t3load}
+  const gl=(()=>{try{const c=document.createElement('canvas');return !!(c.getContext('webgl2')||c.getContext('webgl'))}catch(_){return false}})();
+  t3load=gl&&MEADOW3D?(window.THREE?Promise.resolve():add('vendor/three.min.js')).then(()=>window.Meadow3D||add('meadow3d.js')).then(()=>'3d').catch(()=>add('meadow.js').then(()=>'2d')):add('meadow.js').then(()=>'2d');return t3load}
 function mountTree3D(){const el=$('#t3d');if(!el)return;
   const ents=monthEntries(jm.y,jm.m),by={};ents.forEach(e=>by[e.date]=(by[e.date]||0)+1);
   const days=Object.keys(by).sort().map(k=>({k,d:parse(k).getDate(),n:by[k]}));
   const c=ents.length,hanu=IMG(outfitImg()||(c<4?'hanu_write':'hanu_cheer'));
-  loadTree3D().then(()=>{if(!el.isConnected)return;
-    try{if(window.Meadow.mount(el,{key:jm.y+'-'+jm.m+':'+days.map(d=>d.k+'x'+d.n).join(',')+':'+hanu,count:c,days,month:jm.m,hanu,noteSrc:IMG('note_folded'),img:IMG,onDay:k=>openDay(k)}))el.classList.add('on')}catch(e){console.warn('Meadow off',e)}
+  loadTree3D().then(mode=>{if(!el.isConnected)return;
+    try{if((mode==='3d'?window.Meadow3D:window.Meadow).mount(el,{key:jm.y+'-'+jm.m+':'+days.map(d=>d.k+'x'+d.n).join(',')+':'+hanu,count:c,days,month:jm.m,hanu,noteSrc:IMG('note_folded'),img:IMG,onDay:k=>openDay(k)}))el.classList.add('on')}catch(e){console.warn('Meadow off',e)}
   }).catch(()=>{})}
 const entRow=e=>{const d=parse(e.date);return `<button class="card ent tap" data-act="open" data-id="${e.id}"><div class="d"><b>${d.getDate()}</b><span>${MON[d.getMonth()].slice(0,3)}</span></div><div class="t"><small>${e.time||''}</small>${esc(e.text)}</div>${e.photo?`<img class="ph" src="${e.photo==='sample'?IMG('scene_unlock'):e.photo}" alt="">`:''}<img class="stk" src="${IMG('st_'+e.sticker)}" alt=""></button>`};
 let draft={};
 function openWrite(photo){
-  draft={text:'',sticker:stLatest(),photo:null};
+  let kept='';try{kept=localStorage.getItem('hanuDraft')||''}catch(_){}
+  draft={text:kept,sticker:stLatest(),photo:null};
   sub='write';
   layer.innerHTML=`<div class="sheet">
    <div class="bar"><button class="x" data-act="close" aria-label="Close">${ICO.x}</button><b>${TODAY.getDate()} ${MON[TODAY.getMonth()]}</b><span style="width:40px"></span></div>
@@ -1256,13 +1258,14 @@ function openWrite(photo){
      <button class="pb mid" style="display:flex;margin-top:24px" id="wsave" disabled>Hang it on the tree</button>
    </div></div>`;
   renderTabs();
-  const ta=$('#wt');setTimeout(()=>ta.focus({preventScroll:true}),300);
-  ta.oninput=()=>{draft.text=ta.value;$('#wsave').disabled=!ta.value.trim()};
+  const ta=$('#wt');if(kept){ta.value=kept;$('#wsave').disabled=false}setTimeout(()=>ta.focus({preventScroll:true}),300);
+  ta.oninput=()=>{draft.text=ta.value;$('#wsave').disabled=!ta.value.trim();try{localStorage.setItem('hanuDraft',ta.value)}catch(_){}};
   $('#wst').onclick=ev=>{const b=ev.target.closest('[data-st]');if(!b)return;draft.sticker=b.dataset.st;$('#wst').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));b.animate([{transform:'scale(1.25)'},{transform:'scale(1)'}],{duration:250})};
   $('#wfile').onchange=ev=>{const f=ev.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>shrink(r.result,ph=>{draft.photo=ph;$('#wph').innerHTML=`<img src="${ph}" style="width:100%;border-radius:18px;margin-top:10px;animation:pop .4s" alt="">`});r.readAsDataURL(f)};
   $('#wsave').onclick=()=>{
     const before=streak(),had=wroteToday(),n=new Date();
     S.entries.push({id:'e'+Date.now(),date:dkey(TODAY),time:pad(n.getHours())+':'+pad(n.getMinutes()),text:draft.text.trim(),sticker:draft.sticker,photo:draft.photo});
+    try{localStorage.removeItem('hanuDraft')}catch(_){}
     save();sub=null;layer.innerHTML='';tab='journal';jm={y:TODAY.getFullYear(),m:TODAY.getMonth()};render();
     if(!had&&!S.hideCele)celebrate(before);else toast('Hung on '+S.treeName+'. Hanu has your stone!');
   };

@@ -100,12 +100,14 @@ addEventListener('deviceorientation',e=>{if(!M||e.gamma==null)return;M.P.tilt=[c
 function frame(){
   if(!M)return;if(!M.el.isConnected){M.raf=0;return}
   M.raf=requestAnimationFrame(frame);
+  // while a sheet or pop-up is open, hide the scene so iOS can't route taps to it
+  const lay=document.getElementById('layer'),open=!!(lay&&lay.firstElementChild);M.S.root.style.visibility=open?'hidden':'';if(open)return;
   const P=M.P;let tx=P.tx,ty=P.ty;
   if(P.tilt&&P.ptr.size===0){tx=clamp(tx+P.tilt[0]*.6,-1,1);ty=clamp(ty+P.tilt[1]*.4,-1,1)}
   if(P.ptr.size===0&&!P.tilt){P.idle=(P.idle||0)+1;if(P.idle>200)P.tx=Math.sin(P.idle/260)*.5}else P.idle=0;
   P.x+=(tx-P.x)*.08;P.y+=(ty-P.y)*.08;P.z+=(P.tz-P.z)*.12;
   const W=M.el.clientWidth,H=M.el.clientHeight;
-  M.S.layers.forEach(l=>{const d=+l.dataset.depth;l.style.transform=`translate3d(${(P.x*d*W*.22).toFixed(1)}px,${(P.y*d*H*.04).toFixed(1)}px,0) scale(${(1+(P.z-1)*d).toFixed(3)})`});
+  M.S.layers.forEach(l=>{const d=+l.dataset.depth;l.style.transform=`translate(${(P.x*d*W*.22).toFixed(1)}px,${(P.y*d*H*.04).toFixed(1)}px) scale(${(1+(P.z-1)*d).toFixed(3)})`});
 }
 
 window.Meadow={
