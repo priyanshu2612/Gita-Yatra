@@ -596,7 +596,8 @@ input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;bac
 .ustats div{background:#fff;border-radius:18px;padding:12px 10px;text-align:center}
 .ustats b{display:block;font-size:22px;line-height:1.1}
 .ustats span{font-size:11.5px;color:var(--sub);font-weight:600}
-.ustats img{width:30px;height:30px;display:block;margin:0 auto 2px}
+.ustats img{width:36px;height:36px;display:block;margin:0 auto 4px}
+.ustats b.tn{font-size:14px;line-height:1.25;padding:2px 0}
 .uweek{display:flex;justify-content:space-between;background:#fff;border-radius:20px;padding:14px 10px 10px;margin-top:10px}
 .uweek div{display:flex;flex-direction:column;align-items:center;gap:4px;width:36px;font-size:11px;font-weight:700;color:var(--sub)}
 .uweek .ubar{width:14px;height:64px;border-radius:8px;background:#EEF0F3;display:flex;flex-direction:column-reverse;overflow:hidden}
@@ -811,7 +812,7 @@ function vUrge(){
   <div class="uhero"><div class="say"><img src="${hImg('hanu_console')}" alt=""><div><b>Feeling a pull right now, mitra?</b><small>Press the button. We'll breathe first, then break it together.</small></div></div>
    <button class="pb" style="margin-top:16px" data-act="upanic">Panic: I have an urge</button></div>
   <div class="sec g"><div class="sh"><h3>${lbl}</h3><div class="dnav"><button class="x" data-act="uwprev" aria-label="Previous week">${ICO.l}</button><button class="x" data-act="uwnext" aria-label="Next week" ${uw>=0?'disabled style="opacity:.25"':''}>${ICO.r}</button></div></div>
-   <div class="ustats"><div><b class="cu" data-n="${W.length}">${W.length}</b><span>urges faced</span></div><div><b class="cu" data-n="${ok}">${ok}</b><span>passed without giving in</span></div><div>${top?`<img src="${IMG(top.img)}" alt=""><span style="color:var(--ink)">${top.n}</span><br><span>top technique</span>`:'<b>–</b><span>top technique</span>'}</div></div>
+   <div class="ustats"><div><img src="${IMG('ic_flame')}" alt=""><b class="cu" data-n="${W.length}">${W.length}</b><span>urges faced</span></div><div><img src="${IMG('st_lotus')}" alt=""><b class="cu" data-n="${ok}">${ok}</b><span>passed without giving in</span></div><div><img src="${IMG(top?top.img:'st_gada')}" alt="">${top?`<b class="tn">${esc(top.n)}</b>`:'<b>–</b>'}<span>top technique</span></div></div>
    <div class="uweek">${per.map(p=>`<div class="${p.k===tk?'td':''}"><em>${p.n||''}</em><span class="ubar"><i style="height:${p.ok/mx*100}%"></i><i class="no" style="height:${(p.n-p.ok)/mx*100}%"></i></span><span>${DOW[p.d.getDay()]}</span></div>`).join('')}</div>
    <div class="ulegend"><span><i style="background:#4A84BD"></i>Urge passed</span><span><i style="background:#F0A27A"></i>Still there</span></div></div>
   ${W.length?`<div class="sec"><div class="sh"><h3>By category</h3><span class="more">${cats.length} this week</span></div>
