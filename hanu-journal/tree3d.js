@@ -248,7 +248,7 @@ function natureKit(S,h){loadKit().then(K=>{if(!K||S.dead)return;
     const broad=inner?r()<.45:r()<.2;const nm=broad?BL[Math.floor(r()*BL.length)]:PN[Math.floor(r()*PN.length)];
     add(nm,mat(nm,x,z,(broad?5.5+r()*2.5:7+r()*5)*lerp(.85,1.08,h),null,.02));n++}
   // natural broadleaf trees replace the round background banyans around the meadow
-  S.kitOn=1;if(S.G)S.G.bgTrees.forEach(g=>g.visible=false);kitHero(S,K);
+  S.kitOn=1;S.noGrass=1;if(S.G)S.G.bgTrees.forEach(g=>g.visible=false);kitHero(S,K);
   for(let i=0,t=0;i<13&&t<800;t++){const a=r()*TAU,R=10.5+r()*7;const x=Math.cos(a)*R,z=Math.sin(a)*R;if(!free(x,z,2.2,1.4))continue;if(z>0&&Math.abs(x)<6)continue;const nm=BL[Math.floor(r()*BL.length)];add(nm,mat(nm,x,z,(4.6+r()*2)*lerp(.85,1.05,h),null,.02));i++}
   // bushes ring the meadow
   for(let i=0,t=0;i<46&&t<900;t++){const a=r()*TAU,R=8.6+r()*12;const x=Math.cos(a)*R,z=Math.sin(a)*R;if(!free(x,z,1.2,.8))continue;
@@ -262,7 +262,7 @@ function natureKit(S,h){loadKit().then(K=>{if(!K||S.dead)return;
     const nm=r()<.5?'Flower_3_Group':'Flower_4_Group';add(nm,mat(nm,x,z,.3+r()*.16));i++}
   // tall wispy grass along the path and the river bank
   for(let i=0,t=0;i<120&&t<2500;t++){const x=-30+r()*60,z=-34+r()*70;const pd=pathDist(x,z),rd=riverD(x,z);
-    if(!((pd>.75&&pd<1.6)||(rd>.15&&rd<1.4)))continue;if(Math.hypot(x,z)<3)continue;add('Grass_Wispy_Tall',mat('Grass_Wispy_Tall',x,z,.55+r()*.35));i++}
+    if(!((pd>.75&&pd<1.6)||(rd>.15&&rd<1.4)))continue;if(S.noGrass)break;if(Math.hypot(x,z)<3)continue;add('Grass_Wispy_Tall',mat('Grass_Wispy_Tall',x,z,.55+r()*.35));i++}
   // stepping stones down the dirt path, pebbles by the water, medium rocks in the grass
   for(let i=0;i<PATH.length-1;i++){const [ax,az]=PATH[i],[bx,bz]=PATH[i+1];const L=Math.hypot(bx-ax,bz-az);for(let d=0;d<L;d+=1.05){const t=d/L;const x=ax+(bx-ax)*t+(r()-.5)*.35,z=az+(bz-az)*t+(r()-.5)*.35;if(Math.hypot(x,z)<4.2)continue;
     const nm='RockPath_Round_Small_'+(1+Math.floor(r()*3));const k=K[nm];if(!k)continue;const w=Math.max(k.bb.max.x-k.bb.min.x,k.bb.max.z-k.bb.min.z)||1;const s=(.55+r()*.25)/w;
@@ -361,7 +361,7 @@ function build(opts){
     else do{x=(r()*2-1)*GR;z=(r()*2-1)*GR;d=Math.hypot(x,z)}while(d>GR||d<.75);
     const sh=(G?lerp(.32,.5,h):lerp(.2,.38,h))*(.6+r()*.8)*(1-d/(G?24:18));E.set((r()-.5)*.35,r()*TAU,(r()-.5)*.35);Q.setFromEuler(E);P.set(x,0,z);SC.set(G?1+r()*.8:1.4+r()*1.2,sh,G?sh:1);
     M.compose(P,Q,SC);grass.setMatrixAt(i,M);grass.setColorAt(i,tipA.clone().lerp(tipB,r()))}
-  grass.receiveShadow=true;if(G){grass.dispose();natureGrass(S,h,grassCol);natureProps(S,h);natureCliffs(S);natureKit(S,h)}else scene.add(grass);
+  grass.receiveShadow=true;if(G){grass.dispose();natureProps(S,h);natureCliffs(S);natureKit(S,h)}else scene.add(grass);
 
   // wildflowers in clumps: pink spikes, yellow "eye" flowers, white daisies, little blue ones
   const NF=Math.round(320*h*h+(h>.12?8:0));
@@ -665,7 +665,7 @@ function kitHero(S,K){const G=S.G;if(!G)return;const BL=['CommonTree_1','CommonT
   const pickN=BL.map(n=>{const b=K[n].bb;return [n,(b.max.x-b.min.x+b.max.z-b.min.z)/2/(b.max.y-b.min.y)]}).sort((a,b)=>b[1]-a[1])[0][0];
   const k=K[pickN],hh=S.h,H=lerp(6,7.2,hh),s=H/(k.bb.max.y-k.bb.min.y),W=1.3;
   const tint=col(0xD9C58E,0xFFFFFF,clamp((hh-.05)/.4,0,1));
-  const grp=new T.Group();k.parts.forEach(p=>{const m=p.m.clone();if(/Leaves/.test(m.name)){m.color.copy(tint);m.emissive.copy(tint)}m.onBeforeCompile=()=>{};m.customProgramCacheKey=()=>'hero';const me=new T.Mesh(p.g,m);me.castShadow=true;me.receiveShadow=true;grp.add(me);S.disp.push(m)});
+  const grp=new T.Group();k.parts.forEach(p=>{const m=p.m.clone();if(/Leaves/.test(m.name)){const lg=new T.Color(1.25,1.58,.95);m.color.copy(tint).multiply(lg);m.emissive.copy(tint).multiply(lg);m.emissiveIntensity=.72}m.onBeforeCompile=()=>{};m.customProgramCacheKey=()=>'hero';const me=new T.Mesh(p.g,m);me.castShadow=true;me.receiveShadow=true;grp.add(me);S.disp.push(m)});
   grp.scale.set(s*W,s,s*W);grp.position.y=-k.bb.min.y*s-.05;
   if(G.heroMesh&&G.heroMesh.parent)G.heroMesh.parent.remove(G.heroMesh);
   if(!G.hero){S.tree.visible=false;S.canopy.children.forEach(o=>{if(o.isMesh)o.visible=false});const hero=new T.Group();S.scene.add(hero);hero.add(S.canopy);G.hero=hero}
