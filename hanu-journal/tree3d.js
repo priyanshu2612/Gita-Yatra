@@ -554,7 +554,7 @@ function flowerStep(S,dt,now){const F=S.G&&S.G.flowers;if(!F)return;
     f.g.rotation.z=Math.sin(now*1.3+f.ph+f.g.position.x*.4)*.06*S.U.wind.value;f.g.rotation.x=Math.cos(now*1.1+f.ph)*.04})}
 
 function gameify(S){
-  const sc=S.scene,r=rng(77),h=S.h,G={blooms:[],fx:[],pollen:null,flock:[],hanu:null,diya:null,bgTrees:[]};S.G=G;
+  const sc=S.scene,r=rng(77),h=S.h,G={blooms:[],fx:[],pollen:null,flock:[],hanu:null,diyas:[],bgTrees:[]};S.G=G;
   const glowW=glowTex(255,250,225),glowO=glowTex(255,190,90);S.disp.push(glowW,glowO);G.glowW=glowW;G.glowO=glowO;
   focusGarden(S);
   const hT=heartTex();S.disp.push(hT);G.heartT=hT;
@@ -589,9 +589,14 @@ function gameify(S){
   if(S.opts.hanu3d)loadWalker().then(w=>{if(S.dead)return;if(!w){staticHanu();return}
     const g=new T.Group();g.add(w.root);const mixer=new T.AnimationMixer(w.root);const act=mixer.clipAction(w.clip);act.play();act.timeScale=0;
     placeHanu(g,{mixer,act,walker:1})});
-  loadModel('diya').then(m=>{if(S.dead||!m)return;const g=new T.Group();g.position.set(-2.5,0,3.0);g.rotation.y=.5;const mesh=modelMesh(m,.7,.55);g.add(mesh);sc.add(g);
-    const gl=new T.Sprite(new T.SpriteMaterial({map:glowO,color:0xFFC870,transparent:true,depthWrite:false,blending:T.AdditiveBlending}));gl.position.set(0,.56,0);gl.scale.setScalar(1.3);g.add(gl);
-    G.diya={g,mesh,gl,flare:0}});
+  // one lit diya on the ground for every day of the current streak, in rings around the tree (capped at 60)
+  const NDY=Math.min(60,Math.max(0,S.opts.streak|0));G.diyas=[];
+  if(NDY)loadModel('diya').then(m=>{if(S.dead||!m)return;const base=modelMesh(m,.55,.55);
+    const rings=[];let left=NDY,ri=0;while(left>0){const R0=4.7+ri*1.05,cap=Math.round(TAU*R0/1.15);const k=Math.min(cap,left);rings.push([R0,k]);left-=k;ri++}
+    rings.forEach(([R0,k],ri)=>{for(let i=0;i<k;i++){const a=Math.PI*.3+(i+.5*(ri%2))/k*TAU;const g=new T.Group();g.position.set(Math.cos(a)*R0,0,Math.sin(a)*R0);g.rotation.y=r()*TAU;
+      const mesh=base.clone();g.add(mesh);sc.add(g);
+      const gl=new T.Sprite(new T.SpriteMaterial({map:glowO,color:0xFFC870,transparent:true,depthWrite:false,blending:T.AdditiveBlending}));gl.position.set(0,.44,0);gl.scale.setScalar(1.05);g.add(gl);
+      G.diyas.push({g,mesh,gl,flare:0,ph:r()*TAU})}})});
   // the journal tree itself: the same storybook model (a fuller banyan once the month is lush)
   // every tree is the banyan model crossed three ways, so it is round from all sides
   roundTree().then(m=>{if(S.dead||!m)return;heroTree(S,m);
@@ -745,7 +750,7 @@ function gameStep(S,dt,now,cam){
       if(H.hop<0&&!H.walker){const q=-H.hop/.5;if(q<1){y=Math.sin(q*Math.PI)*.22}else H.hop=5+Math.random()*5}}
     H.g.position.y=y;H.g.rotation.y=H.yaw+spin;if(!H.em||H.em.k!=='wiggle')H.g.rotation.z=0;H.g.scale.set(sx,sy,sx);if(H.sh)H.sh.scale.setScalar(1-Math.min(.5,y*.4))}
   // diya flame breathes
-  if(G.diya){const D=G.diya;D.flare*=Math.pow(.15,dt);const f=1+Math.sin(now*9)*.06+Math.sin(now*23)*.04+D.flare*1.2;D.gl.scale.setScalar(1.25*f);D.gl.material.opacity=.75+Math.sin(now*13)*.1}
+  G.diyas.forEach(D=>{D.flare*=Math.pow(.15,dt);const f=1+Math.sin(now*9+D.ph)*.06+Math.sin(now*23+D.ph)*.04+D.flare*1.2;D.gl.scale.setScalar(1.05*f);D.gl.material.opacity=.75+Math.sin(now*13+D.ph)*.1});
   if(G.hero){G.hero.updateMatrixWorld(true);
     const mw=S.canopy.matrixWorld;G.perch.forEach(p=>p.w.copy(p.l).applyMatrix4(mw).add(tmpV.set(0,.06,0)))}
   // horizon trees turn to face the camera
@@ -776,7 +781,7 @@ function gameTap(R,e){
   const S=R.S,G=S.G;const rc=R.canvas.getBoundingClientRect();ndc.set((e.clientX-rc.left)/rc.width*2-1,-(e.clientY-rc.top)/rc.height*2+1);ray.setFromCamera(ndc,R.cam);
   const hit=(objs)=>{const x=ray.intersectObjects(objs.filter(Boolean),true);return x[0]||null};
   if(G.hanu&&(hanuNear(R,e)||hit([G.hanu.g]))){hanuTap(R);return}
-  if(G.diya&&hit([G.diya.g])){G.diya.flare=1;spawnSparks(S,G.diya.g.position.clone().add(new T.Vector3(0,.6,0)),0xFFB54A,18);return}
+  if(G.diyas.length){const dh=hit(G.diyas.map(d=>d.g));if(dh){const D=G.diyas.find(d=>{let o=dh.object;while(o){if(o===d.g)return true;o=o.parent}return false});if(D){D.flare=1;spawnSparks(S,D.g.position.clone().add(new T.Vector3(0,.5,0)),0xFFB54A,18)}return}}
   const bh=hit(S.birds.filter(b=>b.g.visible).map(b=>b.g));
   if(bh){const b=S.birds.find(x=>{let o=bh.object;while(o){if(o===x.g)return true;o=o.parent}return false});if(b&&b.state==='sit')b.t=b.sit+1;return}
   if(G.flowers&&G.flowers.length){const fh=hit(G.flowers.map(f=>f.g));if(fh){let o=fh.object;while(o&&!o.userData.flower)o=o.parent;if(o){const f=G.flowers.find(x=>x.g===o);if(f)f.t=.25;spawnSparks(S,o.position.clone().setY(.7),0xFFD6E4,12);S.opts.onFlower&&S.opts.onFlower(o.userData.flower)}return}}
