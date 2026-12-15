@@ -156,8 +156,8 @@ textarea.fld.tall{min-height:220px}
 .iwbar{height:8px;border-radius:4px;background:#ffffff66;overflow:hidden;margin-top:8px}.iwbar i{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,#F5B53A,#E0662A)}
 .iwsetu{width:100%}.iwsetu .row{display:flex;align-items:flex-end;gap:6px;height:62px}.iwsetu .row img{width:44px;height:auto}.iwsetu .row .hn{width:56px;margin-left:auto}.iwsetu span{font-size:13px;font-weight:700}
 .iwacts{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:6px}
-.iwacts button{display:flex;align-items:center;gap:5px;border-radius:14px;background:#ffffff70;font-size:12px;font-weight:700;padding:0 8px;color:#1d2f22}
-.iwacts img{width:20px;height:20px;object-fit:contain}.iwacts i{font-style:normal;width:18px;height:18px;border-radius:9px;background:#3BAA5C;color:#fff;font-size:11px;display:grid;place-items:center}
+.iwacts button{display:flex;align-items:center;gap:5px;min-width:0;white-space:nowrap;overflow:hidden;border-radius:14px;background:#ffffff70;font-size:12px;font-weight:700;padding:0 8px;color:#1d2f22}
+.iwacts img{flex:none;width:20px;height:20px;object-fit:contain}.iwacts i{flex:none;font-style:normal;width:18px;height:18px;border-radius:9px;background:#3BAA5C;color:#fff;font-size:11px;display:grid;place-items:center}
 .iwacts button.ok{background:#d8f3dfcc}
 .iwst{width:78px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:11px;font-weight:700;text-align:center}.iwst img{width:64px}
 .iwq{margin:0;font-size:14px;line-height:1.4;font-weight:600}
@@ -173,7 +173,7 @@ textarea.fld.tall{min-height:220px}
 .islide::-webkit-scrollbar{display:none}
 .islide>.sec{padding:14px 14px 10px;background:none}
 .islide>*{margin:0!important}
-.idots{display:flex;justify-content:center;gap:6px;margin:-18px 0 0;pointer-events:none}
+.idots{display:flex;justify-content:center;gap:6px;width:max-content;margin:-20px auto 0;padding:6px 9px;border-radius:99px;background:#1f2b1f3d;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);pointer-events:none;position:relative;z-index:2}
 .idots i{width:6px;height:6px;border-radius:3px;background:#ffffff99;transition:width .2s}.idots i.on{width:16px;background:#fff}
 .mrow{display:flex;gap:12px;align-items:center;padding:12px 14px;margin-bottom:10px;width:100%;text-align:left;background:var(--grey)}
 .mrow>img{width:42px;height:42px;object-fit:contain;flex:none}.mrow>div{flex:1}.mrow b{display:block;font-size:15px}.mrow span{display:block;font-size:12.5px;color:var(--sub);line-height:1.35;margin-top:2px}
