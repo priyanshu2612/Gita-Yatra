@@ -7,7 +7,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Hanu">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#8EC3EE">
 <link rel="apple-touch-icon" href="img/touch-icon.png">
 <title>Hanu Journal prototype</title>
 <meta name="claude:search" content="A clickable mobile app prototype for a feel-good journaling app with a bubbly chibi monkey-god companion, shown in an iPhone-size frame. Sign-in feature slides, a home summary, journal notes that hang as leaves on a monthly tree, a diya streak, palm-leaf gratitude scrolls in an earthen pot, a mood log with a face slider, and a focus timer that grows one plant per session.">
@@ -143,7 +143,7 @@ textarea.fld.tall{min-height:220px}
 @keyframes hdNx{to{translate:0 3px}}
 .fsimp{position:absolute;left:50%;bottom:calc(132px + var(--sb));transform:translateX(-50%);z-index:3;background:#1E2A3Bd9;color:#fff;font:700 12.5px inherit;font-family:inherit;padding:7px 12px;border-radius:99px;border:0;white-space:nowrap}.fsimp b{margin-left:6px;opacity:.8}
 .fsimr{display:flex;gap:6px;margin-top:12px}.fsimr button{flex:1;border:0;background:var(--fill);border-radius:99px;padding:8px 0;font:700 12.5px inherit;font-family:inherit;color:var(--ink)}.fsimr button.on{background:var(--ink);color:#fff}
-.immtop{background:linear-gradient(#fff 0,#fffc calc(var(--st) + 4px),#fff0 calc(var(--st) + 150px))}.immtop .hdr{background:none;padding-bottom:6px}
+.immtop{background:linear-gradient(#8EC3EE 0,#A9D2F2 calc(var(--st) + 30px),#C6E1F5d9 calc(var(--st) + 110px),#DCEBF500 calc(var(--st) + 260px))}.immtop .hdr{background:none;padding-bottom:6px}
 .icar{display:flex;align-items:flex-start;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:10px 20px 30px;scrollbar-width:none;touch-action:pan-x}
 .icar::-webkit-scrollbar{display:none}
 .islide{flex:0 0 84%;scroll-snap-align:center;height:156px;overflow:hidden;border-radius:26px;background:#ffffff42;-webkit-backdrop-filter:blur(16px) saturate(1.5);backdrop-filter:blur(16px) saturate(1.5);border:1px solid #ffffff8c;box-shadow:0 8px 28px #1a3a1a22,inset 0 1px 0 #ffffffb0}
@@ -1277,13 +1277,13 @@ function vJournal(){
     return `<div class="cl" style="left:${x}px;top:${y+14}px;animation-delay:${-(i*.37)%3}s"><button data-act="day" data-k="${k}" aria-label="${parse(k).getDate()} ${MON[jm.m]}">${byDay[k].slice(0,3).map((_,j)=>`<img src="${IMG('note_folded')}" style="transform:translate(${j*6-(n>1?5:0)}px,${j*5}px) rotate(${(j-(n-1)/2)*18}deg)" alt="">`).join('')}<b>${parse(k).getDate()}</b></button></div>`}).join('');
   const name=cur?S.treeName:(S.trees[jm.y+'-'+pad(jm.m+1)]||TREENAMES[jm.m]);
   const recent=[...ents].sort((a,b)=>(a.date+a.time)<(b.date+b.time)?1:-1).slice(0,6);
-  return header('Journal')+(cur?`
-  <div class="hero ${h.k}"><div class="top"><div class="face"><img src="${IMG(h.face)}" alt="Hanu"></div><div class="say">${h.t}<small>${h.s}</small></div></div>
-  <div class="btns"><button class="pb white" data-act="write">${wt?'Write more':'Write today'}</button><button class="pb white" data-act="write" data-photo="1">Add a photo</button></div></div>`:'')+`
+  return header('Journal')+`
   <div class="sec"><div class="tnav"><button class="x" data-act="mprev" aria-label="Previous month">${ICO.l}</button><h3>${MON[jm.m]}${jm.y!==TODAY.getFullYear()?' '+jm.y:''}'s tree</h3><button class="x" data-act="mnext" aria-label="Next month" ${cur?'disabled':''}>${ICO.r}</button></div>
   <div class="tree"><img src="${IMG(treeImg(jm.m))}" alt="">${clusters}</div>
   <div class="treeName">“${esc(name)}”<small>${ents.length} note${ents.length===1?'':'s'} on ${days.length} day${days.length===1?'':'s'}</small></div>
-  <div class="backm"><button class="pb grey sm" data-act="trees">All trees</button>${cur?'':'<button class="pb sm" style="margin-left:8px" data-act="mtoday">Back to this month</button>'}</div></div>
+  <div class="backm"><button class="pb grey sm" data-act="trees">All trees</button>${cur?'':'<button class="pb sm" style="margin-left:8px" data-act="mtoday">Back to this month</button>'}</div></div>`+(cur?`
+  <div class="hero ${h.k}" style="margin:16px 20px 6px"><div class="top"><div class="face"><img src="${IMG(h.face)}" alt="Hanu"></div><div class="say">${h.t}<small>${h.s}</small></div></div>
+  <div class="btns"><button class="pb white" data-act="write">${wt?'Write more':'Write today'}</button><button class="pb white" data-act="write" data-photo="1">Add a photo</button></div></div`:'')+`
   <div class="sec g"><div class="sh"><h3>${cur?'Recent pages':MON[jm.m]+' pages'}</h3>${ents.length>6?`<button data-act="allpages">${MORE('See all '+ents.length)}</button>`:''}</div>
   ${recent.length?recent.map(entRow).join(''):'<p class="more">No pages this month.</p>'}</div>`;
 }
@@ -1449,7 +1449,7 @@ function dayCard(k){
    <div style="display:flex;justify-content:space-between;align-items:center"><div style="display:flex;gap:10px;align-items:center">${diya(on,'width:46px;height:46px')}<div><b style="font-size:19px;display:block">${d.getDate()} ${MON[d.getMonth()]}</b><div class="more" style="font-size:12px;display:block">${on?'Diya lit':'Diya unlit'}${on&&glow(k)?' · glowing ×'+glow(k):''}</div></div></div><button class="x" data-act="close" aria-label="Close">${ICO.x}</button></div>
    <div class="dsec"><h4>Journal <span>${E.length} note${E.length===1?'':'s'}</span></h4>${E.length?E.map(e=>`<div class="card bd" style="margin-bottom:8px;padding:12px;display:flex;gap:10px;align-items:flex-start"><div style="flex:1"><span class="more" style="font-weight:700;font-size:12px">${e.time||''}</span>${e.photo?`<img src="${e.photo==='sample'?IMG('scene_unlock'):e.photo}" style="width:100%;border-radius:14px;margin-top:6px" alt="">`:''}<p style="margin:4px 0 0;font-size:14.5px">${esc(e.text)}</p></div><img src="${IMG('st_'+e.sticker)}" style="width:36px;height:36px" alt=""></div>`).join(''):'<p class="more" style="margin:0">No entries.</p>'}</div>
    <div class="dsec"><h4>Mood <span>${M.length} check-in${M.length===1?'':'s'}</span></h4><div class="card" style="background:var(--grey);padding:10px">${curve}</div></div>
-   <div class="dsec"><h4>Gratitude <span>${G.length}</span></h4>${G.length?G.map(x=>`<div class="gnote"><img src="${IMG('scroll')}" alt=""><div style="flex:1">${esc(x.text)}</div><img src="${IMG('st_'+x.sticker)}" alt=""></div>`).join(''):'<p class="more" style="margin:0">No scrolls.</p>'}</div>
+   <div class="dsec"><h4>Gratitude <span>${G.length}</span></h4>${G.length?G.map(x=>`<div class="gnote"><img src="${IMG('palm_leaf')}" alt=""><div style="flex:1">${esc(x.text)}</div><img src="${IMG('st_'+x.sticker)}" alt=""></div>`).join(''):'<p class="more" style="margin:0">No scrolls.</p>'}</div>
    <div class="dsec"><h4>Focus <span>${Fo.filter(x=>x.done).reduce((s,x)=>s+x.mins,0)} min</span></h4>${Fo.length?`<div class="prow">${Fo.map(x=>`<img src="${IMG(x.done?'plant_4':'plant_dead')}" alt="">`).join('')}</div>`:'<p class="more" style="margin:0">No sessions.</p>'}</div>
    ${stk.length?`<div class="dsec"><h4>Stickers <span>${stk.length}</span></h4><div class="prow">${stk.map(x=>`<img src="${IMG('st_'+x)}" style="width:38px;height:38px" alt="">`).join('')}</div></div>`:''}
   </div></div>`;
@@ -1496,17 +1496,17 @@ function vJar(){
   const cur=gm.y===TODAY.getFullYear()&&gm.m===TODAY.getMonth(),tk=dkey(TODAY),gt=S.grat.some(x=>x.date===tk);
   const g=gMonth(gm.y,gm.m).sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:(a.id<b.id?1:-1));
   const h=gt?{k:'great',face:'face_proud',t:'Your thanks reached the pot',s:'Any more blessings to count today? Hanu has plenty of palm leaves.'}:{k:'wait',face:'mood_4',t:'What blessings came your way?',s:'Roll a thank-you into Hanu\'s pot. Gratitude is the sweetest prasad.'};
-  const sp=g.slice(0,15).map((x,i)=>{const row=Math.floor(i/3),col=i%3,k=(0.6+((i*37)%7)/10).toFixed(2),r=((i*53)%30)-15;return `<img class="sc" src="${IMG('scroll')}" style="z-index:${20-row};transform:translate(${(col*28+8)}px,${(70+row*10)}px)" alt="">`}).join('');
-  return header('Gratitude pot')+(cur?`
-  <div class="hero ${h.k}"><div class="top"><div class="face"><img src="${IMG(h.face)}" alt="Hanu"></div><div class="say">${h.t}<small>${h.s}</small></div></div>
-  <div class="btns"><button class="pb white" data-act="gadd">${gt?'Add another':'Add gratitude'}</button><button class="pb white" data-act="pick">Pull one out</button></div></div>`:'')+`
+  const sp=g.slice(0,15).map((x,i)=>{const row=Math.floor(i/3),col=i%3,k=(0.6+((i*37)%7)/10).toFixed(2),r=((i*53)%30)-15;return `<img class="sc" src="${IMG('palm_leaf')}" style="z-index:${20-row};transform:translate(${(col*28+8)}px,${(70+row*10)}px)" alt="">`}).join('');
+  return header('Gratitude pot')+`
   <div class="sec"><div class="tnav"><button class="x" data-act="gprev" aria-label="Previous month">${ICO.l}</button><h3>${MON[gm.m]}${gm.y!==TODAY.getFullYear()?' '+gm.y:''}'s pot</h3><button class="x" data-act="gnext" aria-label="Next month" ${cur?'disabled':''}>${ICO.r}</button></div>
    <div class="potbig" id="potw" data-act="pick" role="button" aria-label="Pull out a gratitude"><img src="${IMG('pot_empty')}" alt="Earthen pot"><div class="win">${sp}</div><img class="gl" src="${IMG('pot_glass')}" alt=""></div>
    <div style="text-align:center"><div style="font-weight:800;font-size:17px"><span class="cu" data-n="${g.length}">${g.length}</span> palm leaves in ${MON[gm.m]}'s pot</div>
    <button class="tilt" data-act="tilt">${tiltOn?'Tilt your phone to roll the leaves':(tiltNote||'Tap to tilt the pot with your phone')}</button>
-   ${cur?'':'<div class="backm" style="margin-top:12px"><button class="pb sm" data-act="gtoday">Back to this month</button></div>'}</div></div>
+   ${cur?'':'<div class="backm" style="margin-top:12px"><button class="pb sm" data-act="gtoday">Back to this month</button></div>'}</div></div>`+(cur?`
+  <div class="hero ${h.k}" style="margin:16px 20px 6px"><div class="top"><div class="face"><img src="${IMG(h.face)}" alt="Hanu"></div><div class="say">${h.t}<small>${h.s}</small></div></div>
+  <div class="btns"><button class="pb white" data-act="gadd">${gt?'Add another':'Add gratitude'}</button><button class="pb white" data-act="pick">Pull one out</button></div></div`:'')+`
   <div class="sec g"><div class="sh"><h3>${cur?'This month\'s blessings':MON[gm.m]+'\'s blessings'}</h3></div>
-  ${g.length?g.map(x=>{const d=parse(x.date);return `<div class="gnote ${x.id===newG?'new':''}"><img src="${IMG('scroll')}" alt=""><div style="flex:1">${esc(x.text)}<small>${d.getDate()} ${MON[d.getMonth()].slice(0,3)}</small></div><img src="${IMG('st_'+x.sticker)}" alt=""></div>`}).join(''):'<p class="more">No palm leaves this month.</p>'}</div>`;
+  ${g.length?g.map(x=>{const d=parse(x.date);return `<div class="gnote ${x.id===newG?'new':''}"><img src="${IMG('palm_leaf')}" alt=""><div style="flex:1">${esc(x.text)}<small>${d.getDate()} ${MON[d.getMonth()].slice(0,3)}</small></div><img src="${IMG('st_'+x.sticker)}" alt=""></div>`}).join(''):'<p class="more">No palm leaves this month.</p>'}</div>`;
 }
 // palm leaves inside the pot's round window fall with gravity: phone tilt (gamma/beta), finger drag or mouse sets its direction
 const PG={mx:0,gx:0,gy:1,live:false,keep:null,raf:0};
@@ -1555,13 +1555,13 @@ function openGAdd(){
   f.onsubmit=ev=>{ev.preventDefault();const t=i.value.trim();if(!t){i.focus();i.animate([{transform:'translateX(-6px)'},{transform:'translateX(6px)'},{transform:'none'}],{duration:240});return}
     gSt=st;const g={id:'g'+Date.now(),date:dkey(TODAY),text:t,sticker:st};S.grat.push(g);newG=g.id;save();
     sub=null;layer.innerHTML='';tab='jar';gm={y:TODAY.getFullYear(),m:TODAY.getMonth()};render();
-    const n=document.createElement('img');n.src=IMG('scroll');n.className='drop';$('#potw')?.appendChild(n);
+    const n=document.createElement('img');n.src=IMG('palm_leaf');n.className='drop';$('#potw')?.appendChild(n);
     setTimeout(()=>{$('#potw>img')?.classList.add('wobble')},950);setTimeout(()=>toast('Rolled into the pot. Hanu has your stone!'),1000)};
 }
 function potEmpty(){layer.innerHTML=`<div class="ovl" data-act="close" style="align-items:center;padding:24px"><div class="box" style="text-align:center;border-radius:28px;padding:22px 20px 18px;animation:pop .35s"><img src="${IMG('hanu_jar')}" style="width:120px" alt=""><h3 style="margin:6px 0 4px;font-size:20px">Your pot is empty, mitra</h3><p style="margin:0 0 16px;color:var(--sub);font-size:14px">You don't have any gratitude in here yet. Add one, and Hanu will keep it safe for a day you need it.</p><button class="pb" data-act="gadd">Add gratitude</button><button class="pb grey" style="margin-top:8px" data-act="close">Maybe later</button></div></div>`}
 function pickScroll(){const pool=gMonth(gm.y,gm.m),L=pool.length?pool:S.grat;const x=L[Math.floor(Math.random()*L.length)];if(!x){potEmpty();return}const d=parse(x.date);const p=$('#potw>img');
   if(p){p.classList.remove('wobble');void p.offsetWidth;p.classList.add('wobble')}
-  setTimeout(()=>{layer.innerHTML=`<div class="ovl" data-act="close"><div class="box" style="text-align:center"><img src="${IMG('scroll')}" style="width:84px;animation:pop .5s" alt=""><div class="more" style="justify-content:center;width:100%;margin-top:6px">A blessing from your pot</div><p style="font-size:20px;font-weight:700;margin:8px 0 4px">“${esc(x.text)}”</p><div class="more" style="font-size:12px;justify-content:center;width:100%">${d.getDate()} ${MON[d.getMonth()]}</div><button class="pb mid" style="display:flex" data-act="close">Roll it back in</button></div></div>`},300)}
+  setTimeout(()=>{layer.innerHTML=`<div class="ovl" data-act="close"><div class="box" style="text-align:center"><img src="${IMG('palm_leaf')}" style="width:84px;animation:pop .5s" alt=""><div class="more" style="justify-content:center;width:100%;margin-top:6px">A blessing from your pot</div><p style="font-size:20px;font-weight:700;margin:8px 0 4px">“${esc(x.text)}”</p><div class="more" style="font-size:12px;justify-content:center;width:100%">${d.getDate()} ${MON[d.getMonth()]}</div><button class="pb mid" style="display:flex" data-act="close">Roll it back in</button></div></div>`},300)}
 
 // streaks page
 function vSetu(){
@@ -1998,7 +1998,7 @@ document.addEventListener('click',ev=>{
       Promise.resolve(pr).then(r=>{done=true;if(r==='granted')go();else note('Motion is off: Settings › Safari › Motion & Orientation Access. Or drag the pot')}).catch(()=>{done=true;note('Motion is not available here. Drag the pot sideways')})}
     else if(D&&'ontouchstart' in window)go();else toast('On a phone, tilt to roll the leaves. Here, move your mouse over the pot.')},
   allpages(){const L=[...monthEntries(jm.y,jm.m)].sort((a,b)=>(a.date+a.time)<(b.date+b.time)?1:-1);layer.innerHTML=`<div class="ovl" data-act="close"><div class="box"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><b style="font-size:19px">${MON[jm.m]} pages</b><button class="x" data-act="close" aria-label="Close">${ICO.x}</button></div>${L.map(entRow).join('')}</div></div>`},
-  pick2(){const x=S.grat[Math.floor(Math.random()*S.grat.length)];if(!x){potEmpty();return}const d=parse(x.date);layer.innerHTML=`<div class="ovl" data-act="close"><div class="box" style="text-align:center"><img src="${IMG('scroll')}" style="width:84px;animation:pop .5s" alt=""><div class="more" style="justify-content:center;width:100%;margin-top:6px">From your gratitude pot</div><p style="font-size:20px;font-weight:700;margin:8px 0 4px">“${esc(x.text)}”</p><div class="more" style="font-size:12px;justify-content:center;width:100%">${d.getDate()} ${MON[d.getMonth()]}</div><button class="pb mid" style="display:flex" data-act="close">Thank you, Hanu</button></div></div>`},
+  pick2(){const x=S.grat[Math.floor(Math.random()*S.grat.length)];if(!x){potEmpty();return}const d=parse(x.date);layer.innerHTML=`<div class="ovl" data-act="close"><div class="box" style="text-align:center"><img src="${IMG('palm_leaf')}" style="width:84px;animation:pop .5s" alt=""><div class="more" style="justify-content:center;width:100%;margin-top:6px">From your gratitude pot</div><p style="font-size:20px;font-weight:700;margin:8px 0 4px">“${esc(x.text)}”</p><div class="more" style="font-size:12px;justify-content:center;width:100%">${d.getDate()} ${MON[d.getMonth()]}</div><button class="pb mid" style="display:flex" data-act="close">Thank you, Hanu</button></div></div>`},
   focus15(){tab='focus';sub=null;if(F.state!=='run')F={mins:15,state:'idle'};render();setTimeout(()=>document.querySelector('[data-act=fstart]')?.click(),350)},
   trees(){openTrees()},
   pickm(){jm={y:+t.dataset.y,m:+t.dataset.m};layer.innerHTML='';tab='journal';sub=null;render();$('#app .screen').scrollTo({top:250,behavior:'smooth'})},
