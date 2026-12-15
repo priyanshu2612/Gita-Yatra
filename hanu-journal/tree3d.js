@@ -293,7 +293,7 @@ function build(opts){
   const mon=opts.month;const season=mon>=2&&mon<=3?'spring':mon>=5&&mon<=7?'monsoon':mon>=8&&mon<=9?'autumn':'base';
   const scene=new T.Scene();S.scene=scene;
   const U={time:{value:0},wind:{value:1},touch:{value:new T.Vector4(0,0,0,0)},rip:{value:new T.Vector4(0,0,-99,0)}};S.U=U;const G=!!opts.game;
-  const skyT=G?col(0xB4AE98,0x6FA6E0,smooth(0,.9,h)).getStyle():col(0xA9AEB8,0xB3A6CC,h).getStyle(),skyM=G?col(0xD6CCAE,0xB4D7EE,smooth(0,.9,h)).getStyle():col(0xC9C8CB,0xD8C2D6,h).getStyle(),skyB=G?col(0xE2D5B4,0xD9E9EE,smooth(0,.9,h)).getStyle():col(0xDCD8D0,0xF2D9CC,h).getStyle();
+  const skyT=G?col(0x86B4DE,0x6FA6E0,smooth(0,.9,h)).getStyle():col(0xA9AEB8,0xB3A6CC,h).getStyle(),skyM=G?col(0xC9DCE6,0xB4D7EE,smooth(0,.9,h)).getStyle():col(0xC9C8CB,0xD8C2D6,h).getStyle(),skyB=G?col(0xE2D5B4,0xD9E9EE,smooth(0,.9,h)).getStyle():col(0xDCD8D0,0xF2D9CC,h).getStyle();
   scene.background=skyTex(skyT,skyM,skyB);S.disp.push(scene.background);
   scene.fog=G?new T.Fog(new T.Color(skyB),17,44):new T.Fog(new T.Color(skyB),22,48);
 
@@ -761,7 +761,7 @@ function gameStep(S,dt,now,cam){
 function gameTap(R,e){
   const S=R.S,G=S.G;const rc=R.canvas.getBoundingClientRect();ndc.set((e.clientX-rc.left)/rc.width*2-1,-(e.clientY-rc.top)/rc.height*2+1);ray.setFromCamera(ndc,R.cam);
   const hit=(objs)=>{const x=ray.intersectObjects(objs.filter(Boolean),true);return x[0]||null};
-  if(G.hanu&&hit([G.hanu.g])){if(G.hanu.j<0)G.hanu.j=0;spawnHearts(S,G.hanu.g.position.clone().add(new T.Vector3(0,1.7,0)));S.opts.onHanu&&S.opts.onHanu();return}
+  if(G.hanu&&hit([G.hanu.g])){if(S.opts.onHanu)S.opts.onHanu();else{if(G.hanu.j<0)G.hanu.j=0;spawnHearts(S,G.hanu.g.position.clone().add(new T.Vector3(0,1.7,0)))}return}
   if(G.diya&&hit([G.diya.g])){G.diya.flare=1;spawnSparks(S,G.diya.g.position.clone().add(new T.Vector3(0,.6,0)),0xFFB54A,18);return}
   const bh=hit(S.birds.filter(b=>b.g.visible).map(b=>b.g));
   if(bh){const b=S.birds.find(x=>{let o=bh.object;while(o){if(o===x.g)return true;o=o.parent}return false});if(b&&b.state==='sit')b.t=b.sit+1;return}
@@ -770,7 +770,7 @@ function gameTap(R,e){
   const gp=ray.ray.intersectPlane(new T.Plane(new T.Vector3(0,1,0),0),new T.Vector3());
   if(gp&&Math.hypot(gp.x,gp.z)<9.5&&G.hanu&&G.hanu.j<0){const H=G.hanu,R0=3.0;const tg=gp.clone();tg.y=0;const rl=Math.hypot(tg.x,tg.z);if(rl<R0)tg.multiplyScalar(R0/Math.max(rl,.01));
     const a=H.g.position,ab=tg.clone().sub(a);const t=clamp(-(a.x*ab.x+a.z*ab.z)/Math.max(1e-6,ab.x*ab.x+ab.z*ab.z),0,1);const c=new T.Vector3(a.x+ab.x*t,0,a.z+ab.z*t);
-    H.path=[];if(Math.hypot(c.x,c.z)<R0-.2&&t>0&&t<1){if(c.length()<.01)c.set(-ab.z,0,ab.x);c.setLength(R0+.3);H.path.push(c)}H.path.push(tg)}
+    H.path=[];if(Math.hypot(c.x,c.z)<R0-.2&&t>0&&t<1){if(c.length()<.01)c.set(-ab.z,0,ab.x);c.setLength(R0+.3);H.path.push(c)}H.path.push(tg);S.opts.onWalk&&S.opts.onWalk()}
   if(gp&&Math.hypot(gp.x,gp.z)<9.5){spawnBloom(S,gp);spawnSparks(S,gp.clone().setY(.3),0xFFF2B0,10);S.U.rip.value.set(gp.x,gp.z,S.U.time.value,1)}
 }
 function groundAt(R,e){const rc=R.canvas.getBoundingClientRect();ndc.set((e.clientX-rc.left)/rc.width*2-1,-(e.clientY-rc.top)/rc.height*2+1);ray.setFromCamera(ndc,R.cam);
@@ -908,6 +908,7 @@ window.Tree3D={
   // for tests: render one frame at time t without the loop
   _step(t){if(R&&R.S){R.visible=true;const k=R.raf;frame(t);cancelAnimationFrame(R.raf);R.raf=k}},
   _hanu(){const H=R&&R.S&&R.S.G&&R.S.G.hanu;return H?{x:H.g.position.x,z:H.g.position.z,walker:!!H.walker,t:H.act?H.act.timeScale:0,path:H.path.length}:null},
+  hanuJump(){const S=R&&R.S,G=S&&S.G;if(!G||!G.hanu)return;if(G.hanu.j<0)G.hanu.j=0;spawnHearts(S,G.hanu.g.position.clone().add(new T.Vector3(0,1.7,0)))},
   hanuScreen(){const H=R&&R.S&&R.S.G&&R.S.G.hanu;if(!H||!R.visible)return null;const v=H.g.position.clone();v.y+=2.05+(H.walker?0:.1);v.project(R.cam);if(v.z>1||Math.abs(v.x)>1.2||Math.abs(v.y)>1.2)return null;const rc=R.canvas.getBoundingClientRect();return [rc.left+(v.x+1)/2*rc.width,rc.top+(1-v.y)/2*rc.height]},
   _screen(x,y,z){if(!R)return null;const v=new T.Vector3(x,y,z).project(R.cam);const rc=R.canvas.getBoundingClientRect();return [rc.left+(v.x+1)/2*rc.width,rc.top+(1-v.y)/2*rc.height]},
   _dbg(){const gl=R.renderer.getContext();const p=R.renderer.info.programs.find(p=>p.cacheKey.endsWith('cf9'));const sh=p&&gl.getAttachedShaders(p.program);return {cam:R.cam.position.toArray().map(v=>+v.toFixed(1)),src:sh?sh.map(s=>{const t=gl.getShaderSource(s);const i=t.indexOf('cf');return t.slice(Math.max(0,i-80),i+300)}):null}},
