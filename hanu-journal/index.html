@@ -1325,10 +1325,15 @@ function closeHanuDialog(){if(!HD)return;cancelAnimationFrame(HD.raf);clearTimeo
 function hanuLines(){const t=actN(dkey(TODAY)),nm=(S.profile&&S.profile.name)||'mitra';const h=new Date().getHours();return [`${h<12?'Shubh prabhat':h<17?'Namaste':'Shubh sandhya'}, ${nm}! Jai Shri Ram!`,HANU_LINE[Math.min(t,4)]]}
 function mountHome3D(){const el=$('#h3d');if(!el)return;
   const y=TODAY.getFullYear(),m=TODAY.getMonth(),ents=monthEntries(y,m),by={};ents.forEach(e=>by[e.date]=(by[e.date]||0)+1);
-  const days=Object.keys(by).sort().map(k=>({k,d:parse(k).getDate(),n:by[k]}));
-  const c=ents.length,fit=outfitImg(),hanu=IMG(fit||(c<4?'hanu_write':'hanu_cheer'));const fl=focusFlowers();
+  let days=Object.keys(by).sort().map(k=>({k,d:parse(k).getDate(),n:by[k]}));let c0=ents.length;
+  // preview: about 5 notes for every 6 days of the simulated stretch, on a seeded spread of days
+  if(FSIM!==null){const pad2=x=>String(x).padStart(2,'0');const want=Math.round(FSIM*25/30);const pool=[...Array(Math.min(28,Math.max(FSIM,1)))].map((_,i)=>i+1);let sd=FSIM*13+5;const rnd=()=>{sd=(sd*16807)%2147483647;return sd/2147483647};
+    for(let i=pool.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}
+    days=pool.slice(0,Math.min(want,pool.length)).sort((a,b)=>a-b).map(d=>({k:y+'-'+pad2(m+1)+'-'+pad2(d),d,n:1+(rnd()<.25?1:0)}));c0=days.reduce((a,x)=>a+x.n,0);
+    if(want>pool.length){for(let d=29;d<=Math.min(31,28+want-pool.length);d++)days.push({k:y+'-'+pad2(m+1)+'-'+pad2(d),d,n:1})}}
+  const c=c0,fit=outfitImg(),hanu=IMG(fit||(c<4?'hanu_write':'hanu_cheer'));const fl=focusFlowers();
   loadTree3D().then(()=>{if(!el.isConnected)return;
-    try{if(window.Tree3D.mount(el,{key:'g'+y+'-'+m+':'+days.map(d=>d.k+'x'+d.n).join(',')+':'+hanu+':f'+(FSIM===null?'':'s'+FSIM)+fl.map(f=>f.mins).join('.'),count:c,days,flowers:fl,onFlower:f=>toast(f.sim?`Preview: a ${f.mins}-minute focus flower`:`${f.mins}-minute focus on ${parse(f.date).getDate()} ${MON[parse(f.date).getMonth()].slice(0,3)}. Shabash, mitra!`),month:m,hanu,game:true,hanu3d:!fit,noteSrc:IMG('note_folded'),shiftY:.1,camR:15,onDay:k=>openDay(k),onHanu:()=>{if(HD&&HD.el)hdAdvance();else if(!HD)hanuDialog(hanuLines())}}))el.classList.add('on');if(!sessionStorage.getItem('hanuHi')){sessionStorage.setItem('hanuHi','1');setTimeout(()=>{if(el.isConnected&&!HD)hanuDialog(hanuLines())},3800)}}catch(e){console.warn('3D off',e)}
+    try{if(window.Tree3D.mount(el,{key:'g'+y+'-'+m+':'+days.map(d=>d.k+'x'+d.n).join(',')+':'+hanu+':f'+(FSIM===null?'':'s'+FSIM)+':c'+c+fl.map(f=>f.mins).join('.'),count:c,days,flowers:fl,onFlower:f=>toast(f.sim?`Preview: a ${f.mins}-minute focus flower`:`${f.mins}-minute focus on ${parse(f.date).getDate()} ${MON[parse(f.date).getMonth()].slice(0,3)}. Shabash, mitra!`),month:m,hanu,game:true,hanu3d:!fit,noteSrc:IMG('note_folded'),shiftY:.1,camR:19,onDay:k=>{if(FSIM!==null)toast('Preview note: your real entries are unchanged');else openDay(k)},onHanu:()=>{if(HD&&HD.el)hdAdvance();else if(!HD)hanuDialog(hanuLines())}}))el.classList.add('on');if(!sessionStorage.getItem('hanuHi')){sessionStorage.setItem('hanuHi','1');setTimeout(()=>{if(el.isConnected&&!HD)hanuDialog(hanuLines())},3800)}}catch(e){console.warn('3D off',e)}
   }).catch(()=>{toast('The 3D meadow could not load on this device')})}
 /* immersive Home: same-size frosted glass widgets for the top carousel */
 function immWidgets(){
