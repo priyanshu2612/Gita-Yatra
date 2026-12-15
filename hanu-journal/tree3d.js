@@ -111,7 +111,7 @@ function smooth(a,b,v){const t=clamp((v-a)/(b-a),0,1);return t*t*(3-2*t)}
 function natureTerrain(S,grassCol,h){
   const N=window.innerWidth<=600?200:240,SZ=300,g=new T.PlaneGeometry(SZ,SZ,N,N);g.rotateX(-Math.PI/2);
   const p=g.attributes.position,cols=new Float32Array(p.count*3);
-  const base=grassCol.clone().offsetHSL(.005,.02,-.07),dark=grassCol.clone().offsetHSL(.01,.04,-.13),light=grassCol.clone().offsetHSL(-.02,.05,.0),dirt=new T.Color(0xC9A374),dirtD=new T.Color(0xA98258),sand=new T.Color(0xE6D3A0),c=new T.Color();
+  const base=grassCol.clone().offsetHSL(.005,.02,-.07),dark=grassCol.clone().offsetHSL(.01,.04,-.13),light=grassCol.clone().offsetHSL(-.02,.05,.0),dirt=new T.Color(0xC9A374),dirtD=new T.Color(0xA98258),sand=col(0xB59A72,0xE6D3A0,smooth(.04,.6,S.h)),c=new T.Color();
   for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i);const y=hgt(x,z);p.setY(i,y);
     const n=nz(x*2.3,z*2.3);c.copy(base).lerp(n>0?light:dark,Math.min(1,Math.abs(n)*.55));
     const pd=pathDist(x,z);if(pd<1.3)c.lerp(pd<.7?dirt:dirtD,1-smooth(.45,1.3,pd));
@@ -121,12 +121,12 @@ function natureTerrain(S,grassCol,h){
   const m=new T.Mesh(g,new T.MeshLambertMaterial({vertexColors:true}));m.receiveShadow=true;S.scene.add(m);S.terrain=m;
   // water
   const wg=new T.PlaneGeometry(1,1,1,40);const wp=[];const zs=[];for(let i=0;i<=60;i++)zs.push(-34+i*1.4);
-  const pos=[],ix=[];zs.forEach((z,i)=>{const cx=riverX(z),w=2.4+Math.sin(z*.3)*.4;pos.push(cx-w,-.32,z,cx+w,-.32,z);if(i){const a=(i-1)*2;ix.push(a,a+2,a+1,a+1,a+2,a+3)}});
+  const wf=smooth(.04,.65,S.h),wy=lerp(-.72,-.32,wf);const pos=[],ix=[];zs.forEach((z,i)=>{const cx=riverX(z),w=(2.4+Math.sin(z*.3)*.4)*lerp(.15,1,wf);pos.push(cx-w,wy,z,cx+w,wy,z);if(i){const a=(i-1)*2;ix.push(a,a+2,a+1,a+1,a+2,a+3)}});
   const rg=new T.BufferGeometry();rg.setAttribute('position',new T.Float32BufferAttribute(pos,3));rg.setIndex(ix);
   const wm=new T.ShaderMaterial({uniforms:{uTime:S.U.time,fogColor:{value:S.scene.fog.color},fogNear:{get value(){return S.scene.fog.near}},fogFar:{get value(){return S.scene.fog.far}}},transparent:true,depthWrite:false,
     vertexShader:'varying vec3 vW;varying float vD;void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;vec4 mv=viewMatrix*w;vD=-mv.z;gl_Position=projectionMatrix*mv;}',
     fragmentShader:'uniform float uTime;uniform vec3 fogColor;uniform float fogNear,fogFar;varying vec3 vW;varying float vD;void main(){float s=sin(vW.z*1.7+uTime*1.8+sin(vW.x*2.3)*1.2)*.5+.5;float s2=sin(vW.z*.9-uTime*1.1+vW.x*1.4)*.5+.5;vec3 c=mix(vec3(.30,.62,.74),vec3(.52,.80,.86),s*.6);c+=pow(s*s2,6.)*.5;float f=smoothstep(fogNear,fogFar,vD);gl_FragColor=vec4(mix(c,fogColor,f),.88);}'});
-  wm.fog=false;const water=new T.Mesh(rg,wm);S.scene.add(water);S.water=wm;
+  wm.fog=false;const water=new T.Mesh(rg,wm);water.visible=wf>.03;S.scene.add(water);S.water=wm;
   wg.dispose();
 }
 function natureGrass(S,h,grassCol){
@@ -238,27 +238,29 @@ function kitPlace(S,K,name,list){const k=K[name];if(!k||!list.length)return;cons
 function natureKit(S,h){loadKit().then(K=>{if(!K||S.dead)return;
   const r=rng(313),M=()=>new T.Matrix4(),Q=new T.Quaternion(),P=new T.Vector3(),V=new T.Vector3(),UP=new T.Vector3(0,1,0);
   const mat=(name,x,z,hgtW,yr,sink)=>{const k=K[name];const bh=k.bb.max.y-k.bb.min.y||1;const s=hgtW/bh;Q.setFromAxisAngle(UP,yr==null?r()*TAU:yr);P.set(x,hgt(x,z)-(sink||0)*hgtW-k.bb.min.y*s,z);V.set(s,s,s);return M().compose(P,Q,V)};
+  const D=lerp(.18,1,smooth(0,.9,h)),dry=col(0xD9C27A,0xFFFFFF,smooth(.05,.85,h));
+  new Set(Object.values(K).flatMap(k=>k.parts.map(p=>p.m))).forEach(m=>{if(/Leaves|Leaf|Flowers/.test(m.name)){m.color.copy(dry);m.emissive.copy(dry)}});
   const free=(x,z,pd,rd)=>pathDist(x,z)>pd&&riverD(x,z)>rd&&Math.hypot(x-2.7,z-3.1)>1.1&&Math.hypot(x+2.5,z-3)>.9;
   const bucket={};const add=(n,m)=>(bucket[n]=bucket[n]||[]).push(m);
   // forest: MegaKit pines and broadleaf trees replace the code pines
   if(S.codePines)S.codePines.visible=false;
   const PN=['Pine_1','Pine_2','Pine_4','Pine_5'],BL=['CommonTree_1','CommonTree_3','CommonTree_5'];let n=0,tries=0;
-  while(n<150&&tries<3000){tries++;const inner=n<60;const a=r()*TAU,R=inner?16+r()*16:32+Math.pow(r(),.8)*85;const x=Math.cos(a)*R,z=Math.sin(a)*R;
+  while(n<150*D&&tries<3000){tries++;const inner=n<60;const a=r()*TAU,R=inner?16+r()*16:32+Math.pow(r(),.8)*85;const x=Math.cos(a)*R,z=Math.sin(a)*R;
     if(!free(x,z,2.6,1.4))continue;if(z>0&&Math.abs(x)<9&&R<30)continue;
     const broad=inner?r()<.45:r()<.2;const nm=broad?BL[Math.floor(r()*BL.length)]:PN[Math.floor(r()*PN.length)];
     add(nm,mat(nm,x,z,(broad?5.5+r()*2.5:7+r()*5)*lerp(.85,1.08,h),null,.02));n++}
   // natural broadleaf trees replace the round background banyans around the meadow
   S.kitOn=1;S.noGrass=1;if(S.G)S.G.bgTrees.forEach(g=>g.visible=false);kitHero(S,K);
-  for(let i=0,t=0;i<13&&t<800;t++){const a=r()*TAU,R=10.5+r()*7;const x=Math.cos(a)*R,z=Math.sin(a)*R;if(!free(x,z,2.2,1.4))continue;if(z>0&&Math.abs(x)<6)continue;const nm=BL[Math.floor(r()*BL.length)];add(nm,mat(nm,x,z,(4.6+r()*2)*lerp(.85,1.05,h),null,.02));i++}
+  for(let i=0,t=0;i<13*D&&t<800;t++){const a=r()*TAU,R=10.5+r()*7;const x=Math.cos(a)*R,z=Math.sin(a)*R;if(!free(x,z,2.2,1.4))continue;if(z>0&&Math.abs(x)<6)continue;const nm=BL[Math.floor(r()*BL.length)];add(nm,mat(nm,x,z,(4.6+r()*2)*lerp(.85,1.05,h),null,.02));i++}
   // bushes ring the meadow
-  for(let i=0,t=0;i<46&&t<900;t++){const a=r()*TAU,R=8.6+r()*12;const x=Math.cos(a)*R,z=Math.sin(a)*R;if(!free(x,z,1.2,.8))continue;
+  for(let i=0,t=0;i<46*D&&t<900;t++){const a=r()*TAU,R=8.6+r()*12;const x=Math.cos(a)*R,z=Math.sin(a)*R;if(!free(x,z,1.2,.8))continue;
     const nm=r()<.4?'Bush_Common_Flowers':'Bush_Common';add(nm,mat(nm,x,z,.9+r()*.8));i++}
   // ferns, leafy plants and clover in soft patches
   const UND=[['Fern_1',.75,.3],['Plant_1_Big',.7,.25],['Fern_1',.55,.2],['Plant_1_Big',.5,.25]];
-  for(let i=0,t=0;i<150&&t<2400;t++){const a=r()*TAU,R=3.4+Math.pow(r(),.7)*20;const x=Math.cos(a)*R,z=Math.sin(a)*R;if(!free(x,z,.85,.4))continue;
+  for(let i=0,t=0;i<150*D&&t<2400;t++){const a=r()*TAU,R=3.4+Math.pow(r(),.7)*20;const x=Math.cos(a)*R,z=Math.sin(a)*R;if(!free(x,z,.85,.4))continue;
     if(nz(x*1.3+5,z*1.3)<-.1&&R>8.5)continue;const u=r(),k=UND[u<.3?0:u<.55?1:u<.75?2:3];add(k[0],mat(k[0],x,z,k[1]*(.8+r()*.5)));i++}
   // wildflower clumps
-  for(let i=0,t=0;i<38&&t<1500;t++){const a=r()*TAU,R=5+r()*22;const x=Math.cos(a)*R,z=Math.sin(a)*R;if(!free(x,z,.9,.6))continue;if(nz(x*.9,z*.9-3)<.15)continue;
+  for(let i=0,t=0;i<38*D*D&&t<1500;t++){const a=r()*TAU,R=5+r()*22;const x=Math.cos(a)*R,z=Math.sin(a)*R;if(!free(x,z,.9,.6))continue;if(nz(x*.9,z*.9-3)<.15)continue;
     const nm=r()<.5?'Flower_3_Group':'Flower_4_Group';add(nm,mat(nm,x,z,.3+r()*.16));i++}
   // tall wispy grass along the path and the river bank
   for(let i=0,t=0;i<120&&t<2500;t++){const x=-30+r()*60,z=-34+r()*70;const pd=pathDist(x,z),rd=riverD(x,z);
@@ -287,11 +289,11 @@ function natureCliffs(S){const r=rng(57),parts=[];const side=new T.Color(0xB9A99
 /* ---------- scene build ---------- */
 function build(opts){
   const S={opts,objs:[],tags:[],birds:[],flies:[],leaves:[],sprites:[],disp:[]};
-  const c=opts.count,h=clamp(c/20,0,1),sad=h<.2;S.h=h;
+  const c=opts.count,h=clamp(c/25,0,1),sad=h<.2;S.h=h;
   const mon=opts.month;const season=mon>=2&&mon<=3?'spring':mon>=5&&mon<=7?'monsoon':mon>=8&&mon<=9?'autumn':'base';
   const scene=new T.Scene();S.scene=scene;
   const U={time:{value:0},wind:{value:1},touch:{value:new T.Vector4(0,0,0,0)},rip:{value:new T.Vector4(0,0,-99,0)}};S.U=U;const G=!!opts.game;
-  const skyT=G?col(0x9DB0C8,0x6FA6E0,h).getStyle():col(0xA9AEB8,0xB3A6CC,h).getStyle(),skyM=G?col(0xC9D3DA,0xB4D7EE,h).getStyle():col(0xC9C8CB,0xD8C2D6,h).getStyle(),skyB=G?col(0xD4DCDC,0xD9E9EE,h).getStyle():col(0xDCD8D0,0xF2D9CC,h).getStyle();
+  const skyT=G?col(0xB4AE98,0x6FA6E0,smooth(0,.9,h)).getStyle():col(0xA9AEB8,0xB3A6CC,h).getStyle(),skyM=G?col(0xD6CCAE,0xB4D7EE,smooth(0,.9,h)).getStyle():col(0xC9C8CB,0xD8C2D6,h).getStyle(),skyB=G?col(0xE2D5B4,0xD9E9EE,smooth(0,.9,h)).getStyle():col(0xDCD8D0,0xF2D9CC,h).getStyle();
   scene.background=skyTex(skyT,skyM,skyB);S.disp.push(scene.background);
   scene.fog=G?new T.Fog(new T.Color(skyB),17,44):new T.Fog(new T.Color(skyB),22,48);
 
@@ -300,7 +302,7 @@ function build(opts){
   sun.shadow.mapSize.set(1024,1024);Object.assign(sun.shadow.camera,{left:-7,right:7,top:7,bottom:-7,near:1,far:30});sun.shadow.bias=-.0015;sun.shadow.radius=3;
   scene.add(sun);
 
-  const grassCol=G?col(0x8FAE52,0x74B440,Math.pow(h,.7)):col(0xA9A86A,0x79A847,Math.pow(h,.7)),grassDark=G?col(0x5E8A36,0x3F8A2E,Math.pow(h,.7)):col(0xA09D63,0x6F9F42,Math.pow(h,.7));
+  const grassCol=G?col(0xC2AE68,0x74B440,smooth(0,.85,h)):col(0xA9A86A,0x79A847,Math.pow(h,.7)),grassDark=G?col(0x5E8A36,0x3F8A2E,Math.pow(h,.7)):col(0xA09D63,0x6F9F42,Math.pow(h,.7));
   let gMat=new T.MeshLambertMaterial({color:grassCol});
   if(G){const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');const gr=rng(5);
     x.fillStyle=grassCol.getStyle();x.fillRect(0,0,256,256);
@@ -663,9 +665,9 @@ function canopyPts(m){
 /* hero tree from the MegaKit: the broadleaf tree with the widest crown, notes hung from its lower leaves */
 function kitHero(S,K){const G=S.G;if(!G)return;const BL=['CommonTree_1','CommonTree_3','CommonTree_5'].filter(n=>K[n]);if(!BL.length)return;
   const pickN=BL.map(n=>{const b=K[n].bb;return [n,(b.max.x-b.min.x+b.max.z-b.min.z)/2/(b.max.y-b.min.y)]}).sort((a,b)=>b[1]-a[1])[0][0];
-  const k=K[pickN],hh=S.h,H=lerp(6,7.2,hh),s=H/(k.bb.max.y-k.bb.min.y),W=1.3;
+  const k=K[pickN],hh=S.h,H=lerp(6,7.2,hh)*1.4,s=H/(k.bb.max.y-k.bb.min.y),W=1.3;
   const tint=col(0xD9C58E,0xFFFFFF,clamp((hh-.05)/.4,0,1));
-  const grp=new T.Group();k.parts.forEach(p=>{const m=p.m.clone();if(/Leaves/.test(m.name)){const lg=new T.Color(1.25,1.58,.95);m.color.copy(tint).multiply(lg);m.emissive.copy(tint).multiply(lg);m.emissiveIntensity=.72}m.onBeforeCompile=()=>{};m.customProgramCacheKey=()=>'hero';const me=new T.Mesh(p.g,m);me.castShadow=true;me.receiveShadow=true;grp.add(me);S.disp.push(m)});
+  const grp=new T.Group();const keep=lerp(.07,1,Math.pow(smooth(0,.85,hh),.8));k.parts.forEach(p=>{const m=p.m.clone();let geo=p.g;if(/Leaves/.test(m.name)&&keep<.99&&p.g.index){const ix=p.g.index.array,out=[];const rr=rng(9);for(let q=0;q<ix.length;q+=6){if(rr()<keep)for(let u=0;u<6&&q+u<ix.length;u++)out.push(ix[q+u])}geo=p.g.clone();geo.setIndex(out);S.disp.push(geo)}if(/Leaves/.test(m.name)){const lg=new T.Color(1.75,1.05,.5).lerp(new T.Color(1.25,1.58,.95),smooth(.1,.9,hh));m.color.copy(tint).multiply(lg);m.emissive.copy(tint).multiply(lg);m.emissiveIntensity=.72}m.onBeforeCompile=()=>{};m.customProgramCacheKey=()=>'hero';const me=new T.Mesh(geo,m);me.castShadow=true;me.receiveShadow=true;grp.add(me);S.disp.push(m)});
   grp.scale.set(s*W,s,s*W);grp.position.y=-k.bb.min.y*s-.05;
   if(G.heroMesh&&G.heroMesh.parent)G.heroMesh.parent.remove(G.heroMesh);
   if(!G.hero){S.tree.visible=false;S.canopy.children.forEach(o=>{if(o.isMesh)o.visible=false});const hero=new T.Group();S.scene.add(hero);hero.add(S.canopy);G.hero=hero}
@@ -673,12 +675,15 @@ function kitHero(S,K){const G=S.G;if(!G)return;const BL=['CommonTree_1','CommonT
   // leaf vertices in canopy space: low outer ones hold notes, the top ones are perches
   const leaf=k.parts.filter(p=>/Leaves/.test(p.m.name));const pts=[];leaf.forEach(p=>{const a=p.g.attributes.position;for(let i=0;i<a.count;i+=3)pts.push(new T.Vector3(a.getX(i)*s*W,a.getY(i)*s+grp.position.y,a.getZ(i)*s*W))});
   if(!pts.length)return;let y0=1e9,y1=-1e9;pts.forEach(v=>{y0=Math.min(y0,v.y);y1=Math.max(y1,v.y)});const yr=y1-y0;
-  const NB=12,anchors=[],perches=[];
+  const NB=12,anchors=[],perches=[],NA=Math.max(16,Math.min(30,S.tags.length+4));
   for(let bI=0;bI<NB;bI++){const L=pts.filter(v=>{const a=((Math.atan2(v.z,v.x)/TAU)+1)%1;return Math.floor(a*NB)===bI});if(!L.length)continue;
     const top=L.reduce((m,v)=>v.y>m.y?v:m,L[0]);perches.push(top.clone());
-    const low=L.filter(v=>v.y<y0+yr*.14).sort((a,b)=>Math.hypot(b.x,b.z)-Math.hypot(a.x,a.z));const c=low[Math.floor(low.length*.15)]||L[0];anchors.push(c.clone())}
+  }
+  // note anchors: NA angular slots round the crown's lower edge, alternating two heights so 25+ notes don't touch
+  for(let bI=0;bI<NA;bI++){const L=pts.filter(v=>{const a=((Math.atan2(v.z,v.x)/TAU)+1)%1;return Math.floor(a*NA)===bI});if(!L.length)continue;
+    const band=bI%2?.22:.1;const low=L.filter(v=>v.y<y0+yr*band).sort((a,b)=>Math.hypot(b.x,b.z)-Math.hypot(a.x,a.z));const c=low[Math.floor(low.length*.15)]||L.reduce((m,v)=>v.y<m.y?v:m,L[0]);anchors.push(c.clone())}
   if(anchors.length){anchors.sort((a,b)=>Math.atan2(a.x,a.z)-Math.atan2(b.x,b.z));
-    S.tags.forEach((piv,i)=>{const a=anchors[(i*5)%anchors.length],out=new T.Vector3(a.x,0,a.z).normalize();const tier=Math.floor(i/anchors.length);
+    const na=anchors.length,st=[7,5,11,13].find(q=>na%q)||1;S.tags.forEach((piv,i)=>{const a=anchors[(i*st)%na],out=new T.Vector3(a.x,0,a.z).normalize();const tier=Math.floor(i/na);
       piv.position.set(a.x*.92+out.x*tier*.25,a.y+.15-tier*.18,a.z*.92+out.z*tier*.25)})}
   G.perch=perches.map(l=>({l,w:new T.Vector3()}));S.birds.forEach((b,i)=>{if(G.perch.length)b.perch=G.perch[(i*3+1)%G.perch.length].w});
   G.heroLeaf=anchors.length?anchors:[new T.Vector3(0,H*.7,0)];
