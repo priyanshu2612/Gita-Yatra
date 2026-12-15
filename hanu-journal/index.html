@@ -149,14 +149,13 @@ textarea.fld.tall{min-height:220px}
 .hsetu img{width:38px;height:38px;object-fit:contain}.hsetu small{display:block;font-size:10.5px;font-weight:800;opacity:.7;text-transform:uppercase;letter-spacing:.4px}
 .hsetu b{font-size:17px;font-weight:900;line-height:1.1}.hsetu em{font-style:normal;font-size:12px;opacity:.6;font-weight:800}
 .hbar{display:block;width:96px;height:6px;border-radius:3px;background:#ffffff80;margin-top:3px;overflow:hidden}.hbar i{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,#F7B04A,#F08A24)}
-.htoday{position:absolute;z-index:2;left:12px;bottom:calc(96px + var(--sb));width:158px;border-radius:22px;padding:9px 10px 8px}
-.hth{display:flex;align-items:center;justify-content:space-between}.hth b{font-size:13px;font-weight:900}.hth button{width:34px;height:34px;margin:-6px -4px -4px 0}.hth img{width:34px;height:34px;object-fit:contain}
-.hacts{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:5px}
-.hacts button{position:relative;display:flex;flex-direction:column;align-items:center;gap:1px;padding:5px 0 4px;border-radius:13px;background:#ffffff66;font-family:inherit;color:#1d2f22}
-.hacts button img{width:24px;height:24px;object-fit:contain}.hacts button span{font-size:10px;font-weight:800}
-.hacts button.ok{background:#d8f3dfd9}.hacts button i{position:absolute;top:2px;right:5px;width:15px;height:15px;border-radius:50%;background:#3BAA5C;color:#fff;font-size:9px;font-style:normal;display:grid;place-items:center}
-.hcnt{font-size:10.5px;font-weight:800;opacity:.7;text-align:center;margin-top:5px}
-.hsetu2{display:block;width:100%;margin-top:7px;text-align:left;font-size:11px;font-weight:700;color:#3a4a3c}.hsetu2 b{font-weight:900;color:#1d2f22}.hsetu2 .hbar{margin-top:4px;width:100%}
+.htoday{position:absolute;z-index:2;left:12px;bottom:calc(96px + var(--sb));border-radius:20px;padding:7px 8px 6px}
+.hacts{display:flex;gap:5px}
+.hacts button{position:relative;width:36px;height:36px;border-radius:50%;background:#ffffff70;display:grid;place-items:center;padding:0}
+.hacts button img{width:24px;height:24px;object-fit:contain}
+.hacts button.ok{background:#d8f3dfe6;box-shadow:inset 0 0 0 2px #3BAA5C}
+.hacts button i{position:absolute;top:-3px;right:-3px;width:14px;height:14px;border-radius:50%;background:#3BAA5C;color:#fff;font-size:8.5px;font-style:normal;display:grid;place-items:center}
+.hsetu2{display:flex;align-items:center;gap:5px;width:100%;margin-top:5px;text-align:left;font-size:10px;font-weight:700;color:#3a4a3c;padding:0}.hsetu2>img{width:22px;height:22px;object-fit:contain;flex:none}.hsetu2 span{flex:1;white-space:nowrap}.hsetu2 b{font-weight:900;color:#1d2f22}.hsetu2 .hbar{margin-top:3px;width:100%;height:4px}
 .hbr{position:absolute;z-index:2;right:12px;bottom:calc(96px + var(--sb));display:flex;flex-direction:column;gap:10px;align-items:center}
 .hrb{display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;font-family:inherit}
 .hrbi{position:relative;width:56px;height:56px;border-radius:50%;display:grid;place-items:center;-webkit-backdrop-filter:blur(14px) saturate(1.5);backdrop-filter:blur(14px) saturate(1.5);background:#ffffff59;border:1px solid #ffffffa6;box-shadow:0 6px 18px #1a3a1a2e,inset 0 1px 0 #ffffffc0}
@@ -1377,9 +1376,9 @@ function mountHome3D(){const el=$('#h3d');if(!el)return;
     for(let i=pool.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}
     days=pool.slice(0,Math.min(want,pool.length)).sort((a,b)=>a-b).map(d=>({k:y+'-'+pad2(m+1)+'-'+pad2(d),d,n:1+(rnd()<.25?1:0)}));c0=days.reduce((a,x)=>a+x.n,0);
     if(want>pool.length){for(let d=29;d<=Math.min(31,28+want-pool.length);d++)days.push({k:y+'-'+pad2(m+1)+'-'+pad2(d),d,n:1})}}
-  const c=c0,fit=outfitImg(),hanu=IMG(fit||(c<4?'hanu_write':'hanu_cheer'));const fl=focusFlowers();
+  const dyN=FSIM!==null?FSIM:streak();const c=c0,fit=outfitImg(),hanu=IMG(fit||(c<4?'hanu_write':'hanu_cheer'));const fl=focusFlowers();
   loadTree3D().then(()=>{if(!el.isConnected)return;
-    try{if(window.Tree3D.mount(el,{key:'g'+y+'-'+m+':'+days.map(d=>d.k+'x'+d.n).join(',')+':'+hanu+':f'+(FSIM===null?'':'s'+FSIM)+':c'+c+fl.map(f=>f.mins).join('.'),count:c,days,flowers:fl,onFlower:f=>toast(f.sim?`Preview: a ${f.mins}-minute focus flower`:`${f.mins}-minute focus on ${parse(f.date).getDate()} ${MON[parse(f.date).getMonth()].slice(0,3)}. Shabash, mitra!`),month:m,hanu,game:true,hanu3d:!fit,noteSrc:IMG('note_folded'),shiftY:.05,camR:19,onDay:k=>{if(FSIM!==null)toast('Preview note: your real entries are unchanged');else openDay(k)},onHanu:hanuTapped,onWalk:hanuWalked}))el.classList.add('on');if(!sessionStorage.getItem('hanuHi')){sessionStorage.setItem('hanuHi','1');setTimeout(()=>{if(el.isConnected&&!HD)hanuDialog(hanuLines())},3800)}}catch(e){console.warn('3D off',e)}
+    try{if(window.Tree3D.mount(el,{key:'g'+y+'-'+m+':'+days.map(d=>d.k+'x'+d.n).join(',')+':'+hanu+':f'+(FSIM===null?'':'s'+FSIM)+':c'+c+fl.map(f=>f.mins).join('.')+':d'+dyN,count:c,streak:dyN,days,flowers:fl,onFlower:f=>toast(f.sim?`Preview: a ${f.mins}-minute focus flower`:`${f.mins}-minute focus on ${parse(f.date).getDate()} ${MON[parse(f.date).getMonth()].slice(0,3)}. Shabash, mitra!`),month:m,hanu,game:true,hanu3d:!fit,noteSrc:IMG('note_folded'),shiftY:.05,camR:19,onDay:k=>{if(FSIM!==null)toast('Preview note: your real entries are unchanged');else openDay(k)},onHanu:hanuTapped,onWalk:hanuWalked}))el.classList.add('on');if(!sessionStorage.getItem('hanuHi')){sessionStorage.setItem('hanuHi','1');setTimeout(()=>{if(el.isConnected&&!HD)hanuDialog(hanuLines())},3800)}}catch(e){console.warn('3D off',e)}
   }).catch(()=>{toast('The 3D meadow could not load on this device')})}
 /* immersive Home: same-size frosted glass widgets for the top carousel */
 function immWidgets(){
@@ -1400,17 +1399,16 @@ function immWidgets(){
   if(nr&&0)out.push(W('ic_flame',"Hanu's next blessing",'data-act="streaks"',`<div class="iwnr tap" data-act="streaks"><img src="${IMG(nr.img)}" alt=""><div><b>${nr.at-cur} more day${nr.at-cur>1?'s':''}</b><span>A ${nr.at}-day streak reveals a new outfit.</span><div class="iwbar"><i style="width:${Math.round(cur/nr.at*100)}%"></i></div></div></div>`));
   out.push(W('st_laddoo','Your collection','',`<div class="iwcol"><button data-act="stksheet"><b>${own}<small>/${STK21N}</small></b><span>Stickers</span></button><button data-act="outsheet"><b>${ou.length}<small>/${OUTFITS.length}</small></b><span>Hanu's outfits</span></button></div>`));
   out.push(W('hanu_cheer','Leap to Lanka','data-act="game"',`<div class="iwgame tap" data-act="game"><div><span>Two minutes with Hanu instead of a scroll.</span><em>Today's best <b>${g.best}</b> · ${gMins(g.secs)} min</em></div><button class="pb" data-act="game">Play</button></div>`));
-  // order: the game first, then the collection, then today's counts
-  return [out[1],out[0],tA];
+  // order (Kabir): today's activities first, the collection, the game last
+  return [tA,out[0],out[1]];
 }
 /* immersive Home as a game HUD: small frosted widgets pinned to the corners over the meadow */
 function immHud(){const tk=dkey(TODAY),a=actsOf(tk),t=actN(tk),L=stones(),n=L.length;
   const nr=nextReward(),cur=Math.max(streak(),best()),own=stOwn(),g=gToday();
   const go={journal:'data-act="write"',grat:'data-tab="jar"',mood:'data-tab="mood"',focus:'data-tab="focus"'};
   const tl=`<button class="hud hsetu" data-act="streaks" data-m="setu" aria-label="Akshar Setu, ${n} of ${SETU_GOAL} stones"><img src="${IMG('setu_stone_4')}" alt=""><div><small>Akshar Setu</small><b>${n}<em>/${SETU_GOAL}</em></b><i class="hbar"><i style="width:${Math.max(3,n/SETU_GOAL*100)}%"></i></i></div></button>`;
-  const bl=`<div class="hud htoday"><div class="hth"><b>Today's stone</b><button data-act="streaks" data-m="setu" aria-label="Open Today's stone"><img src="${stoneImg(Math.max(1,t))}" style="${t?'':'opacity:.45;filter:grayscale(1)'}" alt=""></button></div>
-    <div class="hacts">${ACTS.map(([k,l,ic])=>`<button class="${a[k]?'ok':''}" ${a[k]?'data-act="streaks" data-m="setu"':go[k]} aria-label="${l}${a[k]?' done':''}"><img src="${IMG(ic)}" alt="">${a[k]?'<i>✓</i>':''}<span>${l}</span></button>`).join('')}</div>
-    <button class="hsetu2" data-act="streaks" data-m="setu" aria-label="Akshar Setu, ${n} of ${SETU_GOAL} stones"><span>${t}/4 today · Setu <b>${n}</b>/${SETU_GOAL}</span><i class="hbar"><i style="width:${Math.max(3,n/SETU_GOAL*100)}%"></i></i></button></div>`;
+  const bl=`<div class="hud htoday"><div class="hacts">${ACTS.map(([k,l,ic])=>`<button class="${a[k]?'ok':''}" ${a[k]?'data-act="streaks" data-m="setu"':go[k]} aria-label="${l}${a[k]?' done':''}"><img src="${IMG(ic)}" alt="">${a[k]?'<i>✓</i>':''}</button>`).join('')}</div>
+    <button class="hsetu2" data-act="streaks" data-m="setu" aria-label="Today's stone ${t} of 4, Akshar Setu ${n} of ${SETU_GOAL}"><img src="${stoneImg(Math.max(1,t))}" style="${t?'':'opacity:.45;filter:grayscale(1)'}" alt=""><span><b>${t}/4</b> today · Setu <b>${n}</b>/${SETU_GOAL}<i class="hbar"><i style="width:${Math.max(3,n/SETU_GOAL*100)}%"></i></i></span></button></div>`;
   const rb=(act,img,label,extra='',badge='')=>`<button class="hud hrb" ${act} aria-label="${label}"><span class="hrbi"><img src="${IMG(img)}" alt="">${badge?`<em>${badge}</em>`:''}${extra}</span><small>${label}</small></button>`;
   const ring=p=>`<svg class="hring" viewBox="0 0 36 36"><circle cx="18" cy="18" r="16"/><circle cx="18" cy="18" r="16" style="stroke-dasharray:${Math.round(p*100.5)} 101"/></svg>`;
   const br=`<div class="hbr">${nr?rb('data-act="streaks"',nr.img,`${nr.at-cur} day${nr.at-cur>1?'s':''}`,ring(cur/nr.at)):rb('data-act="outsheet"','hanu_cheer','Outfits')}</div>`;
@@ -1420,7 +1418,7 @@ function homeImm(html){
   const hdr=kids.find(e=>e.classList.contains('hdr'));
   const H=immHud();
   return `<div class="h3d" id="h3d">${FSIM!==null?`<button class="fsimp" data-act="fsim" data-n="">Preview: ${FSIM} days of focus <b>✕</b></button>`:""}<span class="t3hint">Drag to look · pinch to zoom · tap anything</span></div>
-  <div class="immtop">${hdr?hdr.outerHTML:''}<div class="icar" id="icar">${immWidgets().map(e=>`<div class="islide">${e}</div>`).join('')}</div></div>${H.bl}${H.br}`}
+  <div class="immtop">${hdr?hdr.outerHTML:''}${(()=>{const sl=immWidgets();return `<div class="icar" id="icar">${sl.map(e=>`<div class="islide">${e}</div>`).join('')}</div><div class="idots">${sl.map((_,i)=>`<i class="${i?'':'on'}"></i>`).join('')}</div>`})()}</div>${H.bl}${H.br}`}
 function bindImm(){const c=$('#icar');if(!c)return;const d=[...document.querySelectorAll('.idots i')];
   c.addEventListener('scroll',()=>{const i=Math.round(c.scrollLeft/(c.firstElementChild?c.firstElementChild.offsetWidth+10:1));d.forEach((x,j)=>x.classList.toggle('on',j===i))},{passive:true})}
 const HMB='<svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>';
