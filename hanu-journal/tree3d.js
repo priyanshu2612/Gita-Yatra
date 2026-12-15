@@ -6,6 +6,7 @@
 const T=window.THREE;
 if(T.ColorManagement)T.ColorManagement.legacyMode=false; // hex colours are sRGB
 const TAU=Math.PI*2;
+const easeIO=p=>p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;
 let R=null; // persistent renderer state
 
 function rng(seed){let s=seed>>>0||1;return()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296}}
@@ -581,7 +582,7 @@ function gameify(S){
   S.disp.push(...G.bloomG,G.stemG,G.bloomM,G.stemM);
   // models
   const k=S.key;
-  const placeHanu=(g,extra)=>{g.position.set(2.7,0,3.1);sc.add(g);G.hanu=Object.assign({g,j:-1,hop:3+Math.random()*4,yaw:0,path:[]},extra);
+  const placeHanu=(g,extra)=>{g.position.set(2.1,0,2.5);sc.add(g);G.hanu=Object.assign({g,j:-1,hop:3+Math.random()*4,yaw:0,path:[]},extra);
     const sh=new T.Mesh(new T.PlaneGeometry(1.1,.8),S.shM);sh.rotation.x=-Math.PI/2;sh.position.set(2.7,.03,3.1);sc.add(sh);G.hanu.sh=sh};
   const staticHanu=()=>loadModel('hanu').then(m=>{if(S.dead)return;if(!m){S.hanuSprite();return}const g=new T.Group();g.add(modelMesh(m,1.45));placeHanu(g,{})});
   // the walking Hanu: a rigged model with a walk cycle; falls back to the still model
@@ -732,10 +733,17 @@ function gameStep(S,dt,now,cam){
       else if(p<.85){const q=(p-.15)/.7;y=Math.sin(q*Math.PI)*1.25;sy=1+.12*Math.cos(q*Math.PI);sx=1-.06*Math.cos(q*Math.PI);spin=q*TAU}
       else if(p<1){const q=(p-.85)/.15;sy=1-.18*Math.sin(q*Math.PI);sx=1+.1*Math.sin(q*Math.PI)}
       else H.j=-1}
-    else if(walking){}
+    else if(walking){H.em=null}
+    else if(H.em){const E=H.em;E.t+=dt;const p=E.t/E.d;
+      if(p>=1)H.em=null;
+      else if(E.k==='bounce'){const q=(p*3)%1;y=Math.sin(q*Math.PI)*.38;sy=1+(q<.12||q>.88?-.12:.06);sx=1+(q<.12||q>.88?.08:-.03)}
+      else if(E.k==='spin'){spin=easeIO(p)*TAU*2;y=Math.sin(p*Math.PI)*.25}
+      else if(E.k==='wiggle'){H.g.rotation.z=Math.sin(p*TAU*3)*.28*(1-p);sy=1+Math.sin(p*TAU*6)*.04}
+      else if(E.k==='nod'){sy=1-Math.abs(Math.sin(p*TAU*2))*.16;sx=1+Math.abs(Math.sin(p*TAU*2))*.09}
+      else if(E.k==='grow'){const k=Math.sin(p*Math.PI);sx=sy=1+k*.3;y=k*.15}}
     else{H.hop-=dt;sy=1+Math.sin(now*2.2)*.018;sx=1-Math.sin(now*2.2)*.01;
       if(H.hop<0&&!H.walker){const q=-H.hop/.5;if(q<1){y=Math.sin(q*Math.PI)*.22}else H.hop=5+Math.random()*5}}
-    H.g.position.y=y;H.g.rotation.y=H.yaw+spin;H.g.scale.set(sx,sy,sx);if(H.sh)H.sh.scale.setScalar(1-Math.min(.5,y*.4))}
+    H.g.position.y=y;H.g.rotation.y=H.yaw+spin;if(!H.em||H.em.k!=='wiggle')H.g.rotation.z=0;H.g.scale.set(sx,sy,sx);if(H.sh)H.sh.scale.setScalar(1-Math.min(.5,y*.4))}
   // diya flame breathes
   if(G.diya){const D=G.diya;D.flare*=Math.pow(.15,dt);const f=1+Math.sin(now*9)*.06+Math.sin(now*23)*.04+D.flare*1.2;D.gl.scale.setScalar(1.25*f);D.gl.material.opacity=.75+Math.sin(now*13)*.1}
   if(G.hero){G.hero.updateMatrixWorld(true);
@@ -758,10 +766,16 @@ function gameStep(S,dt,now,cam){
     else if(e.kind==='disp'){if(e.t>=e.life){e.list.forEach(x=>x.dispose());G.fx.splice(i,1)}}
   }
 }
+// a generous screen-space box around Hanu (feet to above the head), so a finger always finds him
+function hanuNear(R,e){const H=R.S&&R.S.G&&R.S.G.hanu;if(!H||!H.g.visible)return false;const rc=R.canvas.getBoundingClientRect();
+  const sp=y=>{const v=H.g.position.clone();v.y=y;v.project(R.cam);return [rc.left+(v.x+1)/2*rc.width,rc.top+(1-v.y)/2*rc.height,v.z]};
+  const f=sp(0),h=sp(2.05);if(f[2]>1)return false;const ht=Math.max(40,f[1]-h[1]),hw=Math.max(46,ht*.5);
+  return Math.abs(e.clientX-(f[0]+h[0])/2)<hw&&e.clientY>h[1]-Math.max(34,ht*.3)&&e.clientY<f[1]+Math.max(24,ht*.15)}
+function hanuTap(R){const S=R.S,G=S.G;if(S.opts.onHanu)S.opts.onHanu();else{if(G.hanu.j<0)G.hanu.j=0;spawnHearts(S,G.hanu.g.position.clone().add(new T.Vector3(0,1.7,0)))}}
 function gameTap(R,e){
   const S=R.S,G=S.G;const rc=R.canvas.getBoundingClientRect();ndc.set((e.clientX-rc.left)/rc.width*2-1,-(e.clientY-rc.top)/rc.height*2+1);ray.setFromCamera(ndc,R.cam);
   const hit=(objs)=>{const x=ray.intersectObjects(objs.filter(Boolean),true);return x[0]||null};
-  if(G.hanu&&hit([G.hanu.g])){if(S.opts.onHanu)S.opts.onHanu();else{if(G.hanu.j<0)G.hanu.j=0;spawnHearts(S,G.hanu.g.position.clone().add(new T.Vector3(0,1.7,0)))}return}
+  if(G.hanu&&(hanuNear(R,e)||hit([G.hanu.g]))){hanuTap(R);return}
   if(G.diya&&hit([G.diya.g])){G.diya.flare=1;spawnSparks(S,G.diya.g.position.clone().add(new T.Vector3(0,.6,0)),0xFFB54A,18);return}
   const bh=hit(S.birds.filter(b=>b.g.visible).map(b=>b.g));
   if(bh){const b=S.birds.find(x=>{let o=bh.object;while(o){if(o===x.g)return true;o=o.parent}return false});if(b&&b.state==='sit')b.t=b.sit+1;return}
@@ -834,7 +848,9 @@ function bindInput(R){
     else if(R.ptr.size===2){const [a,b]=[...R.ptr.values()];const d=Math.hypot(a.x-b.x,a.y-b.y);if(R.pinch){o.tR=clamp(o.tR*R.pinch/d,6.5,R.S&&R.S.G?72:17)}R.pinch=d}});
   const up=e=>{const p=R.ptr.get(e.pointerId);R.ptr.delete(e.pointerId);if(R.ptr.size<2)R.pinch=0;if(!R.ptr.size&&R.S&&e.pointerType!=='mouse')R.S.touching=0;
     if(p&&performance.now()-(p.lt||0)>90)o.vt=0;
-    if(p&&R.moved<8&&R.ptr.size===0)R.tapOK=1};
+    if(p&&R.moved<8&&R.ptr.size===0){R.tapOK=1;
+      // Hanu opens no sheet, so answer him at once on pointerup: iOS can delay or drop the click of a quick second tap
+      if(R.S&&R.S.G&&!pick(R,e)&&hanuNear(R,e)){R.tapOK=0;hanuTap(R)}}};
   // open a note on the click that follows the tap, not on pointerup: a sheet opened on pointerup
   // would catch that click on its backdrop and close at once
   c.addEventListener('click',e=>{if(R.tapOK){R.tapOK=0;tap(R,e)}});
@@ -907,7 +923,8 @@ window.Tree3D={
   },
   // for tests: render one frame at time t without the loop
   _step(t){if(R&&R.S){R.visible=true;const k=R.raf;frame(t);cancelAnimationFrame(R.raf);R.raf=k}},
-  _hanu(){const H=R&&R.S&&R.S.G&&R.S.G.hanu;return H?{x:H.g.position.x,z:H.g.position.z,walker:!!H.walker,t:H.act?H.act.timeScale:0,path:H.path.length}:null},
+  _hanu(){const H=R&&R.S&&R.S.G&&R.S.G.hanu;return H?{x:H.g.position.x,z:H.g.position.z,walker:!!H.walker,t:H.act?H.act.timeScale:0,path:H.path.length,j:H.j,em:H.em?H.em.k:null}:null},
+  hanuEmote(k){const H=R&&R.S&&R.S.G&&R.S.G.hanu;if(!H||H.j>=0||H.path.length)return;H.em={k,t:0,d:k==='spin'?1.1:k==='bounce'?1.2:1};if(k==='grow')spawnHearts(R.S,H.g.position.clone().add(new T.Vector3(0,1.7,0)))},
   hanuJump(){const S=R&&R.S,G=S&&S.G;if(!G||!G.hanu)return;if(G.hanu.j<0)G.hanu.j=0;spawnHearts(S,G.hanu.g.position.clone().add(new T.Vector3(0,1.7,0)))},
   hanuScreen(){const H=R&&R.S&&R.S.G&&R.S.G.hanu;if(!H||!R.visible)return null;const v=H.g.position.clone();v.y+=2.05+(H.walker?0:.1);v.project(R.cam);if(v.z>1||Math.abs(v.x)>1.2||Math.abs(v.y)>1.2)return null;const rc=R.canvas.getBoundingClientRect();return [rc.left+(v.x+1)/2*rc.width,rc.top+(1-v.y)/2*rc.height]},
   _screen(x,y,z){if(!R)return null;const v=new T.Vector3(x,y,z).project(R.cam);const rc=R.canvas.getBoundingClientRect();return [rc.left+(v.x+1)/2*rc.width,rc.top+(1-v.y)/2*rc.height]},

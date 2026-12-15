@@ -130,23 +130,45 @@ textarea.fld.tall{min-height:220px}
 .h3d.on .t3hint{opacity:1;animation:t3h 1s 4s forwards}
 .immtop{position:absolute;left:0;right:0;top:0;z-index:2;padding-top:var(--st);pointer-events:none}
 .immtop>*{pointer-events:auto}
-.hdlg{position:absolute;z-index:3;left:0;top:0;width:250px;pointer-events:auto;transform-origin:50% 100%;animation:hdIn .42s cubic-bezier(.3,1.6,.5,1) both}
+.hdlg{position:absolute;z-index:6;left:0;top:0;width:250px;pointer-events:auto;transform-origin:50% 100%;animation:hdIn .42s cubic-bezier(.3,1.6,.5,1) both}
 .hdlg .bx{position:relative;background:#FFF8EA;border:3px solid #5B3A1E;border-radius:18px;padding:16px 16px 14px;box-shadow:0 5px 0 #5B3A1E,0 12px 24px #0003;font-size:14.5px;line-height:1.38;font-weight:650;color:#3A2614;min-height:58px}
 .hdlg .nm{position:absolute;left:14px;top:-15px;background:linear-gradient(#FFB347,#F08A24);color:#fff;font-weight:900;font-size:13px;letter-spacing:.3px;padding:3px 12px 4px;border-radius:10px;border:3px solid #5B3A1E;text-shadow:0 1px 0 #8A4A10}
 .hdlg .tl{position:absolute;left:50%;bottom:-13px;width:20px;height:20px;margin-left:-10px;background:#FFF8EA;border-right:3px solid #5B3A1E;border-bottom:3px solid #5B3A1E;transform:rotate(45deg);border-bottom-right-radius:5px}
 .hdlg .nx{position:absolute;right:12px;bottom:6px;font-size:11px;color:#C0702A;opacity:0;animation:hdNx .8s ease-in-out infinite alternate}.hdlg.done .nx{opacity:1}
 .hdlg .pg{position:absolute;right:14px;top:-13px;background:#5B3A1E;color:#FFE9C2;font-size:10.5px;font-weight:800;padding:2px 7px;border-radius:8px}
 .hstory p{font-size:15px;line-height:1.55;color:#33281c;margin:12px 0 0}.hsh{display:flex;gap:12px;align-items:center}.hsh img{width:58px;height:58px;object-fit:contain}.hsh small{font-size:12px;font-weight:800;color:#F08A24;text-transform:uppercase;letter-spacing:.5px}.hsh h3{margin:2px 0 0;font-size:20px}.hmoral{margin-top:12px;background:#FFF3DC;border-radius:14px;padding:10px 12px;font-size:13.5px;font-weight:700;color:#7A4A12}
-.hemo{position:absolute;z-index:3;left:0;top:0;width:40px;height:40px;margin:-46px 0 0 -20px;border-radius:50%;background:#fff;border:3px solid #5B3A1E;display:grid;place-items:center;font-weight:900;font-size:20px;line-height:1;color:#F08A24;box-shadow:0 4px 0 #5B3A1E;pointer-events:none;animation:hdEmo .9s cubic-bezier(.3,1.8,.5,1) both}
+.hemo{position:absolute;z-index:6;left:0;top:0;width:66px;height:66px;margin:-74px 0 0 -33px;border-radius:50%;background:#fff;border:3px solid #5B3A1E;display:grid;place-items:center;font-weight:900;font-size:36px;line-height:1;color:#F08A24;box-shadow:0 5px 0 #5B3A1E,0 10px 20px #0003;pointer-events:none;animation:hdEmo .9s cubic-bezier(.3,1.8,.5,1) both}
 @keyframes hdIn{0%{opacity:0;scale:.6}100%{opacity:1;scale:1}}
-@keyframes hdEmo{0%{opacity:0;scale:.2}25%{opacity:1;scale:1.2}40%{scale:1}85%{opacity:1;scale:1}100%{opacity:0;scale:.7}}
+.hdlg .eb{position:absolute;right:-12px;top:-30px;width:50px;height:50px;border-radius:50%;background:#fff;border:3px solid #5B3A1E;box-shadow:0 4px 0 #5B3A1E;display:grid;place-items:center;font-size:27px;font-weight:900;color:#F08A24;line-height:1;animation:hdEb 1.1s ease-in-out infinite alternate}
+@keyframes hdEb{0%{rotate:-10deg;scale:1}100%{rotate:10deg;scale:1.1}}
+@keyframes hdEmo{0%{opacity:0;scale:.2}25%{opacity:1;scale:1.25}40%{scale:1}85%{opacity:1;scale:1}100%{opacity:1;scale:.75}}
 @keyframes hdNx{to{translate:0 3px}}
-.fsimp{position:absolute;left:50%;bottom:calc(132px + var(--sb));transform:translateX(-50%);z-index:3;background:#1E2A3Bd9;color:#fff;font:700 12.5px inherit;font-family:inherit;padding:7px 12px;border-radius:99px;border:0;white-space:nowrap}.fsimp b{margin-left:6px;opacity:.8}
+.htl{padding:0 20px;display:flex}
+.hud{-webkit-backdrop-filter:blur(14px) saturate(1.5);backdrop-filter:blur(14px) saturate(1.5);background:#ffffff59;border:1px solid #ffffffa6;box-shadow:0 6px 20px #1a3a1a26,inset 0 1px 0 #ffffffc0;color:#1d2f22}
+.hsetu{display:flex;align-items:center;gap:8px;border-radius:18px;padding:6px 12px 6px 6px;font-family:inherit;text-align:left}
+.hsetu img{width:38px;height:38px;object-fit:contain}.hsetu small{display:block;font-size:10.5px;font-weight:800;opacity:.7;text-transform:uppercase;letter-spacing:.4px}
+.hsetu b{font-size:17px;font-weight:900;line-height:1.1}.hsetu em{font-style:normal;font-size:12px;opacity:.6;font-weight:800}
+.hbar{display:block;width:96px;height:6px;border-radius:3px;background:#ffffff80;margin-top:3px;overflow:hidden}.hbar i{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,#F7B04A,#F08A24)}
+.htoday{position:absolute;z-index:2;left:12px;bottom:calc(96px + var(--sb));width:158px;border-radius:22px;padding:9px 10px 8px}
+.hth{display:flex;align-items:center;justify-content:space-between}.hth b{font-size:13px;font-weight:900}.hth button{width:34px;height:34px;margin:-6px -4px -4px 0}.hth img{width:34px;height:34px;object-fit:contain}
+.hacts{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:5px}
+.hacts button{position:relative;display:flex;flex-direction:column;align-items:center;gap:1px;padding:5px 0 4px;border-radius:13px;background:#ffffff66;font-family:inherit;color:#1d2f22}
+.hacts button img{width:24px;height:24px;object-fit:contain}.hacts button span{font-size:10px;font-weight:800}
+.hacts button.ok{background:#d8f3dfd9}.hacts button i{position:absolute;top:2px;right:5px;width:15px;height:15px;border-radius:50%;background:#3BAA5C;color:#fff;font-size:9px;font-style:normal;display:grid;place-items:center}
+.hcnt{font-size:10.5px;font-weight:800;opacity:.7;text-align:center;margin-top:5px}
+.hsetu2{display:block;width:100%;margin-top:7px;text-align:left;font-size:11px;font-weight:700;color:#3a4a3c}.hsetu2 b{font-weight:900;color:#1d2f22}.hsetu2 .hbar{margin-top:4px;width:100%}
+.hbr{position:absolute;z-index:2;right:12px;bottom:calc(96px + var(--sb));display:flex;flex-direction:column;gap:10px;align-items:center}
+.hrb{display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;font-family:inherit}
+.hrbi{position:relative;width:56px;height:56px;border-radius:50%;display:grid;place-items:center;-webkit-backdrop-filter:blur(14px) saturate(1.5);backdrop-filter:blur(14px) saturate(1.5);background:#ffffff59;border:1px solid #ffffffa6;box-shadow:0 6px 18px #1a3a1a2e,inset 0 1px 0 #ffffffc0}
+.hrbi img{width:40px;height:40px;object-fit:contain}.hrbi em{position:absolute;top:-3px;right:-5px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#F08A24;color:#fff;font-size:11px;font-weight:900;font-style:normal;display:grid;place-items:center;border:2px solid #fff}
+.hrb small{font-size:10.5px;font-weight:900;color:#fff;text-shadow:0 1px 3px #0008}
+.hring{position:absolute;inset:-3px;width:62px;height:62px;transform:rotate(-90deg)}.hring circle{fill:none;stroke:#ffffff70;stroke-width:3}.hring circle+circle{stroke:#F08A24;stroke-linecap:round}
+.fsimp{position:absolute;left:50%;top:calc(var(--st) + 150px);transform:translateX(-50%);z-index:3;background:#1E2A3Bd9;color:#fff;font:700 12.5px inherit;font-family:inherit;padding:7px 12px;border-radius:99px;border:0;white-space:nowrap}.fsimp b{margin-left:6px;opacity:.8}
 .fsimr{display:flex;gap:6px;margin-top:12px}.fsimr button{flex:1;border:0;background:var(--fill);border-radius:99px;padding:8px 0;font:700 12.5px inherit;font-family:inherit;color:var(--ink)}.fsimr button.on{background:var(--ink);color:#fff}
-.immtop{background:linear-gradient(#8EC3EE 0,#A9D2F2 calc(var(--st) + 30px),#C6E1F5d9 calc(var(--st) + 110px),#DCEBF500 calc(var(--st) + 260px))}.immtop .hdr{background:none;padding-bottom:6px}
-.icar{display:flex;align-items:flex-start;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:10px 20px 30px;scrollbar-width:none;touch-action:pan-x}
+.immtop{padding-bottom:70px;pointer-events:none;background:linear-gradient(#8EC3EE 0,#A9D2F2 calc(var(--st) + 30px),#C6E1F5c0 calc(var(--st) + 100px),#DCEBF500 100%)}.immtop .hdr{background:none;padding-bottom:6px}
+.icar{display:flex;align-items:flex-start;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 20px 22px;scrollbar-width:none;touch-action:pan-x}
 .icar::-webkit-scrollbar{display:none}
-.islide{flex:0 0 84%;scroll-snap-align:center;height:156px;overflow:hidden;border-radius:26px;background:#ffffff42;-webkit-backdrop-filter:blur(16px) saturate(1.5);backdrop-filter:blur(16px) saturate(1.5);border:1px solid #ffffff8c;box-shadow:0 8px 28px #1a3a1a22,inset 0 1px 0 #ffffffb0}
+.islide{flex:0 0 84%;scroll-snap-align:center;height:134px;overflow:hidden;border-radius:26px;background:#ffffff42;-webkit-backdrop-filter:blur(16px) saturate(1.5);backdrop-filter:blur(16px) saturate(1.5);border:1px solid #ffffff8c;box-shadow:0 8px 28px #1a3a1a22,inset 0 1px 0 #ffffffb0}
 .iw{height:100%;display:flex;flex-direction:column;padding:12px 14px 12px}
 .iwh{display:flex;align-items:center;gap:8px;height:28px;margin-bottom:8px}
 .iwh img{width:26px;height:26px;object-fit:contain}
@@ -1306,8 +1328,8 @@ function focusFlowers(){const y=TODAY.getFullYear(),m=TODAY.getMonth();
   return (S.focus||[]).filter(f=>f.done&&f.date&&parse(f.date).getFullYear()===y&&parse(f.date).getMonth()===m)}
 /* game-style Hanu dialogue that floats above the 3D Hanu in the meadow */
 let HD=null;
-function hanuDialog(lines,o){o=o||{};const host=$('#h3d');if(!host||!window.Tree3D||!Tree3D.hanuScreen)return;closeHanuDialog();
-  const emo=document.createElement('div');emo.className='hemo';emo.textContent=o.emo||'!';host.appendChild(emo);
+function hanuDialog(lines,o){o=o||{};const h3=$('#h3d'),host=h3&&h3.parentElement;if(!host||!window.Tree3D||!Tree3D.hanuScreen)return;closeHanuDialog();
+  const emo=document.createElement('div');emo.className='hemo';emo.textContent=o.emo||'!';host.appendChild(emo);if(o.move!==false&&Tree3D.hanuEmote)Tree3D.hanuEmote(HANU_MOVE[o.emo||'!']||'nod');
   HD={host,lines,i:0,c:0,emo,el:null,raf:0,tmr:0,o};
   const place=()=>{if(!HD||!HD.host.isConnected){closeHanuDialog();return}const p=Tree3D.hanuScreen();const hr=HD.host.getBoundingClientRect();
     [HD.emo,HD.el].forEach(e=>{if(!e)return;if(!p){e.style.visibility='hidden';return}e.style.visibility='';let x=p[0]-hr.left,y=p[1]-hr.top;
@@ -1316,7 +1338,7 @@ function hanuDialog(lines,o){o=o||{};const host=$('#h3d');if(!host||!window.Tree
     HD.raf=requestAnimationFrame(place)};
   place();
   HD.tmr=setTimeout(()=>{if(!HD)return;emo.remove();HD.emo=null;const el=document.createElement('div');el.className='hdlg';el.setAttribute('role','dialog');el.setAttribute('aria-label','Hanu says');
-    el.innerHTML='<div class="bx"><span class="nm">Hanu</span>'+(lines.length>1?'<span class="pg"></span>':'')+'<span class="tx"></span><span class="nx">▼ tap</span></div><i class="tl"></i>';
+    el.innerHTML='<div class="bx"><span class="nm">Hanu</span>'+(o.emo?'<span class="eb">'+o.emo+'</span>':'')+(lines.length>1?'<span class="pg"></span>':'')+'<span class="tx"></span><span class="nx">▼ tap</span></div><i class="tl"></i>';
     el.addEventListener('click',e=>{e.stopPropagation();hdAdvance()});host.appendChild(el);HD.el=el;hdType()},700)}
 function hdType(){if(!HD||!HD.el)return;const t=HD.lines[HD.i],tx=HD.el.querySelector('.tx'),pg=HD.el.querySelector('.pg');if(pg)pg.textContent=(HD.i+1)+'/'+HD.lines.length;HD.c=0;HD.el.classList.remove('done');
   clearInterval(HD.ti);HD.ti=setInterval(()=>{if(!HD){return}HD.c+=1;tx.textContent=t.slice(0,HD.c);if(HD.c>=t.length){clearInterval(HD.ti);HD.el.classList.add('done');if(HD.o.auto&&HD.i===HD.lines.length-1){const me=HD;setTimeout(()=>{if(HD===me)closeHanuDialog()},HD.o.auto)}}},26)}
@@ -1325,6 +1347,7 @@ function hdAdvance(){if(!HD||!HD.el)return;const t=HD.lines[HD.i];if(HD.c<t.leng
 function closeHanuDialog(){if(!HD)return;const done=HD.o&&HD.o.onDone&&HD.el&&HD.i===HD.lines.length-1&&HD.c>=HD.lines[HD.i].length?HD.o.onDone:null;cancelAnimationFrame(HD.raf);clearTimeout(HD.tmr);clearInterval(HD.ti);HD.emo&&HD.emo.remove();HD.el&&HD.el.remove();HD=null;if(done)done()}
 /* Hanu's moods in the meadow: random sayings, emotes, double-tap jump, little stories */
 const HANU_EMO=['!','♥','♪','✨','?','☀','💪','🙏','😄','🌼'];
+const HANU_MOVE={'!':'nod','♥':'grow','♪':'wiggle','✨':'spin','?':'wiggle','☀':'bounce','💪':'grow','🙏':'nod','😄':'bounce','🌼':'spin'};
 const HANU_SAY=['A mountain is only many small stones. Place one today.','I once forgot my own strength. Jambavan reminded me. Let me remind you: you are stronger than you feel.','Breathe in "Ram", breathe out worry. Again!','Small steps reach Lanka too, mitra.','Even the ocean looked wide to me once. Then I jumped.','Write one honest line today. That is enough.','Your mind is a monkey too. Be kind to it, then guide it.','A grateful heart is lighter than a feather. Hop hop!','When you feel stuck, stand up, stretch, smile. Then begin.','Ram ji does not count mistakes. He counts tries.','Tapasya is just showing up again tomorrow.','I carried a whole mountain because I did not stop to doubt.','Shh... listen. The birds are cheering for you.','One stone today, a bridge tomorrow.','Strength is quiet. It looks like doing the next small thing.','Jai Shri Ram! Today is a fresh page.'];
 const HANU_WALK=['Hop hop!','Lead the way, mitra!','Oh, a nice spot!','Walking with you is my favourite.','Tum chalo, main saath hoon.','Ooh, flowers!','Wheee!'];
 const HANU_JUMP=['Jai Bajrang!','Wheee!','Higher, higher!','Did you see that?','To Lanka and back!'];
@@ -1339,10 +1362,11 @@ let hanuTapT=0,hanuTapTm=0,hanuLast=-1;
 const pickR=a=>{let i;do{i=Math.floor(Math.random()*a.length)}while(a.length>2&&i===hanuLast);hanuLast=i;return a[i]};
 function hanuStorySheet(st){const [title,body,moral]=st;layer.innerHTML=`<div class="ovl" data-act="close"><div class="box hstory"><div class="hsh"><img src="${IMG('hanu_cheer')}" alt=""><div><small>Hanu's story time</small><h3>${title}</h3></div></div><p>${body}</p><div class="hmoral">✨ ${moral}</div><button class="pb" data-act="close" style="width:100%;margin-top:14px">Jai Shri Ram!</button></div></div>`}
 function hanuTapped(){const now=Date.now();
-  if(now-hanuTapT<330){clearTimeout(hanuTapTm);hanuTapT=0;Tree3D.hanuJump&&Tree3D.hanuJump();if(!HD||!HD.el)hanuDialog([HANU_JUMP[Math.floor(Math.random()*HANU_JUMP.length)]],{emo:['♪','✨','💪','😄'][Math.floor(Math.random()*4)],auto:1600});return}
-  hanuTapT=now;clearTimeout(hanuTapTm);hanuTapTm=setTimeout(()=>{if(HD&&HD.el){hdAdvance();return}
+  // double tap (two taps within 420ms) = jump; a single tap = a random saying with a big emote and a matching move
+  if(now-hanuTapT<420){clearTimeout(hanuTapTm);hanuTapT=0;Tree3D.hanuJump&&Tree3D.hanuJump();hanuDialog([HANU_JUMP[Math.floor(Math.random()*HANU_JUMP.length)]],{emo:['♪','✨','💪','😄'][Math.floor(Math.random()*4)],auto:1800,move:false});return}
+  hanuTapT=now;clearTimeout(hanuTapTm);hanuTapTm=setTimeout(()=>{hanuTapT=0;if(HD&&HD.el&&HD.o.onDone){hdAdvance();return}
     if(Math.random()<.22){const st=HANU_STORY[Math.floor(Math.random()*HANU_STORY.length)];hanuDialog(['Psst... want to hear a tiny story? Tap me!'],{emo:'📖',onDone:()=>hanuStorySheet(st)});return}
-    hanuDialog([pickR(HANU_SAY)],{emo:HANU_EMO[Math.floor(Math.random()*HANU_EMO.length)],auto:5000})},340)}
+    hanuDialog([pickR(HANU_SAY)],{emo:HANU_EMO[Math.floor(Math.random()*HANU_EMO.length)],auto:5000})},430)}
 function hanuWalked(){if(HD&&HD.el)return;if(Math.random()<.45)hanuDialog([HANU_WALK[Math.floor(Math.random()*HANU_WALK.length)]],{emo:['♪','🌼','😄','!'][Math.floor(Math.random()*4)],auto:1500})}
 function hanuLines(){const t=actN(dkey(TODAY)),nm=(S.profile&&S.profile.name)||'mitra';const h=new Date().getHours();return [`${h<12?'Shubh prabhat':h<17?'Namaste':'Shubh sandhya'}, ${nm}! Jai Shri Ram!`,HANU_LINE[Math.min(t,4)]]}
 function mountHome3D(){const el=$('#h3d');if(!el)return;
@@ -1355,7 +1379,7 @@ function mountHome3D(){const el=$('#h3d');if(!el)return;
     if(want>pool.length){for(let d=29;d<=Math.min(31,28+want-pool.length);d++)days.push({k:y+'-'+pad2(m+1)+'-'+pad2(d),d,n:1})}}
   const c=c0,fit=outfitImg(),hanu=IMG(fit||(c<4?'hanu_write':'hanu_cheer'));const fl=focusFlowers();
   loadTree3D().then(()=>{if(!el.isConnected)return;
-    try{if(window.Tree3D.mount(el,{key:'g'+y+'-'+m+':'+days.map(d=>d.k+'x'+d.n).join(',')+':'+hanu+':f'+(FSIM===null?'':'s'+FSIM)+':c'+c+fl.map(f=>f.mins).join('.'),count:c,days,flowers:fl,onFlower:f=>toast(f.sim?`Preview: a ${f.mins}-minute focus flower`:`${f.mins}-minute focus on ${parse(f.date).getDate()} ${MON[parse(f.date).getMonth()].slice(0,3)}. Shabash, mitra!`),month:m,hanu,game:true,hanu3d:!fit,noteSrc:IMG('note_folded'),shiftY:.1,camR:19,onDay:k=>{if(FSIM!==null)toast('Preview note: your real entries are unchanged');else openDay(k)},onHanu:hanuTapped,onWalk:hanuWalked}))el.classList.add('on');if(!sessionStorage.getItem('hanuHi')){sessionStorage.setItem('hanuHi','1');setTimeout(()=>{if(el.isConnected&&!HD)hanuDialog(hanuLines())},3800)}}catch(e){console.warn('3D off',e)}
+    try{if(window.Tree3D.mount(el,{key:'g'+y+'-'+m+':'+days.map(d=>d.k+'x'+d.n).join(',')+':'+hanu+':f'+(FSIM===null?'':'s'+FSIM)+':c'+c+fl.map(f=>f.mins).join('.'),count:c,days,flowers:fl,onFlower:f=>toast(f.sim?`Preview: a ${f.mins}-minute focus flower`:`${f.mins}-minute focus on ${parse(f.date).getDate()} ${MON[parse(f.date).getMonth()].slice(0,3)}. Shabash, mitra!`),month:m,hanu,game:true,hanu3d:!fit,noteSrc:IMG('note_folded'),shiftY:.05,camR:19,onDay:k=>{if(FSIM!==null)toast('Preview note: your real entries are unchanged');else openDay(k)},onHanu:hanuTapped,onWalk:hanuWalked}))el.classList.add('on');if(!sessionStorage.getItem('hanuHi')){sessionStorage.setItem('hanuHi','1');setTimeout(()=>{if(el.isConnected&&!HD)hanuDialog(hanuLines())},3800)}}catch(e){console.warn('3D off',e)}
   }).catch(()=>{toast('The 3D meadow could not load on this device')})}
 /* immersive Home: same-size frosted glass widgets for the top carousel */
 function immWidgets(){
@@ -1366,24 +1390,37 @@ function immWidgets(){
   const go={journal:'data-act="write"',grat:'data-tab="jar"',mood:'data-tab="mood"',focus:'data-tab="focus"'};
   const W=(icon,title,act,body,cls='')=>`<div class="iw ${cls}"><div class="iwh"><img src="${IMG(icon)}" alt=""><b>${title}</b>${act?`<button ${act} aria-label="Open ${title}">${ICO.r}</button>`:''}</div><div class="iwb">${body}</div></div>`;
   const out=[];
-  out.push(W('setu_stone_4','Akshar Setu','data-act="streaks" data-m="setu"',`<div class="iwsetu tap" data-act="streaks" data-m="setu"><div class="row">${L.slice(-5).map(x=>`<img src="${stoneImg(x.n)}" alt="">`).join('')||'<span>Your first stone is waiting</span>'}<img class="hn" src="${IMG(t?'hanu_carry_stone':'hanu_wait_shore')}" alt=""></div><div class="iwbar"><i style="width:${Math.max(2,n/SETU_GOAL*100)}%"></i></div></div>`));
-  out.push(W('ic_calendar',"Today's stone",'data-act="streaks" data-m="setu"',`<div class="iwacts">${ACTS.map(([k,l,ic])=>`<button class="${a[k]?'ok':''}" ${a[k]?'':go[k]}>${a[k]?'<i>✓</i>':`<img src="${IMG(ic)}" alt="">`}${l}</button>`).join('')}</div><div class="iwst"><img src="${stoneImg(Math.max(1,t))}" style="${t?'':'opacity:.4;filter:grayscale(1)'}" alt=""><span>${t?STONE_NAME[t]:'No stone yet'}</span></div>`,'two'));
-  out.push(W('ic_journal',"Today's activities",'',`<div class="iwstats">
+  if(0)out.push(W('setu_stone_4','Akshar Setu','data-act="streaks" data-m="setu"',`<div class="iwsetu tap" data-act="streaks" data-m="setu"><div class="row">${L.slice(-5).map(x=>`<img src="${stoneImg(x.n)}" alt="">`).join('')||'<span>Your first stone is waiting</span>'}<img class="hn" src="${IMG(t?'hanu_carry_stone':'hanu_wait_shore')}" alt=""></div><div class="iwbar"><i style="width:${Math.max(2,n/SETU_GOAL*100)}%"></i></div></div>`));
+  if(0)out.push(W('ic_calendar',"Today's stone",'data-act="streaks" data-m="setu"',`<div class="iwacts">${ACTS.map(([k,l,ic])=>`<button class="${a[k]?'ok':''}" ${a[k]?'':go[k]}>${a[k]?'<i>✓</i>':`<img src="${IMG(ic)}" alt="">`}${l}</button>`).join('')}</div><div class="iwst"><img src="${stoneImg(Math.max(1,t))}" style="${t?'':'opacity:.4;filter:grayscale(1)'}" alt=""><span>${t?STONE_NAME[t]:'No stone yet'}</span></div>`,'two'));
+  const tA=W('ic_journal',"Today's activities",'',`<div class="iwstats">
     <button data-tab="journal"><img src="${IMG('ic_journal')}" alt=""><b>${te}</b><span>Journal</span></button>
     <button data-tab="jar"><img src="${IMG('ic_jar')}" alt=""><b>${gm}</b><span>Gratitude</span></button>
     <button data-tab="mood"><img src="${IMG(ma===null?'ic_mood':'mood_'+(ma+1))}" alt=""><b>${S.moods.filter(x=>x.date===tk).length}</b><span>Mood</span></button>
-    <button data-tab="focus"><img src="${IMG('ic_focus')}" alt=""><b>${fo.length}</b><span>Focus</span></button></div>`));
-  if(nr)out.push(W('ic_flame',"Hanu's next blessing",'data-act="streaks"',`<div class="iwnr tap" data-act="streaks"><img src="${IMG(nr.img)}" alt=""><div><b>${nr.at-cur} more day${nr.at-cur>1?'s':''}</b><span>A ${nr.at}-day streak reveals a new outfit.</span><div class="iwbar"><i style="width:${Math.round(cur/nr.at*100)}%"></i></div></div></div>`));
+    <button data-tab="focus"><img src="${IMG('ic_focus')}" alt=""><b>${fo.length}</b><span>Focus</span></button></div>`);
+  if(nr&&0)out.push(W('ic_flame',"Hanu's next blessing",'data-act="streaks"',`<div class="iwnr tap" data-act="streaks"><img src="${IMG(nr.img)}" alt=""><div><b>${nr.at-cur} more day${nr.at-cur>1?'s':''}</b><span>A ${nr.at}-day streak reveals a new outfit.</span><div class="iwbar"><i style="width:${Math.round(cur/nr.at*100)}%"></i></div></div></div>`));
   out.push(W('st_laddoo','Your collection','',`<div class="iwcol"><button data-act="stksheet"><b>${own}<small>/${STK21N}</small></b><span>Stickers</span></button><button data-act="outsheet"><b>${ou.length}<small>/${OUTFITS.length}</small></b><span>Hanu's outfits</span></button></div>`));
   out.push(W('hanu_cheer','Leap to Lanka','data-act="game"',`<div class="iwgame tap" data-act="game"><div><span>Two minutes with Hanu instead of a scroll.</span><em>Today's best <b>${g.best}</b> · ${gMins(g.secs)} min</em></div><button class="pb" data-act="game">Play</button></div>`));
-  return out;
+  // order: the game first, then the collection, then today's counts
+  return [out[1],out[0],tA];
 }
+/* immersive Home as a game HUD: small frosted widgets pinned to the corners over the meadow */
+function immHud(){const tk=dkey(TODAY),a=actsOf(tk),t=actN(tk),L=stones(),n=L.length;
+  const nr=nextReward(),cur=Math.max(streak(),best()),own=stOwn(),g=gToday();
+  const go={journal:'data-act="write"',grat:'data-tab="jar"',mood:'data-tab="mood"',focus:'data-tab="focus"'};
+  const tl=`<button class="hud hsetu" data-act="streaks" data-m="setu" aria-label="Akshar Setu, ${n} of ${SETU_GOAL} stones"><img src="${IMG('setu_stone_4')}" alt=""><div><small>Akshar Setu</small><b>${n}<em>/${SETU_GOAL}</em></b><i class="hbar"><i style="width:${Math.max(3,n/SETU_GOAL*100)}%"></i></i></div></button>`;
+  const bl=`<div class="hud htoday"><div class="hth"><b>Today's stone</b><button data-act="streaks" data-m="setu" aria-label="Open Today's stone"><img src="${stoneImg(Math.max(1,t))}" style="${t?'':'opacity:.45;filter:grayscale(1)'}" alt=""></button></div>
+    <div class="hacts">${ACTS.map(([k,l,ic])=>`<button class="${a[k]?'ok':''}" ${a[k]?'data-act="streaks" data-m="setu"':go[k]} aria-label="${l}${a[k]?' done':''}"><img src="${IMG(ic)}" alt="">${a[k]?'<i>✓</i>':''}<span>${l}</span></button>`).join('')}</div>
+    <button class="hsetu2" data-act="streaks" data-m="setu" aria-label="Akshar Setu, ${n} of ${SETU_GOAL} stones"><span>${t}/4 today · Setu <b>${n}</b>/${SETU_GOAL}</span><i class="hbar"><i style="width:${Math.max(3,n/SETU_GOAL*100)}%"></i></i></button></div>`;
+  const rb=(act,img,label,extra='',badge='')=>`<button class="hud hrb" ${act} aria-label="${label}"><span class="hrbi"><img src="${IMG(img)}" alt="">${badge?`<em>${badge}</em>`:''}${extra}</span><small>${label}</small></button>`;
+  const ring=p=>`<svg class="hring" viewBox="0 0 36 36"><circle cx="18" cy="18" r="16"/><circle cx="18" cy="18" r="16" style="stroke-dasharray:${Math.round(p*100.5)} 101"/></svg>`;
+  const br=`<div class="hbr">${nr?rb('data-act="streaks"',nr.img,`${nr.at-cur} day${nr.at-cur>1?'s':''}`,ring(cur/nr.at)):rb('data-act="outsheet"','hanu_cheer','Outfits')}</div>`;
+  return {tl,bl,br}}
 function homeImm(html){
   const t=document.createElement('template');t.innerHTML=html;const kids=[...t.content.children];
   const hdr=kids.find(e=>e.classList.contains('hdr'));
-  const slides=immWidgets();
+  const H=immHud();
   return `<div class="h3d" id="h3d">${FSIM!==null?`<button class="fsimp" data-act="fsim" data-n="">Preview: ${FSIM} days of focus <b>✕</b></button>`:""}<span class="t3hint">Drag to look · pinch to zoom · tap anything</span></div>
-  <div class="immtop">${hdr?hdr.outerHTML:''}<div class="icar" id="icar">${slides.map(e=>`<div class="islide">${e}</div>`).join('')}</div><div class="idots">${slides.map((_,i)=>`<i class="${i?'':'on'}"></i>`).join('')}</div></div>`}
+  <div class="immtop">${hdr?hdr.outerHTML:''}<div class="icar" id="icar">${immWidgets().map(e=>`<div class="islide">${e}</div>`).join('')}</div></div>${H.bl}${H.br}`}
 function bindImm(){const c=$('#icar');if(!c)return;const d=[...document.querySelectorAll('.idots i')];
   c.addEventListener('scroll',()=>{const i=Math.round(c.scrollLeft/(c.firstElementChild?c.firstElementChild.offsetWidth+10:1));d.forEach((x,j)=>x.classList.toggle('on',j===i))},{passive:true})}
 const HMB='<svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>';
