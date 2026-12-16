@@ -13,7 +13,7 @@ function H(x,z){const y=islandH(x,z)*smooth(max(0,min(1,(hypot(x,z)-9.6)/7)));
  return mix(mix(y,9,hill),1,basin)}
 function islandH(x,z){let b=shore(x,z);return mix(-2.4+b*.125,inner(x,z),smooth(max(0,min(1,(b-7)/12))))}
 function inner(x,z){let d=hypot(x+26,z+29)-9;if(d<2)return mix(.46+d*.38,hill(x,z),smooth(max(0,d/2)));let l=lake(x,z);return mix((l-1)*2.15+.06,hill(x,z),smooth(max(0,min(1,(l-1.01)*3.8))))}
-function hill(x,z){return -4*(1-smooth(min(1,hypot(x+26,z+29)/10)))+ .72*sin(x*.115+z*.054)+.68*cos(.134*z)+.15*sin(x*.31+z*.18)+1.4*noise(x*.055,z*.055)+max(0,hypot(x,z)-65)*.054}
+function hill(x,z){return -4*(1-smooth(min(1,hypot(x+26,z+29)/10)))+ .72*sin(x*.115+z*.054)+.68*cos(.134*z)+.065*sin(x*.31+z*.18)+1.17*noise(x*.055,z*.055)+max(0,hypot(x,z)-65)*.054}
 const data=new Uint8Array(256*256);for(let i=0;i<data.length;i++)data[i]=hash[i]*255
 let tex=new T.DataTexture(data,256,256,T.RedFormat);tex.wrapS=tex.wrapT=T.RepeatWrapping;tex.magFilter=tex.minFilter=T.LinearFilter;tex.needsUpdate=true
 let uni={touch:U.touch,rip:U.rip,clock:U.time,dawn:{value:0},night:{value:0},time:{value:0},tex:{value:tex},stone:{value:new V()},shade:{value:null}}
@@ -78,7 +78,7 @@ dark+=star*step(.948,key)*smoothstep(.0,.16,yy)*(.78+.22*sin(time*2.+key*630.));
 dark=mix(dark,vec3(.174,.216,.365),fill*.46);
 float md=distance(dir,normalize(vec3(.75,.255,-.66)));
 dark+=vec3(.58,.785,1.)*(.38*exp(-md*9.)+1.-smoothstep(.041,.044,md));
-col=mix(mix(col,dawnSky,dawn),dark,night);
+col=mix(col,vec3(1.,.797,.677),.61*(1.-smoothstep(.0,.41,yy)));col=mix(mix(col,dawnSky,dawn),dark,night);
 `,{side:T.BackSide,depthWrite:false}));sky.renderOrder=-5;sky.frustumCulled=false
 function plane(size,count,height){let g=new T.PlaneGeometry(size,size,count,count);g.rotateX(-M.PI/2);let a=g.attributes.position;for(let i=0;i<a.count;i++)a.setY(i,height(a.getX(i),a.getZ(i)));g.computeVertexNormals();return g}
 const coastal=`
@@ -92,8 +92,8 @@ float n1=fb(u*.69+vec2(time*.29,-time*.24));
 float n2=fb(u*vec2(.65,1.5)-time*.21);
 float wave=depth+tide(u,time)+.76*(n1-.5);if(wave<0.)discard;
 float lace=1.-smoothstep(.006,.064,abs(n1-n2));
-col=mix(vec3(.65,.91,.819),vec3(.072,.813,.745),smoothstep(-.25,6.,wave));
-col=mix(col,vec3(.012,.525,.686),smoothstep(5.,34.,depth+5.*n1));
+col=mix(vec3(.65,.91,.819),vec3(.165,.863,.794),smoothstep(-.25,6.,wave));
+col=mix(col,vec3(.04,.666,.718),smoothstep(5.,34.,depth+5.*n1));
 col=mix(col,vec3(.06,.47,.686),smoothstep(32.,93.,depth));
 col=mix(col,vec3(.91,.872,.695),.65*smoothstep(.0,2.9,depth*(-1.)));col+=.079*lace*(1.-smoothstep(7.,39.,depth))+.13*(n1-.5);
 float surf=1.-smoothstep(.06,.4,wave);surf+=.39*(1.-smoothstep(.21,.79,wave))*n2;
@@ -115,9 +115,13 @@ function geo(name){let [v,f,c]=models[name],g=new T.BufferGeometry;g.setAttribut
 let trees=[],groups=Array.from({length:5},()=>[])
 function trailX(z){return .55-3*sin((z-6)*.118)}
 function onTrail(x,z,width=2){return z>4&&z<59&&abs(x-trailX(z))<width}
-function plant(i,x,z,s){if(hypot(x-20,z+15)<10||hypot(x+19,z-6)<10||abs(x+19)<5&&z>10&&z<34){r();return}if((z<0&&abs(x-5)<2.3)||onTrail(x,z,3.4)||abs(x)<9&&z>15&&z<33){r();return}groups[i].push(new T.Matrix4().makeRotationY(r()*6.28).scale(new V(s,s,s)).setPosition(x,H(x,z),z));if(i!=4){trees.push([x,z,s*.34]);shadow(x+2*s,z-1.4*s,4.9*s,2.6*s);shadow(x,z,s,s)}else shadow(x,z,s*1.6,s)}
+function plant(i,x,z,s){if(hypot(x+57,z+11)<7||hypot(x-11,z-4)<6||hypot(x+11,z+3)<6){r();return}if(hypot(x-20,z+15)<10||hypot(x+19,z-6)<10||abs(x+19)<5&&z>10&&z<34){r();return}if((z<0&&abs(x-5)<2.3)||onTrail(x,z,3.4)||abs(x)<9&&z>15&&z<33){r();return}groups[i].push(new T.Matrix4().makeRotationY(r()*6.28).scale(new V(s,s,s)).setPosition(x,H(x,z),z));if(i!=4){trees.push([x,z,s*.34]);shadow(x+2*s,z-1.4*s,4.9*s,2.6*s);shadow(x,z,s,s)}else shadow(x,z,s*1.6,s)}
 const tau=M.PI*2,rad=a=>51+5*cos(4*a)+3*sin(3*a),road=(a,d=0)=>{let x=-(rad(a)+d)*cos(a),z=-(rad(a)+d)*sin(a);return new V(x,H(x,z),z)}
 for(let i=0;i<210;i++){let a=r()*tau,d=(r()<.6?-1:1)*(10+r()*29),p=road(a,d);if(shore(p.x,p.z)<17||lake(p.x,p.z)<1.12||hypot(p.x+26,p.z+29)<10||abs(p.x)<21&&abs(p.z)<21||abs(p.z)<19&&p.x<-35)continue;plant(i%4,p.x,p.z,.55+r()*.7)}
+for(let i=0;i<52;i++){
+ const angle=i*2.4,d=29+12*sin(i*37),x=d*sin(angle),z=d*cos(angle);
+ if(hypot(x+26,z+29)>12&&abs(x)>9&&abs(z)>6)plant(i%4,x,z,.45+.18*sin(i))
+}
 uni.shade.value=new T.CanvasTexture(map);uni.shade.value.flipY=false
 let wood=mat(`p=(instanceMatrix*vec4(p,1.)).xyz;N=mat3(instanceMatrix)*normal;K=color;
 vec2 sight=stone.xz-cameraPosition.xz;
