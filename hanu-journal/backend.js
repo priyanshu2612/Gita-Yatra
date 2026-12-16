@@ -23,7 +23,8 @@ const LOCAL=new Set(['v','authed','profile','onboarded','features',...Object.key
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 
 let sb=null,user=null,shadow=null,getS=null,timer=null,busy=false,again=false,fails=0,onStatus=()=>{};
-const HB={live:false,user:()=>user};
+let urgeOwner=null;
+const HB={live:false,user:()=>user,canUseUrge:()=>!!user?.id&&urgeOwner===user.id};
 
 HB.init=async()=>{
   if(!window.supabase)return false;
@@ -53,7 +54,7 @@ HB.signIn=async(email,password)=>{
   if(error)return{error:nice(error.message)};
   user=data.user;return{user};
 };
-HB.signOut=async()=>{await HB.flush();await sb.auth.signOut();user=null;shadow=null};
+HB.signOut=async()=>{await HB.flush();await sb.auth.signOut();user=null;urgeOwner=null;shadow=null};
 
 async function all(t){
   const out=[];for(let i=0;;i+=1000){const {data,error}=await sb.from(t).select('*').order('created_at').range(i,i+999);if(error)throw error;out.push(...data);if(data.length<1000)return out}
@@ -65,13 +66,18 @@ HB.load=async(defaults)=>{
   let {data:p,error}=await sb.from('profiles').select('*').eq('id',user.id).maybeSingle();
   if(error)throw error;
   if(!p){const r=await sb.from('profiles').insert({id:user.id}).select().single();if(r.error)throw r.error;p=r.data}
-  const lists=await Promise.all(Object.values(COLS).map(c=>all(c.t)));
+  urgeOwner=null;
+  const owner=user.id;
   // per-user feature switches, set server-side only (table user_features, read-only to the user)
   const fx=await sb.from('user_features').select('feature');
+  const features=fx.error?[]:(fx.data||[]).map(r=>r.feature);
+  if(user?.id!==owner)throw new Error('Account changed');
+  if(features.includes('urge'))urgeOwner=owner;
+  const lists=await Promise.all(Object.entries(COLS).map(([k,c])=>k==='urges'&&!HB.canUseUrge()?[]:all(c.t)));
   const S={v:2,authed:true,onboarded:!!p.onboarded,...defaults(new Date(p.created_at)),...(p.settings||{})};
   if(p.answers&&Object.keys(p.answers).length)S.profile=p.answers;
   Object.keys(COLS).forEach((k,i)=>S[k]=lists[i].map(COLS[k].from));
-  S.features=fx.error?[]:(fx.data||[]).map(r=>r.feature);
+  S.features=features;
   const paths=S.entries.filter(e=>e.photoPath).map(e=>e.photoPath);
   if(paths.length){const {data}=await sb.storage.from(BUCKET).createSignedUrls(paths,60*60*24*7);const m={};(data||[]).forEach(d=>{if(d.signedUrl)m[d.path]=d.signedUrl});S.entries.forEach(e=>{if(e.photoPath)e.photo=m[e.photoPath]||null})}
   shadow=snap(S);
@@ -102,6 +108,7 @@ async function push(){
   const now=snap(S),jobs=[];
   if(now.profile!==shadow.profile){const v=JSON.parse(now.profile);jobs.push(sb.from('profiles').update({...v,updated_at:new Date().toISOString()}).eq('id',user.id))}
   for(const k in COLS){
+    if(k==='urges'&&!HB.canUseUrge())continue;
     const ups=[],dels=[];
     now[k].forEach((v,id)=>{if(shadow[k].get(id)!==v)ups.push({...JSON.parse(v),user_id:user.id})});
     shadow[k].forEach((_,id)=>{if(!now[k].has(id))dels.push(id)});
