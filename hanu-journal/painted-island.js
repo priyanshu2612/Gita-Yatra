@@ -7,7 +7,10 @@ function noise(x,z){let i=floor(x),j=floor(z),a=smooth(x-i),b=smooth(z-j);return
 function lake(x,z){return hypot((x+67)/9.3,(z+11)/12.8)}
 function radius(a){return 87+3*cos(4*a)+2*sin(7*a)+1.3*cos(11*a)}
 function shore(x,z){return radius(M.atan2(x,-z))-hypot(x,z)}
-function H(x,z){return islandH(x,z)*smooth(max(0,min(1,(hypot(x,z)-9.6)/7)))}
+function H(x,z){const y=islandH(x,z)*smooth(max(0,min(1,(hypot(x,z)-9.6)/7)));
+ const hill=smooth(max(0,min(1,(17-hypot(x-20,z+15))/10)));
+ const basin=smooth(max(0,min(1,(11-hypot(x+19,z-6))/4)));
+ return mix(mix(y,9,hill),1,basin)}
 function islandH(x,z){let b=shore(x,z);return mix(-2.4+b*.125,inner(x,z),smooth(max(0,min(1,(b-7)/12))))}
 function inner(x,z){let d=hypot(x+26,z+29)-9;if(d<2)return mix(.46+d*.38,hill(x,z),smooth(max(0,d/2)));let l=lake(x,z);return mix((l-1)*2.15+.06,hill(x,z),smooth(max(0,min(1,(l-1.01)*3.8))))}
 function hill(x,z){return -4*(1-smooth(min(1,hypot(x+26,z+29)/10)))+ .72*sin(x*.115+z*.054)+.68*cos(.134*z)+.15*sin(x*.31+z*.18)+1.4*noise(x*.055,z*.055)+max(0,hypot(x,z)-65)*.054}
@@ -112,7 +115,7 @@ function geo(name){let [v,f,c]=models[name],g=new T.BufferGeometry;g.setAttribut
 let trees=[],groups=Array.from({length:5},()=>[])
 function trailX(z){return .55-3*sin((z-6)*.118)}
 function onTrail(x,z,width=2){return z>4&&z<59&&abs(x-trailX(z))<width}
-function plant(i,x,z,s){if((z<0&&abs(x-5)<2.3)||onTrail(x,z,3.4)||abs(x)<9&&z>15&&z<33){r();return}groups[i].push(new T.Matrix4().makeRotationY(r()*6.28).scale(new V(s,s,s)).setPosition(x,H(x,z),z));if(i!=4){trees.push([x,z,s*.34]);shadow(x+2*s,z-1.4*s,4.9*s,2.6*s);shadow(x,z,s,s)}else shadow(x,z,s*1.6,s)}
+function plant(i,x,z,s){if(hypot(x-20,z+15)<10||hypot(x+19,z-6)<10||abs(x+19)<5&&z>10&&z<34){r();return}if((z<0&&abs(x-5)<2.3)||onTrail(x,z,3.4)||abs(x)<9&&z>15&&z<33){r();return}groups[i].push(new T.Matrix4().makeRotationY(r()*6.28).scale(new V(s,s,s)).setPosition(x,H(x,z),z));if(i!=4){trees.push([x,z,s*.34]);shadow(x+2*s,z-1.4*s,4.9*s,2.6*s);shadow(x,z,s,s)}else shadow(x,z,s*1.6,s)}
 const tau=M.PI*2,rad=a=>51+5*cos(4*a)+3*sin(3*a),road=(a,d=0)=>{let x=-(rad(a)+d)*cos(a),z=-(rad(a)+d)*sin(a);return new V(x,H(x,z),z)}
 for(let i=0;i<210;i++){let a=r()*tau,d=(r()<.6?-1:1)*(10+r()*29),p=road(a,d);if(shore(p.x,p.z)<17||lake(p.x,p.z)<1.12||hypot(p.x+26,p.z+29)<10||abs(p.x)<21&&abs(p.z)<21||abs(p.z)<19&&p.x<-35)continue;plant(i%4,p.x,p.z,.55+r()*.7)}
 uni.shade.value=new T.CanvasTexture(map);uni.shade.value.flipY=false

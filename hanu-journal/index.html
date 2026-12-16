@@ -890,6 +890,7 @@ const autoLight=(hour=new Date().getHours())=>hour>=5&&hour<10?'morning':hour>=1
 let skyChoice=autoLight(),delivery=null;
 const lightingMode=()=>urgeOn()&&Object.hasOwn(skyNames,S.meadowLight)?S.meadowLight:'auto';
 const currentSky=()=>lightingMode()==='auto'?autoLight():lightingMode();
+let visitSpot='';
 const optionsList=[
  ['monkeys','Monkey dance','Meet the troupe beside the flower trail.'],
  ['daisies','Move white flowers','Pick a nearby daisy and plant it elsewhere.'],
@@ -901,7 +902,7 @@ function meadowSettings(){
  const flags=prefs();
  return (urgeOn()? `<div class="card" style="margin-bottom:12px"><b>Meadow lighting</b>
  <div class="fsimr">${Object.entries({auto:'Auto',...skyNames}).map(([k,v])=>`<button data-act="skyset" data-sky="${k}" aria-pressed="${lightingMode()===k}" class="${lightingMode()===k?'on':''}">${v}</button>`).join('')}</div></div>`:'')+
- `<div class="card outings"><b>Island adventures</b>${optionsList.map(([k,label,desc])=>`<div class="mrow"><div><b>${label}</b><span>${desc}</span></div><button class="sw ${flags[k]?'on':''}" data-act="outing" data-option="${k}" role="switch" aria-checked="${flags[k]}" aria-label="${label}"><i></i></button></div>`).join('')}</div>`
+ `<div class="card outings"><b>Explore the island</b><div class="fsimr"><button data-act="visitSpot" data-spot="temple">Hilltop temple</button><button data-act="visitSpot" data-spot="falls">Waterfall</button></div></div><div class="card outings"><b>Island adventures</b>${optionsList.map(([k,label,desc])=>`<div class="mrow"><div><b>${label}</b><span>${desc}</span></div><button class="sw ${flags[k]?'on':''}" data-act="outing" data-option="${k}" role="switch" aria-checked="${flags[k]}" aria-label="${label}"><i></i></button></div>`).join('')}</div>`
 }
 function showMeadow(){
  if(!S.immersive){S.immersive=true;save()}
@@ -988,17 +989,17 @@ const STICKERS=[['laddoo','Laddoo'],['gada','Gada'],['lotus','Lotus'],['diya','D
 const STK21=[...STICKERS.map(([k,l])=>[k,l,true]),...Array.from({length:STK21N-STICKERS.length},(_,i)=>['soon'+(i+13),'Day '+(i+13)+' sticker',false])];
 function stDaysN(){const d=new Set();[S.entries,S.grat,S.moods,S.focus].forEach(a=>(a||[]).forEach(x=>x&&x.date&&d.add(x.date)));return d.size}
 function stOwn(){return Math.min(STK21N,Math.max(1,stDaysN()))}
-const islandPrizes=['Valley star','Moonbeam','Golden daisy','Sunset wings','Lagoon gem'].map((name,i)=>['isle'+i,name]);
+const islandPrizes=['Valley star','Moonbeam','Golden daisy','Sunset wings','Lagoon gem','Cascade pearl'].map((name,i)=>['isle'+i,name]);
 function treasureStickers(){return islandPrizes.filter(([key])=>Object.values(S.islandFinds||{}).includes(key))}
 function claimChest(id){
   const found=S.islandFinds||(S.islandFinds={});
   if(found[id])return;
-  const choices=islandPrizes.filter(([k])=>!Object.values(found).includes(k));
-  const [k,name]=choices[Math.floor(Math.random()*choices.length)];
+  const choices=islandPrizes.slice(0,5).filter(([k])=>!Object.values(found).includes(k));
+  const [k,name]=id===5?islandPrizes[5]:choices[Math.floor(Math.random()*choices.length)];
   found[id]=k;save();
   if(!LIVE)sessionStorage.setItem('demoFinds',JSON.stringify(found));
   closeHanuDialog();
-  layer.innerHTML=`<div class="ovl" data-act="close"><div class="box" style="text-align:center"><b class="more">Island treasure · ${treasureStickers().length} of 5</b><img src="${IMG('st_'+k)}" alt="" style="display:block;width:112px;margin:18px auto;animation:pop .5s"><h3>${name}</h3><p>Added to your stickers. Try it on your next journal page.</p><button class="pb blue" data-act="close">Back to the island</button></div></div>`;
+  layer.innerHTML=`<div class="ovl" data-act="close"><div class="box" style="text-align:center"><b class="more">Island treasure · ${treasureStickers().length} of 6</b><img src="${IMG('st_'+k)}" alt="" style="display:block;width:112px;margin:18px auto;animation:pop .5s"><h3>${name}</h3><p>Added to your stickers. Try it on your next journal page.</p><button class="pb blue" data-act="close">Back to the island</button></div></div>`;
   confetti(28)
 }
 function stAvail(){return [...treasureStickers(),...STK21.slice(0,stOwn()).filter(x=>x[2]).map(([k,l])=>[k,l])]}
@@ -1419,7 +1420,7 @@ function vHomeClassic(){
 function stkCounts(){const c={};[...S.entries,...S.grat,...S.moods,...S.focus].forEach(x=>{if(x&&x.sticker)c[x.sticker]=(c[x.sticker]||0)+1});return c}
 function stkSheet(){const c=stkCounts(),got=stOwn();
   layer.innerHTML=`<div class="ovl" data-act="close"><div class="box"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><h3 style="margin:0;font-size:19px">Stickers earned</h3><button class="x" data-act="close" aria-label="Close">${ICO.x}</button></div>
-  ${treasureStickers().length?`<h4>Island treasures · ${treasureStickers().length}/5</h4><div class="hstk grid">${treasureStickers().map(([k,l])=>`<div><img src="${IMG('st_'+k)}" alt=""><span>${l}</span></div>`).join('')}</div>`:''}
+  ${treasureStickers().length?`<h4>Island treasures · ${treasureStickers().length}/6</h4><div class="hstk grid">${treasureStickers().map(([k,l])=>`<div><img src="${IMG('st_'+k)}" alt=""><span>${l}</span></div>`).join('')}</div>`:''}
   <div class="st21"><b>${got} of ${STK21N} stickers</b><span>21 days to build a habit</span><div class="st21b"><i style="width:${got/STK21N*100}%"></i></div><p>Hanu gives you one prasad sticker for each day you show up. Collect all 21 and the habit is yours.</p></div>
   <div class="hstk grid">${STK21.map(([k,l,art],i)=>{const on=i<got;return `<div class="${on?'':'lk'}">${art?`<img src="${IMG('st_'+k)}" alt="${l}">`:`<em class="stq">${i+1}</em>`}<b>${on&&art?(c[k]?'×'+c[k]:'New'):'Day '+(i+1)}</b><span>${on?(art?l:'Art coming'):'Locked'}</span></div>`}).join('')}</div></div></div>`}
 function outSheet(){layer.innerHTML=`<div class="ovl" data-act="close"><div class="box outbox"><div style="display:flex;justify-content:space-between;align-items:center"><h3 style="margin:0;font-size:19px">Hanu's outfits</h3><button class="x" data-act="close" aria-label="Close">${ICO.x}</button></div>${outfitsSec().replace('<div class="sh"><h3>Outfits for Hanu</h3></div>','').replace('class="sec g"','class="sec"')}</div></div>`}
@@ -1539,8 +1540,8 @@ function loadSceneScript(src){
 async function loadTree3D(){
   const style=paintedMeadow;
   if(!window.THREE)await loadSceneScript('vendor/three.min.js');
-  await loadSceneScript(style?'painted-island.js?v=explore3':'island.js?v=explore3');
-  if(!window.Tree3D)await loadSceneScript('tree3d.js?v=explore3');
+  await loadSceneScript(style?'painted-island.js?v=sacred3':'island.js?v=sacred3');
+  if(!window.Tree3D)await loadSceneScript('tree3d.js?v=sacred3');
 }
 /* Immersive home: the month's 3D meadow fills the screen behind the Home cards */
 /* focus flowers for the 3D meadow: this month's finished sessions, or a preview of N days (never saved) */
@@ -1602,8 +1603,9 @@ function mountHome3D(){const el=$('#h3d');if(!el)return;
     if(want>pool.length){for(let d=29;d<=Math.min(31,28+want-pool.length);d++)days.push({k:y+'-'+pad2(m+1)+'-'+pad2(d),d,n:1})}}
   const dyN=FSIM!==null?FSIM:streak();const c=c0,fit=outfitImg(),hanu=IMG(fit||(c<4?'hanu_write':'hanu_cheer'));const fl=focusFlowers();
   loadTree3D().then(()=>{if(!el.isConnected)return;
+    const visit=visitSpot;visitSpot='';
     const setu=stones().map(({n},i)=>({n,width:stoneW(n),offset:setuOffset(i)}));
-    try{if(window.Tree3D.mount(el,{play:adventureOptions(),sky:skyChoice,painted:paintedMeadow,setu,key:(window.HB?.user?.()?.id||'demo')+JSON.stringify(prefs())+(delivery?.day||'')+(paintedMeadow?'painted:':'original:')+setu.map(s=>s.n).join('')+'g'+skyChoice+y+'-'+m+':'+days.map(d=>d.k+'x'+d.n).join(',')+':'+hanu+':f'+(FSIM===null?'':'s'+FSIM)+':c'+c+fl.map(f=>f.mins).join('.')+':d'+dyN,count:c,streak:dyN,days,flowers:fl,onFlower:f=>toast(f.sim?`Preview: a ${f.mins}-minute focus flower`:`${f.mins}-minute focus on ${parse(f.date).getDate()} ${MON[parse(f.date).getMonth()].slice(0,3)}. Shabash, mitra!`),month:m,hanu,game:true,hanu3d:true,noteSrc:IMG('note_folded'),shiftY:.20,camR:13,onDay:k=>{if(FSIM!==null)toast('Preview note: your real entries are unchanged');else openDay(k)},onHanu:hanuTapped,onWalk:hanuWalked,found:S.islandFinds||{},onChest:claimChest}))el.classList.add('on');if(!delivery&&!prefs().flight&&!sessionStorage.getItem('hanuHi')){sessionStorage.setItem('hanuHi','1');setTimeout(()=>{if(el.isConnected&&!HD&&!el.querySelector(".talk:not(:empty)"))hanuDialog(hanuLines())},3800)}}catch(e){console.warn('3D off',e)}
+    try{if(window.Tree3D.mount(el,{visit,play:adventureOptions(),sky:skyChoice,painted:paintedMeadow,setu,key:visit+(window.HB?.user?.()?.id||'demo')+JSON.stringify(prefs())+(delivery?.day||'')+(paintedMeadow?'painted:':'original:')+setu.map(s=>s.n).join('')+'g'+skyChoice+y+'-'+m+':'+days.map(d=>d.k+'x'+d.n).join(',')+':'+hanu+':f'+(FSIM===null?'':'s'+FSIM)+':c'+c+fl.map(f=>f.mins).join('.')+':d'+dyN,count:c,streak:dyN,days,flowers:fl,onFlower:f=>toast(f.sim?`Preview: a ${f.mins}-minute focus flower`:`${f.mins}-minute focus on ${parse(f.date).getDate()} ${MON[parse(f.date).getMonth()].slice(0,3)}. Shabash, mitra!`),month:m,hanu,game:true,hanu3d:true,noteSrc:IMG('note_folded'),shiftY:.20,camR:13,onDay:k=>{if(FSIM!==null)toast('Preview note: your real entries are unchanged');else openDay(k)},onHanu:hanuTapped,onWalk:hanuWalked,found:S.islandFinds||{},onChest:claimChest}))el.classList.add('on');if(!visit&&!delivery&&!prefs().flight&&!sessionStorage.getItem('hanuHi')){sessionStorage.setItem('hanuHi','1');setTimeout(()=>{if(el.isConnected&&!HD&&!el.querySelector(".talk:not(:empty)"))hanuDialog(hanuLines())},3800)}}catch(e){console.warn('3D off',e)}
   }).catch(()=>{toast('The 3D meadow could not load on this device')})}
 /* immersive Home: same-size frosted glass widgets for the top carousel */
 function immWidgets(){
@@ -2350,6 +2352,7 @@ document.addEventListener('click',ev=>{
     localStorage.setItem('hanuMeadowStyle',paintedMeadow?'painted':'original');
     showMeadow()
   },
+  visitSpot(){visitSpot=t.dataset.spot;showMeadow()},
   outing(){
     const k=t.dataset.option;if(!optionsList.some(([id])=>id===k))return;
     const settings=prefs();settings[k]=!settings[k];S.explore=settings;save();

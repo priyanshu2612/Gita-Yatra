@@ -573,7 +573,7 @@ function flowerStep(S,dt,now){const F=S.G&&S.G.flowers;if(!F)return;
 function addChests(S){
  const I=S.island;
  S.hintDelay=6;
- S.chests=[[-6,-8],[3,27],[-50,-13],[34,-39],[57,31]].map(([x,z],id)=>{
+ S.chests=[[-6,-8],[3,27],[-50,-13],[34,-39],[57,31],[-19,5.7]].map(([x,z],id)=>{
    while(I.trees.some(([a,b,r])=>Math.hypot(x-a,z-b)<r+2.5))x+=1.2;
    const g=new T.Group(),lid=new T.Group();S.scene.add(g);
    g.position.set(x,I.height(x,z)+.06,z);g.rotation.y=Math.atan2(-x,-z);
@@ -611,6 +611,7 @@ function chestStep(S,r,H,dt){
  const pos=H.g.position;
  let target,dist=Infinity;
  for(const c of S.chests){
+   if(c.id===5 && (pos.z>9.45||pos.z<3.75||Math.abs(pos.x+19)>2.55))continue;
    if(c.open){c.lid.rotation.x=Math.max(-1.85,c.lid.rotation.x-dt*5);continue}
    const d=Math.hypot(c.g.position.x-pos.x,c.g.position.z-pos.z);
    if(d<dist){dist=d;target=c}
@@ -801,10 +802,134 @@ function waveCape(H,t){
  }
  p.needsUpdate=true;geo.computeVertexNormals()
 }
+function sacredPlaces(S){
+ const root=new T.Group();S.scene.add(root);
+ const mats=new Map(),ball=new T.SphereGeometry(1,16,12),cube=new T.BoxGeometry(1,1,1),rock=new T.DodecahedronGeometry(1,0);
+ function group(parent,x,y,z){const g=new T.Group();parent.add(g);g.position.set(x,y,z);return g}
+ function shape(parent,geo,color,x,y,z,w=1,h=1,d=1){
+  if(!mats.has(color))mats.set(color,new T.MeshStandardMaterial({color,roughness:.76,emissive:color===gold?0x673400:0x000000}));
+  const m=new T.Mesh(geo,mats.get(color));m.position.set(x,y,z);m.scale.set(w,h,d);parent.add(m);return m
+ }
+ const gold=0xffb633,ivory=0xfff0cc,rose=0xae3925,ink=0x3d2426,stone=0xb47957;
+ const oval=(g,c,...v)=>shape(g,ball,c,...v),box=(g,c,...v)=>shape(g,cube,c,...v);
+ function column(g,c,x,y,z,a,b,h,n=16){return shape(g,new T.CylinderGeometry(a,b,h,n),c,x,y,z)}
+ const temple=group(root,20,9,-15);
+ for(let j=0;j<3;j++)box(temple,j===1?stone:ivory,0,.09*j,0,7.2-j*.38,.18,6-j*.38);
+ for(const x of [-2.7,2.7])for(const z of [-2,0,2]){
+  column(temple,stone,x,2,z,.215,.25,3.6,8);
+  for(const y of [.43,.8,3.18,3.62])column(temple,y===.8||y===3.18?gold:ivory,x,y,z,.36,.39,.18,8)
+ }
+ box(temple,rose,0,2,-2.2,5.4,3.5,.32);
+ for(let i=0;i<4;i++)box(temple,[stone,ivory,rose,gold][i],0,3.78+i*.17,0,7.52-.37*i,.2,6.37-.33*i);
+ for(let j=0;j<8;j++){
+  const r=3.53-j*.36;
+  column(temple,j%2?0xf4b96b:0xd36032,0,4.62+j*.54,0,r-.64,r,.63,8);
+  column(temple,ivory,0,4.34+j*.54,0,r+.03,r+.04,.12,8)
+ }
+ oval(temple,gold,0,9,0,.54,.63,.54);column(temple,gold,0,10,0,.035,.065,2.2);
+ const flag=shape(temple,new T.PlaneGeometry(2.1,1,14,2).translate(1.05,0,0),0xff6011,0,10.54,0);flag.material.side=T.DoubleSide;
+ const bell=group(temple,0,3.72,2);
+ column(bell,gold,0,-.38,0,.038,.038,.76);
+ column(bell,gold,0,-1,0,.2,.46,.68);
+ column(bell,gold,0,-1.34,0,.46,.55,.11);
+ oval(bell,ink,0,-1.48,0,.1,.15,.1);
+ const smoke=[];
+ for(const k of [-1,1]){
+  column(temple,gold,k*1.8,.52,1.9,.22,.11,.5);
+  column(temple,ink,k*1.8,1,1.9,.014,.018,.65);
+  for(let j=0;j<12;j++){
+   const puff=oval(temple,ivory,k*1.8,1.34,1.9,.06,.06,.06);
+   puff.material=new T.MeshBasicMaterial({color:0xffedd6,transparent:true,depthWrite:false});
+   smoke.push({puff,k,j})
+  }
+ }
+ // Reclining Nandi with folded legs, a raised hump and a flower collar.
+ const bull=group(temple,-2.15,.12,3.65);bull.rotation.y=1.12;
+ column(bull,stone,0,0,0,1.43,1.5,.25,16).scale.x=.73;
+ oval(bull,ivory,0,.73,0,.666,.61,1.12);
+ oval(bull,ivory,0,1.11,.41,.5,.54,.53);
+ oval(bull,ivory,0,1,.86,.48,.61,.55);
+ const head=group(bull,0,1.44,1.08);
+ oval(head,ivory,0,0,0,.49,.49,.48);
+ oval(head,0xf2bca1,0,-.21,.39,.37,.24,.26);
+ for(const k of [-1,1]){
+  oval(bull,ivory,k*.47,.37,-.05,.27,.23,.96);
+  oval(bull,ink,k*.48,.32,.91,.16,.13,.22);
+  oval(head,ivory,k*.51,.06,0,.28,.13,.13).rotation.z=.35*k;
+  oval(head,0xe99c85,k*.56,.07,.07,.17,.073,.07).rotation.z=.35*k;
+  column(head,ink,k*.32,.48,0,.025,.132,.55).rotation.z=-.42*k;
+  oval(head,gold,k*.43,.73,0,.052,.072,.052);
+  oval(head,ink,k*.263,.039,.384,.061,.078,.05);
+  oval(head,ink,k*.125,-.2,.63,.045,.034,.026);
+  for(let j=0;j<8;j++)oval(bull,j%2?gold:rose,k*.49*Math.cos(j*.21),1.15-.44*Math.sin(j*.21),.94+.42*Math.sin(j*.21),.084,.09,.086)
+ }
+ for(let j=0;j<3;j++)oval(head,0xfffef9,0,.135+j*.058,.46-j*.027,.181,.02,.018);
+ oval(head,rose,0,.171,.47,.037,.073,.02);
+ column(bull,gold,0,.625,1.36,.066,.125,.18);
+ const lamp=new T.PointLight(0xffb74b,1.55,8);lamp.position.set(0,2.42,1.6);temple.add(lamp);
+ const cave=group(root,-19,1,6),random=rng(413);
+ for(let i=0;i<=14;i++){
+  const a=i*Math.PI/14,x=5.3*Math.cos(a),y=6.8*Math.sin(a);
+  for(let j=0;j<3;j++){
+   const m=shape(cave,rock,[0x465565,0x697c83,0x546472][j],x,y,-2+j*2,2.4+random(),2.51,2.1);
+   m.rotation.set(random(),random(),random());
+   if(y>4)oval(cave,0x558343,x,y+1.71,-2+j*2,2.25,.69,1.9)
+  }
+ }
+ const pearlLight=new T.PointLight(0x7bf0fa,1.35,6);pearlLight.position.set(0,2,1);cave.add(pearlLight);
+ shape(cave,rock,0x253040,0,2,-4,6,5,1.7);
+ const water=new T.ShaderMaterial({uniforms:{t:{value:0}},transparent:true,side:T.DoubleSide,depthWrite:false,
+ vertexShader:'varying vec2 v;uniform float t;void main(){v=uv;vec3 p=position;p.z+=.09*sin(p.x*6.+t*2.)+pow(v.y,5.)*.75;gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}',
+ fragmentShader:'uniform float t;varying vec2 v;void main(){float x=v.x*47.+.51*sin(v.y*8.+t);float line=.5+.24*sin(x)+.18*sin(2.35*x+v.y*4.+t)+.11*sin(7.*x+v.y*15.+t*5.);line+=.15*sin(v.y*26.+t*5.+sin(x*.61)*3.)+.09*sin(v.y*62.+t*10.+x);float foam=smoothstep(.82,1.,v.y)+1.-smoothstep(.0,.19,v.y);gl_FragColor=vec4(mix(vec3(.17,.74,.83),vec3(.96,1.,1.),line+.35*foam),.39+.41*line+.21*foam);}'});
+ const falls=new T.Mesh(new T.PlaneGeometry(6,9,50,10),water);falls.position.set(0,4.45,3.86);cave.add(falls);
+ oval(cave,0x3999a5,0,-.02,4.12,4.1,.115,1.52);
+ const spray=[];
+ for(let i=0;i<42;i++)spray.push(oval(cave,0xbcf5ef,random()*6-3,.12,3.75+random()*.7,.23,.15,.25));
+ S.landmarks={falls,bull,head,bell,flag,smoke,water,spray,ring:0};
+}
+function chimeTemple(S){
+ const l=S.landmarks;l.ring=1;
+ const Audio=window.AudioContext||window.webkitAudioContext;
+ if(!Audio)return;
+ const ctx=chimeTemple.ctx||(chimeTemple.ctx=new Audio());ctx.resume();
+ for(const [hz,volume] of [[392,.1],[784,.045],[1053,.026],[1587,.018]]){
+  const o=ctx.createOscillator(),env=ctx.createGain();o.frequency.value=hz;
+  const now=ctx.currentTime;env.gain.setValueAtTime(.0001,now);env.gain.exponentialRampToValueAtTime(volume,now+.014);env.gain.exponentialRampToValueAtTime(.0001,now+4);
+  o.connect(env).connect(ctx.destination);o.start();o.stop(now+4.1)
+ }
+}
+function landmarkFrame(S,H,t,dt){
+ const l=S.landmarks,p=H.g.position,g=S.play;
+ l.water.uniforms.t.value=t;
+ const inside=Math.abs(p.x+19)<2.65&&p.z<9.7&&p.z>3.5&&!g.flight;
+ l.falls.visible=!inside;
+ if(inside&&!l.inside){R.orb.tPh=1.13;R.orb.tR=10;R.orb.tTh=.42}
+ l.inside=inside;
+ l.spray.forEach((m,i)=>m.position.y=.12+.21*Math.abs(Math.sin(4*t+i*32)));
+ l.ring=Math.max(0,l.ring-dt*.29);l.bell.rotation.z=.55*l.ring*Math.sin(8*t);
+ l.smoke.forEach(({puff,k,j})=>{
+  const u=(j/12+t*.28)%1;puff.position.set(k*1.8+u*.27*Math.sin(5*u+t),1.33+u*1.96,1.9+.22*u);
+  puff.material.opacity=.17*(1-u);puff.scale.setScalar(.028+u*.126)
+ });
+ const v=l.flag.geometry.attributes.position;
+ for(let i=0;i<v.count;i++)v.setZ(i,.13*v.getX(i)*Math.sin(5*v.getX(i)-t*4));v.needsUpdate=true;
+ const close=Math.hypot(p.x-18,p.z+11)<5;
+ l.head.rotation.y=close?clamp(Math.atan2(p.x-17.85,p.z+11.35)-1.12,-.74,.74):.16*Math.sin(t*.85);
+ l.head.rotation.x=.05*Math.sin(t*1.4)+(l.bow||0)*.49;l.bow=Math.max(0,(l.bow||0)-dt*.56);
+ if(g.phase||g.flight||g.carry!==null||g.returning)return;
+ if(Math.hypot(p.x-20,p.z+12)<7){
+  if(!l.arrived){H.walking=false;l.arrived=true}
+  g.buttons('temple',[['Ring bell',()=>chimeTemple(S)],['Nandi',()=>{
+    l.bow=1;spawnHearts(S,new T.Vector3(18,11,-11))
+  }],['View',()=>{H.walking=false;l.lookout=!l.lookout;R.orb.tTh=l.lookout?-1.94:0;R.orb.tPh=l.lookout?1.33:1.46;R.orb.tR=l.lookout?12:18}]]);
+ }else l.arrived=false;
+}
+
 function islandPlay(S){
+ sacredPlaces(S);
  const a=S.opts.play,flags=a.flags,I=S.island;
  I.resetDaisies(a.moves);
- const game=S.play={flight:flags.flight&&!a.mission,alt:6,troupe:flags.monkeys?makeTroupe(S):[],carry:null,phase:a.mission?.phase};
+ const game=S.play={flight:flags.flight&&!S.opts.visit&&!a.mission,alt:6,troupe:flags.monkeys?makeTroupe(S):[],carry:null,phase:a.mission?.phase};
  if(flags.stones){
    const pile=game.pile=new T.Group();pile.position.set(-4,0,6.6);S.scene.add(pile);
    for(let i=0;i<6;i++){
@@ -887,6 +1012,13 @@ function plantWhite(S,H,x,z){
 function outingTap(S,ray){
  const g=S.play,H=S.G.hanu,I=S.island;
  if(!g||!H||g.flight||H.sleeping||H.crossing)return false;
+ if(!g.phase&&Math.hypot(H.g.position.x+19,H.g.position.z-11)<5&&ray.intersectObject(S.landmarks.falls,true).length&&!S.landmarks.inside){
+   R.orb.th=R.orb.tTh=Math.atan2(H.g.position.x+19,H.g.position.z-5.7);H.walking=true;return true
+ }
+ if(!g.phase&&Math.hypot(H.g.position.x-20,H.g.position.z+12)<8){
+   if(ray.intersectObject(S.landmarks.bell,true).length){chimeTemple(S);return true}
+   if(ray.intersectObject(S.landmarks.bull,true).length){S.landmarks.bow=1;spawnHearts(S,new T.Vector3(18,11,-11));return true}
+ }
  if(g.phase==='pick'&&ray.intersectObject(g.pile,true).length){handleStone(S,H,'pick');return true}
  if(g.phase||!S.opts.play.flags.daisies)return false;
  const r=ray.ray,p=H.g.position;
@@ -977,6 +1109,8 @@ function adventureFrame(S,H,t,dt,host){
    }]])
  }else if(g.carry!==null){
    g.buttons('plant',[['Plant here',()=>plantWhite(S,H,p.x+Math.sin(H.yaw),p.z+Math.cos(H.yaw))]])
+ }else if(!g.flight&&Math.hypot(p.x-20,p.z+12)<7){
+   g.checked=0;
  }else if(a.flags.daisies&&!g.flight&&!H.sleeping&&!H.walking&&!near){
    let min=1.6,id=-1;
    if(!g.checked||t-g.checked>.35||g.last==='plant'){
@@ -985,6 +1119,7 @@ function adventureFrame(S,H,t,dt,host){
     g.buttons('flower'+id,id<0?[]:[['Pick daisy',()=>pickWhite(S,H,id)]])
    }
  }else{g.checked=0;g.buttons('none',[])}
+ landmarkFrame(S,H,t,dt);
  if(g.talk.textContent!==message)g.talk.textContent=message
 }
 
@@ -1015,7 +1150,9 @@ function gameify(S){
   S.disp.push(...G.bloomG,G.stemG,G.bloomM,G.stemM);
   // models
   const k=S.key;
-  const placeHanu=(g,extra)=>{if(S.opts.shorePreview&&S.setu)g.position.set(5,0,-86);else if(S.play.phase)g.position.set(-2.98,0,8.6);
+  const placeHanu=(g,extra)=>{if(S.opts.visit==='temple')g.position.set(20,9,-8.1);
+    else if(S.opts.visit==='falls')g.position.set(-19,1,13);
+    else if(S.opts.shorePreview&&S.setu)g.position.set(5,0,-86);else if(S.play.phase)g.position.set(-2.98,0,8.6);
     else if(S.play.flight){g.position.set(4.5,0,6.7);Object.assign(R.orb,{th:Math.PI,tTh:Math.PI,ph:1.17,tPh:1.17})}
     else g.position.set(2.1,0,2.5);sc.add(g);G.hanu=Object.assign({g,j:-1,hop:3+Math.random()*4,yaw:0,path:[]},extra);
     const sh=new T.Mesh(new T.PlaneGeometry(1.1,.8),S.shM);sh.rotation.x=-Math.PI/2;sh.position.set(2.7,.03,3.1);sc.add(sh);G.hanu.sh=sh;
@@ -1203,7 +1340,9 @@ function gameStep(S,dt,now,cam){
       const dx=-Math.sin(face),dz=-Math.cos(face),step=dt*(flying?7:3.3);
       face+=Math.PI;
       const I=S.island,x=pos.x+dx*step,z=pos.z+dz*step;
-      if(flying){
+      if(!flying&&((Math.abs(x+19)<7&&z>2&&z<9.45&&(Math.abs(x+19)>2.55||z<3.75))||(Math.abs(x-20)<3.1&&Math.abs(z+17.2)<.4))){
+        H.walking=walking=false;
+      }else if(flying){
         if(I.shore(x,z)>1){pos.x=x;pos.z=z}else walking=H.walking=false
       }else if(setuStep(S,H,x,z,step,dz)){walking=H.walking}
       else if((I.shore(x,z)>3.7&&I.lake(x,z)>1.07&&I.height(x,z)>-.65)||
@@ -1454,9 +1593,10 @@ function resize(){const r=R;if(!r||!r.canvas.parentNode)return;const el=r.canvas
 window.Tree3D={
   mount(el,opts){
     const r=ensure();if(!r)return false;
-    if(r.key!==opts.key){dispose(r.S);r.S=build(opts);r.key=opts.key}else r.S.opts=opts;
+    if(opts.visit||r.key!==opts.key){dispose(r.S);r.S=build(opts);r.key=opts.key}else r.S.opts=opts;
     if(opts.camR&&!r.camSet){r.camSet=1;Object.assign(r.orb,{r:opts.camR,tR:opts.camR})}
     if(opts.game&&!r.introDone){r.introDone=1;Object.assign(r.orb,opts.shorePreview&&r.S.setu?{th:0,tTh:0,ph:.96,tPh:.96,r:12,tR:12}:{th:.70,tTh:.70,ph:1.29,tPh:1.29})}
+    if(opts.visit){const dist=opts.visit==='temple'?18:16;Object.assign(r.orb,{th:0,tTh:0,ph:1.46,tPh:1.46,r:dist,tR:dist})}
     el.appendChild(r.canvas);
     if(opts.game&&!el.querySelector('.t3fx')){const fx=document.createElement('div');fx.className='t3fx';fx.innerHTML='<i></i><i></i><i></i><b></b>';el.appendChild(fx)}
     if(!r.ro){r.ro=new ResizeObserver(resize);}r.ro.disconnect();r.ro.observe(el);resize();
