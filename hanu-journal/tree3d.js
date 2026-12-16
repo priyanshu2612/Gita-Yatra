@@ -1041,21 +1041,37 @@ function sacredPlaces(S){
  }
  for(let j=-1;j<=1;j++)box(pivot,j?stone:0xd49659,0,-2.69,j*.186,1.64,.11,.18);
  bake(frame);bake(pivot);
- // Mangoes hang below a layered crown. Only a deliberate harvest changes inventory.
- const mango=life.mango=land(11,4),crown=life.crown=group(mango,0,0,0);
+ // Use the island oak, including its own foliage, wind and lighting shader.
+ const mango=life.mango=land(11,4),oak=I.oak();
  shade(mango,6,5);
- column(crown,0x854630,0,1.51,0,.225,.41,3.42);
- for(let j=0;j<12;j++){
-  const a=j*2.4,x=Math.sin(a),z=Math.cos(a),h=3.33+.34*Math.cos(3*a);
-  curve(crown,0x854630,.106,[[0,1.35,0],[x*.68,2.34,z*.68],[x*1.67,h,z*1.67]]);
-  oval(crown,[0x438752,0x7bb746,0x90bd4a,0x549642][j%4],x*1.51,h,z*1.51,1.21,.91,1.15);
-  const f=group(mango,x*2,h-.99,z*2);
+ root.add(oak);
+ const transform=new T.Matrix4();
+ life.tiltMango=angle=>{
+  // The island shader reads the instance matrix in world coordinates.
+  transform.makeRotationZ(angle).setPosition(mango.position);
+  oak.setMatrixAt(0,transform);
+  oak.instanceMatrix.needsUpdate=true
+ };
+ life.tiltMango(0);
+ // Pick lower leaf vertices in twelve sectors so each stem meets the canopy.
+ const leaves=oak.geometry.attributes,anchors=Array(12).fill(null);
+ for(let i=0;i<leaves.position.count;i++){
+  if(leaves.color.getY(i)<=leaves.color.getX(i))continue;
+  const v=new T.Vector3().fromBufferAttribute(leaves.position,i);
+  const radius=Math.hypot(v.x,v.z);
+  if(radius<1.35)continue;
+  const sector=Math.floor(12*(Math.atan2(v.x,v.z)+Math.PI)/TAU)%12;
+  const score=v.y+.35*Math.abs(radius-2);
+  if(!anchors[sector]||score<anchors[sector].score)anchors[sector]={v,score}
+ }
+ for(const {v} of anchors.filter(Boolean)){
+  const f=group(mango,v.x,v.y-.27,v.z);
+  column(f,0x6c8136,0,.34,0,.014,.019,.32,6);
   oval(f,0xffb328,0,0,0,.19,.29,.16).rotation.z=.37;
   oval(f,0xf67b32,-.045,.098,0,.168,.199,.158);
   oval(f,0x408242,.113,.279,0,.189,.059,.083).rotation.z=.37;
   bake(f);life.fruit.push({f,home:f.position.clone()})
  }
- oval(crown,0xa0ca57,0,4.35,0,1.955,1.1,1.83);bake(crown);
  // Pond shoal and feeding jetty.
  const pier=group(root,-57,.25,-11);
  for(let j=0;j<9;j++)box(pier,j%2?stone:0xd49a69,-j*.36,0,0,.347,.15,2.38);
@@ -1275,6 +1291,7 @@ function outingTap(S,ray){
  }
  if(id<0)return false;pickWhite(S,H,id);return true
 }
+const rollAxis=new T.Vector3(0,0,1);
 function islandLife(S,H,t,dt){
  const L=S.life,p=H.g.position,g=S.play,I=S.island;
  const dist=(x,z)=>Math.hypot(p.x-x,p.z-z);
@@ -1290,10 +1307,13 @@ function islandLife(S,H,t,dt){
  });
  L.shake=Math.max(0,L.shake-dt);
  const q=3-L.shake;
- L.crown.rotation.z=.078*Math.sin(q*19)*Math.max(0,1-q);
+ const tilt=.078*Math.sin(q*19)*Math.max(0,1-q);
+ if(q<1||L.tilted) L.tiltMango(tilt);
+ L.tilted=q<1;
  L.fruit.forEach(({f,home},i)=>{
   const u=clamp((q-.4-i*.05)/1.15,0,1);
   f.position.copy(home);
+  if(tilt)f.position.applyAxisAngle(rollAxis,tilt*(1-u));
   if(L.shake&&i%2===0){
    f.position.y-=Math.min(home.y-.23,5*u*u);
    f.position.lerp(L.collect,Math.pow(u,5));
