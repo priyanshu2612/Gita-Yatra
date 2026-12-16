@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#8EC3EE">
 <link rel="apple-touch-icon" href="img/touch-icon.png">
 <title>Hanu Journal prototype</title>
-<meta name="claude:search" content="A clickable mobile app prototype for a feel-good journaling app with a bubbly chibi monkey-god companion, shown in an iPhone-size frame. Sign-in feature slides, a home summary, journal notes that hang as leaves on a monthly tree, a diya streak, palm-leaf gratitude scrolls in an earthen pot, a mood log with a face slider, and a focus timer that grows one plant per session.">
+<meta name="claude:search" content="A clickable mobile app prototype for a feel-good journaling app with a bubbly chibi monkey-god companion, shown in an iPhone-size frame. Sign-in feature slides, a home summary, journal notes that hang as leaves on a monthly tree, a diya streak, palm-leaf gratitude scrolls in an earthen pot, a mood log with a face slider, and a focus timer that grows one flower per session.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -101,6 +101,28 @@ textarea.fld.tall{min-height:220px}
 
 .tnav{display:flex;align-items:center;justify-content:space-between;gap:6px}
 .tnav h3{margin:0;font-size:18px;font-weight:800;text-align:center;flex:1}
+.hdr h2.homeSalute{font-size:20px}
+.archiveCaption{text-align:center;margin-top:12px;color:var(--sub);font-size:14px;line-height:20px;font-weight:400}
+.screen[data-k="urge"]>.sec{padding-top:32px;padding-bottom:12px}
+.screen[data-k="urge"] .sh{margin-bottom:20px}
+.screen[data-k="urge"] .ustats{gap:12px}
+.screen[data-k="urge"] .ustats div{padding:16px 8px}
+.screen[data-k="urge"] .ustats img{margin-bottom:8px}
+.screen[data-k="urge"] .ustats b{margin-bottom:5px}
+.screen[data-k="urge"] .uweek{margin-top:20px;padding:18px 12px 14px}
+.screen[data-k="urge"] .ulegend{margin-top:16px;gap:22px}
+.screen[data-k="urge"] .ucat{margin-bottom:16px}
+.screen[data-k="urge"] .urank{padding:12px 0}
+.archiveTop{background:white;display:flow-root;border-radius:0 0 20px 20px;padding-bottom:40px}
+.archiveTop>.sec{padding-top:0;touch-action:pan-y pinch-zoom;user-select:none}.archiveTop>.sec img{-webkit-user-drag:none}
+.archiveTop>.hero{margin-bottom:0!important}
+.archiveTop+.sec.g{margin-top:0}
+.screen[data-k="journal"],.screen[data-k="jar"],.screen[data-k="urge"]{background:linear-gradient(white var(--st),var(--grey) var(--st))}
+.archiveMenu{position:relative;z-index:5}
+.archiveMenu summary{list-style:none;cursor:pointer}
+.archiveMenu summary::-webkit-details-marker{display:none}
+.archiveMenu button{position:absolute;right:0;top:46px;padding:15px 18px;white-space:nowrap;font-size:14px;font-weight:650;color:var(--ink);background:white;border:1px solid var(--line);border-radius:15px;box-shadow:0 6px 24px #18243b22}
+.archiveMenu button:active{background:var(--grey)}
 .tnav .x{width:36px;height:36px}
 .tnav .x:disabled{opacity:.25}
 .tree{position:relative;margin:4px auto 0;width:335px;max-width:100%;height:320px}
@@ -119,6 +141,9 @@ textarea.fld.tall{min-height:220px}
 .tree.t3d canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab}
 .screen.immS{overflow:hidden;padding:0;background:#CFE6FA}
 .h3d{position:absolute;inset:0;z-index:0;background:linear-gradient(#B3A6CC,#F2D9CC 55%,#79A847 55%)}
+.chestHint{position:absolute;z-index:1;transform:translate(-50%,-50%);border-radius:50%;background:#fff9e8eb;width:44px;height:44px;box-shadow:0 2px 14px #8f51084d;animation:treasureBob 1s ease-in-out alternate infinite}
+.chestHint:disabled{opacity:.92}
+@keyframes treasureBob{to{translate:0 -5px}}
 .h3d canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab}
 .t3fx{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:1}
 .t3fx i{position:absolute;top:-30%;left:-10%;width:22%;height:150%;background:linear-gradient(90deg,#fff0,#fff7d6aa,#fff0);transform-origin:top left;transform:rotate(-28deg);opacity:.35;mix-blend-mode:screen;animation:t3ray 7s ease-in-out infinite alternate}
@@ -133,8 +158,8 @@ textarea.fld.tall{min-height:220px}
 .hdlg{position:absolute;z-index:6;left:0;top:0;width:250px;pointer-events:auto;transform-origin:50% 100%;animation:hdIn .42s cubic-bezier(.3,1.6,.5,1) both}
 .hdlg .bx{position:relative;background:#FFF8EA;border:3px solid #5B3A1E;border-radius:18px;padding:16px 16px 14px;box-shadow:0 5px 0 #5B3A1E,0 12px 24px #0003;font-size:14.5px;line-height:1.38;font-weight:650;color:#3A2614;min-height:58px}
 .hdlg .nm{position:absolute;left:14px;top:-15px;background:linear-gradient(#FFB347,#F08A24);color:#fff;font-weight:900;font-size:13px;letter-spacing:.3px;padding:3px 12px 4px;border-radius:10px;border:3px solid #5B3A1E;text-shadow:0 1px 0 #8A4A10}
-.hdlg .tl{position:absolute;left:50%;bottom:-13px;width:20px;height:20px;margin-left:-10px;background:#FFF8EA;border-right:3px solid #5B3A1E;border-bottom:3px solid #5B3A1E;transform:rotate(45deg);border-bottom-right-radius:5px}
-.hdlg .nx{position:absolute;right:12px;bottom:6px;font-size:11px;color:#C0702A;opacity:0;animation:hdNx .8s ease-in-out infinite alternate}.hdlg.done .nx{opacity:1}
+ .hdlg .tl{position:absolute;left:50%;top:calc(100% - 3px);width:34px;height:17px;margin-left:-17px;pointer-events:none;background:#5B3A1E;clip-path:polygon(0 0,100% 0,50% 100%)}
+.hdlg .tl::after{content:"";position:absolute;inset:0 5px 5px;background:#FFF8EA;clip-path:polygon(0 0,100% 0,50% 100%)}
 .hdlg .pg{position:absolute;right:14px;top:-13px;background:#5B3A1E;color:#FFE9C2;font-size:10.5px;font-weight:800;padding:2px 7px;border-radius:8px}
 .hstory p{font-size:15px;line-height:1.55;color:#33281c;margin:12px 0 0}.hsh{display:flex;gap:12px;align-items:center}.hsh img{width:58px;height:58px;object-fit:contain}.hsh small{font-size:12px;font-weight:800;color:#F08A24;text-transform:uppercase;letter-spacing:.5px}.hsh h3{margin:2px 0 0;font-size:20px}.hmoral{margin-top:12px;background:#FFF3DC;border-radius:14px;padding:10px 12px;font-size:13.5px;font-weight:700;color:#7A4A12}
 .hemo{position:absolute;z-index:6;left:0;top:0;width:66px;height:66px;margin:-74px 0 0 -33px;border-radius:50%;background:#fff;border:3px solid #5B3A1E;display:grid;place-items:center;font-weight:900;font-size:36px;line-height:1;color:#F08A24;box-shadow:0 5px 0 #5B3A1E,0 10px 20px #0003;pointer-events:none;animation:hdEmo .9s cubic-bezier(.3,1.8,.5,1) both}
@@ -142,7 +167,7 @@ textarea.fld.tall{min-height:220px}
 .hdlg .eb{position:absolute;right:-12px;top:-30px;width:50px;height:50px;border-radius:50%;background:#fff;border:3px solid #5B3A1E;box-shadow:0 4px 0 #5B3A1E;display:grid;place-items:center;font-size:27px;font-weight:900;color:#F08A24;line-height:1;animation:hdEb 1.1s ease-in-out infinite alternate}
 @keyframes hdEb{0%{rotate:-10deg;scale:1}100%{rotate:10deg;scale:1.1}}
 @keyframes hdEmo{0%{opacity:0;scale:.2}25%{opacity:1;scale:1.25}40%{scale:1}85%{opacity:1;scale:1}100%{opacity:1;scale:.75}}
-@keyframes hdNx{to{translate:0 3px}}
+
 .htl{padding:0 20px;display:flex}
 .hud{-webkit-backdrop-filter:blur(14px) saturate(1.5);backdrop-filter:blur(14px) saturate(1.5);background:#ffffff59;border:1px solid #ffffffa6;box-shadow:0 6px 20px #1a3a1a26,inset 0 1px 0 #ffffffc0;color:#1d2f22}
 .hsetu{display:flex;align-items:center;gap:8px;border-radius:18px;padding:6px 12px 6px 6px;font-family:inherit;text-align:left}
@@ -165,9 +190,12 @@ textarea.fld.tall{min-height:220px}
 .fsimp{position:absolute;left:50%;top:calc(var(--st) + 150px);transform:translateX(-50%);z-index:3;background:#1E2A3Bd9;color:#fff;font:700 12.5px inherit;font-family:inherit;padding:7px 12px;border-radius:99px;border:0;white-space:nowrap}.fsimp b{margin-left:6px;opacity:.8}
 .fsimr{display:flex;gap:6px;margin-top:12px}.fsimr button{flex:1;border:0;background:var(--fill);border-radius:99px;padding:8px 0;font:700 12.5px inherit;font-family:inherit;color:var(--ink)}.fsimr button.on{background:var(--ink);color:#fff}
 .immtop{padding-bottom:70px;pointer-events:none;background:linear-gradient(#8EC3EE 0,#A9D2F2 calc(var(--st) + 30px),#C6E1F5c0 calc(var(--st) + 100px),#DCEBF500 100%)}.immtop .hdr{background:none;padding-bottom:6px}
+.immtop.morning{background:linear-gradient(#ffc999,#ffd9b1aa 40%,transparent)}
+.immtop.night{background:linear-gradient(#192441,#272e5644 70%,transparent)}
+.immtop.night h2{color:white}.immtop.night .islide{background:#f3f6ffbf}
 .icar{display:flex;align-items:flex-start;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 20px 22px;scrollbar-width:none;touch-action:pan-x}
 .icar::-webkit-scrollbar{display:none}
-.islide{flex:0 0 84%;scroll-snap-align:center;height:134px;overflow:hidden;border-radius:26px;background:#ffffff42;-webkit-backdrop-filter:blur(16px) saturate(1.5);backdrop-filter:blur(16px) saturate(1.5);border:1px solid #ffffff8c;box-shadow:0 8px 28px #1a3a1a22,inset 0 1px 0 #ffffffb0}
+.islide{flex:0 0 84%;scroll-snap-align:center;height:134px;overflow:hidden;border-radius:26px;background:#ffffff42;-webkit-backdrop-filter:blur(16px) saturate(1.5);backdrop-filter:blur(16px) saturate(1.5);border:1px solid #ffffff8c;box-shadow:inset 0 1px 0 #ffffffb0}
 .iw{height:100%;display:flex;flex-direction:column;padding:12px 14px 12px}
 .iwh{display:flex;align-items:center;gap:8px;height:28px;margin-bottom:8px}
 .iwh img{width:26px;height:26px;object-fit:contain}
@@ -185,7 +213,7 @@ textarea.fld.tall{min-height:220px}
 .iwq{margin:0;font-size:14px;line-height:1.4;font-weight:600}
 .iwstats{flex:1;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;height:100%}
 .iwstats button{border-radius:16px;background:#ffffff70;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:#1d2f22}
-.iwstats img{width:26px;height:26px;object-fit:contain}.iwstats b{font-size:18px;line-height:1.1}.iwstats span{font-size:11px;font-weight:700;opacity:.75}
+.iwstats button.done{box-shadow:inset 0 0 0 1.5px #249653}.iwstats svg{width:18px;height:18px;color:#16763d}.iwstats img{width:18px;height:18px;object-fit:contain}.iwstats b{font-size:18px;line-height:1.1}.iwstats span{font-size:11px;font-weight:700;opacity:.75}
 .iwnr{display:flex;gap:12px;align-items:center;width:100%}.iwnr img{width:64px;height:64px;object-fit:contain;filter:brightness(0) opacity(.45)}.iwnr>div{flex:1}.iwnr b{font-size:17px;display:block}.iwnr span{font-size:12px;font-weight:600;opacity:.8}
 .iwcol{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:8px;height:100%}
 .iwcol button{border-radius:18px;background:#ffffff70;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:0 14px;color:#1d2f22}
@@ -195,8 +223,6 @@ textarea.fld.tall{min-height:220px}
 .islide::-webkit-scrollbar{display:none}
 .islide>.sec{padding:14px 14px 10px;background:none}
 .islide>*{margin:0!important}
-.idots{display:flex;justify-content:center;gap:6px;width:max-content;margin:-20px auto 0;padding:6px 9px;border-radius:99px;background:#1f2b1f3d;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);pointer-events:none;position:relative;z-index:2}
-.idots i{width:6px;height:6px;border-radius:3px;background:#ffffff99;transition:width .2s}.idots i.on{width:16px;background:#fff}
 .mrow{display:flex;gap:12px;align-items:center;padding:12px 14px;margin-bottom:10px;width:100%;text-align:left;background:var(--grey)}
 .mrow>img{width:42px;height:42px;object-fit:contain;flex:none}.mrow>div{flex:1}.mrow b{display:block;font-size:15px}.mrow span{display:block;font-size:12.5px;color:var(--sub);line-height:1.35;margin-top:2px}
 .sw{flex:none;width:50px;height:30px;border-radius:15px;background:#D3D6DB;position:relative;transition:background .2s}
@@ -397,7 +423,7 @@ img.lit{animation:flick 1.6s ease-in-out infinite alternate}
 .potbig .win{position:absolute;left:23.75%;top:38.1%;width:49%;height:47.5%;border-radius:50%;overflow:hidden}
 .potbig .sc{position:absolute;left:0;top:0;width:36%;filter:drop-shadow(0 2px 2px #0004);transform-origin:50% 50%}
 .potbig .gl{pointer-events:none}
-.tilt{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;color:var(--blue);background:var(--sky);border-radius:99px;padding:6px 12px;margin-top:8px}
+
 .mgraph{background:#fff;border-radius:22px;padding:12px 12px 8px}
 .mgraph svg{display:block;width:100%}
 .mnote{font-size:12px;color:var(--sub);margin-top:10px;line-height:1.4}
@@ -843,10 +869,37 @@ input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;bac
 </div>
 
 <script src="vendor/supabase.js"></script>
-<script src="backend.js"></script>
+<script src="backend.js?v=feature1"></script>
 <script>
 {
-const IMG=n=>'img/'+n+'.webp';
+const skyNames={morning:'Morning',day:'Daytime',night:'Night'};
+let skyChoice=localStorage.getItem('hanuSky')||'day';
+if(!Object.hasOwn(skyNames,skyChoice))skyChoice='day';
+function chooseSky(key){
+  if(!skyNames[key])return;
+  skyChoice=key;localStorage.setItem('hanuSky',key);
+  if(!S.immersive){S.immersive=true;save()}
+  sub=null;tab='home';layer.innerHTML='';render()
+}
+const bloomTier=m=>m<20?0:m<=35?1:m<=50?2:3;
+const bloomId=(m,step=3)=>'bloom'+bloomTier(m)+step;
+const dayBloom=rows=>{const done=rows.filter(x=>x.done);return done.length?bloomId(Math.max(...done.map(x=>x.mins))):rows.length?'bloomDead':'plot_empty'};
+const bloomCache={};
+function bloomArt(id){
+ if(bloomCache[id])return bloomCache[id];
+ const dead=id==='bloomDead',tier=+id[5],stage=dead?1:+id[6],color=dead?'#bba899':['#ff6388','#9861ef','#ff9327','#ed419b'][tier];
+ const y=dead?59:62-stage*9;
+ const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 110">
+ <defs><linearGradient id="p" x2="0" y2="1"><stop stop-color="#fff" stop-opacity=".63"/><stop offset=".45" stop-color="${color}"/><stop offset="1" stop-color="#cf814a" stop-opacity=".45"/></linearGradient></defs>
+ <ellipse cx="50" cy="102" rx="19" ry="4" fill="#354f35" opacity=".16"/>
+ <path d="M50 101 Q40 66 50 ${y}" fill="none" stroke="${dead?'#94805c':'#639535'}" stroke-width="5" stroke-linecap="round"/>
+ <g fill="${dead?'#ab995b':'#86b943'}"><path d="M48 91Q25 93 18 72Q44 70 48 91"/><path d="M46 81Q49 61 75 62Q69 80 46 81"/></g>
+ <g transform="translate(50 ${y}) rotate(${dead?150:12}) scale(${.42+.19*stage} ${.53+.13*stage})">
+ ${Array.from({length:6},(_,j)=>`<g transform="rotate(${j*60})"><ellipse cy="-16" rx="9.5" ry="18" fill="${color}" stroke="${dead?'#997753':'#b87558'}" stroke-opacity=".35"/><ellipse cy="-16" rx="9.5" ry="18" fill="url(#p)"/></g>`).join('')}
+ <circle r="9.5" fill="#d98620"/><circle cy="-1" r="8.5" fill="#ffcf46"/><ellipse cx="-2" cy="-4" rx="4" ry="2" fill="#fff3ac"/></g></svg>`;
+ return bloomCache[id]='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)
+}
+const IMG=n=>String(n).startsWith('st_isle')?'img/'+n+'.svg':n==='ic_focus'?bloomArt('bloom23'):String(n).startsWith('bloom')?bloomArt(n):'img/'+n+'.webp';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad=n=>String(n).padStart(2,'0');
@@ -864,7 +917,20 @@ const STICKERS=[['laddoo','Laddoo'],['gada','Gada'],['lotus','Lotus'],['diya','D
 const STK21=[...STICKERS.map(([k,l])=>[k,l,true]),...Array.from({length:STK21N-STICKERS.length},(_,i)=>['soon'+(i+13),'Day '+(i+13)+' sticker',false])];
 function stDaysN(){const d=new Set();[S.entries,S.grat,S.moods,S.focus].forEach(a=>(a||[]).forEach(x=>x&&x.date&&d.add(x.date)));return d.size}
 function stOwn(){return Math.min(STK21N,Math.max(1,stDaysN()))}
-function stAvail(){return STK21.slice(0,stOwn()).filter(x=>x[2]).map(([k,l])=>[k,l])}
+const islandPrizes=['Valley star','Moonbeam','Golden daisy','Sunset wings','Lagoon gem'].map((name,i)=>['isle'+i,name]);
+function treasureStickers(){return islandPrizes.filter(([key])=>Object.values(S.islandFinds||{}).includes(key))}
+function claimChest(id){
+  const found=S.islandFinds||(S.islandFinds={});
+  if(found[id])return;
+  const choices=islandPrizes.filter(([k])=>!Object.values(found).includes(k));
+  const [k,name]=choices[Math.floor(Math.random()*choices.length)];
+  found[id]=k;save();
+  if(!LIVE)sessionStorage.setItem('demoFinds',JSON.stringify(found));
+  closeHanuDialog();
+  layer.innerHTML=`<div class="ovl" data-act="close"><div class="box" style="text-align:center"><b class="more">Island treasure · ${treasureStickers().length} of 5</b><img src="${IMG('st_'+k)}" alt="" style="display:block;width:112px;margin:18px auto;animation:pop .5s"><h3>${name}</h3><p>Added to your stickers. Try it on your next journal page.</p><button class="pb blue" data-act="close">Back to the island</button></div></div>`;
+  confetti(28)
+}
+function stAvail(){return [...treasureStickers(),...STK21.slice(0,stOwn()).filter(x=>x[2]).map(([k,l])=>[k,l])]}
 function stLatest(){const a=stAvail();return a[a.length-1][0]}
 const MOODS=[['Really low','#DCE3EE'],['A bit down','#E4ECF6'],['Okay','#FBF3DA'],['Happy','#FDEBD5'],['Over the moon','#FCE0D6']];
 const REASONS=['Work','Family','Friends','Health','Sleep','Studies','Weather','Food'];
@@ -877,7 +943,7 @@ const SLIDES=[
   {t:'Hanuman, your Saathi',s:'A loyal friend who greets you each day, cheers you on and never gives up on you.',img:'login_1'},
   {t:'Every day, a stone for Ram ji',s:'Show up daily. Like the vanaras who built the Setu stone by stone, every small day you show up is an offering to Ram ji.',img:'login_setu'},
   {t:'Your thoughts on a kalpavriksha',s:'Every page you write hangs on this month\'s tree. A new tree blooms each month.',img:'login_2'},
-  {t:'Focus with Hanu',s:'Each focus session plants a sapling. Stay steady and your garden grows.',img:'login_3'},
+  {t:'Focus with Hanu',s:'Each completed Focus session earns a flower. Stay steady and your garden grows.',img:'login_3'},
   {t:'Earn blessings and outfits',s:'Collect prasad stickers and dress Hanu in garlands, crowns and his gada.',img:'login_5'}
 ];
 
@@ -926,7 +992,7 @@ const TECHS=[
   src:['Carter, B. L. & Tiffany, S. T. (1999). Meta-analysis of cue-reactivity in addiction research. Addiction, 94(3), 327–340.','Wood, W. & Neal, D. T. (2007). A new look at habits and the habit-goal interface. Psychological Review, 114(4), 843–863.']}
 ];
 const techOf=k=>TECHS.find(t=>t.k===k)||{k,n:k,img:'st_om'};
-const urgeOn=()=>LIVE?(S.features||[]).includes('urge'):true;
+const urgeOn=()=>LIVE&&S.authed&&window.HB?.canUseUrge?.()===true;
 const uCats=()=>S.urgeCats&&S.urgeCats.length?S.urgeCats:URGE_CATS0;
 let uw=0,U=null,uBreathT=null,uTimer=null;
 function sampleUrges(){const u=[],cs=URGE_CATS0;for(let i=20;i>=0;i--){const n=i===0?2:(i*5)%3;for(let j=0;j<n;j++){const t=TECHS[(i*3+j*7)%10];u.push({id:'u'+i+'_'+j,date:dkey(addDays(TODAY,-i)),time:pad(10+j*6)+':'+pad((i*11)%60),cat:cs[(i+j)%3],tech:t.k,passed:(i+j)%4!==0,note:(i+j)%3?'':'After a long work call, felt restless.'})}}return u}
@@ -938,9 +1004,9 @@ function vUrge(){
   const per=days.map(d=>{const k=dkey(d),l=W.filter(x=>x.date===k);return{d,k,n:l.length,ok:l.filter(x=>x.passed).length}}),mx=Math.max(3,...per.map(p=>p.n));
   const cats=[...new Set([...uCats(),...W.map(x=>x.cat)])].map(c=>{const l=W.filter(x=>x.cat===c),t={};l.forEach(x=>t[x.tech]=(t[x.tech]||0)+1);return{c,n:l.length,ok:l.filter(x=>x.passed).length,t:Object.entries(t).sort((p,q)=>q[1]-p[1])}}).filter(x=>x.n);
   const lbl=uw===0?'This week':uw===-1?'Last week':days[0].getDate()+' '+MON[days[0].getMonth()].slice(0,3)+' – '+days[6].getDate()+' '+MON[days[6].getMonth()].slice(0,3);
-  return header('Urge breaker')+`
-  <div class="uhero"><div class="say"><img src="${hImg('hanu_console')}" alt=""><div><b>Feeling a pull right now, mitra?</b><small>Press the button. We'll breathe first, then break it together.</small></div></div>
-   <button class="pb" style="margin-top:16px" data-act="upanic">Panic: I have an urge</button></div>
+  return '<div class="archiveTop">'+header('Urge breaker')+`
+  <div class="hero wait"><div class="top"><div class="face"><img src="${hImg('hanu_console')}" alt="Hanu"></div><div class="say">Feeling a pull right now, mitra?<small>Press the button. We'll breathe first, then break it together.</small></div></div>
+  <div class="btns"><button class="pb white" data-act="upanic">Panic: I have an urge</button></div></div></div>
   <div class="sec g"><div class="sh"><h3>${lbl}</h3><div class="dnav"><button class="x" data-act="uwprev" aria-label="Previous week">${ICO.l}</button><button class="x" data-act="uwnext" aria-label="Next week" ${uw>=0?'disabled style="opacity:.25"':''}>${ICO.r}</button></div></div>
    <div class="ustats"><div><img src="${IMG('ic_flame')}" alt=""><b class="cu" data-n="${W.length}">${W.length}</b><span>urges faced</span></div><div><img src="${IMG('st_lotus')}" alt=""><b class="cu" data-n="${ok}">${ok}</b><span>passed without giving in</span></div><div><img src="${IMG(top?top.img:'st_gada')}" alt="">${top?`<b class="tn">${esc(top.n)}</b>`:'<b>–</b>'}<span>top technique</span></div></div>
    <div class="uweek">${per.map(p=>`<div class="${p.k===tk?'td':''}"><em>${p.n||''}</em><span class="ubar"><i style="height:${p.ok/mx*100}%"></i><i class="no" style="height:${(p.n-p.ok)/mx*100}%"></i></span><span>${DOW[p.d.getDay()]}</span></div>`).join('')}</div>
@@ -1121,8 +1187,8 @@ function bindLogin(){
 
 // onboarding
 const P0={name:'',age:null,goals:[],cope:3,freq:null,time:null,imp:null,journeys:[]};
-const GOALS=[['calm','Calm my busy mind','hanu_meditate'],['feel','Understand my feelings','mood_3'],['grat','Feel more grateful','pot_full'],['focus','Focus better','plant_4'],['habit','Show up every day','setu_stone_4'],['sleep','Sleep with a lighter heart','diya_on']];
-const JOURNEYS=[['calm','Calm mind','Breathe, write, let go','hanu_meditate','#E3EEF9'],['grat','Gratitude','Notice the good daily','pot_full','#FFF0DC'],['feel','Know my feelings','Name it to tame it','mood_4','#FCE6EC'],['focus','Deep focus','One plant per session','plant_4','#E5F4E1'],['habit','Daily seva','A stone a day to Lanka','setu_stone_4','#FFF6D6'],['sleep','Lighter nights','Empty your mind before bed','diya_on','#ECE7FA']];
+const GOALS=[['calm','Calm my busy mind','hanu_meditate'],['feel','Understand my feelings','mood_3'],['grat','Feel more grateful','pot_full'],['focus','Focus better','bloom13'],['habit','Show up every day','setu_stone_4'],['sleep','Sleep with a lighter heart','diya_on']];
+const JOURNEYS=[['calm','Calm mind','Breathe, write, let go','hanu_meditate','#E3EEF9'],['grat','Gratitude','Notice the good daily','pot_full','#FFF0DC'],['feel','Know my feelings','Name it to tame it','mood_4','#FCE6EC'],['focus','Deep focus','One flower per session','bloom13','#E5F4E1'],['habit','Daily seva','A stone a day to Lanka','setu_stone_4','#FFF6D6'],['sleep','Lighter nights','Empty your mind before bed','diya_on','#ECE7FA']];
 const OB=[
  {k:'hello',img:'onb_1',t:'Namaste! Let\'s make Hanu yours',s:'Answer a few quick questions and Hanu will shape your journey around you.',cta:'Continue'},
  {k:'promise1',img:'hanu_heart',t:'Growth takes small daily steps. Will you give it a fair shot?',pad:'check',pl:'Promise yourself by drawing a checkmark',cta:'I promise myself'},
@@ -1262,8 +1328,7 @@ function vHomeClassic(){
   const ma=moodAvg(tk),mc=S.moods.filter(x=>x.date===tk).length;
   const fo=S.focus.filter(x=>x.date===tk&&x.done);const fm=fo.reduce((s,x)=>s+x.mins,0);
   const lastG=[...S.grat].sort((a,b)=>a.date<b.date?1:-1)[0];
-  const hr=new Date().getHours(),hi=hr<12?'Shubh prabhat':hr<17?'Namaste':'Shubh sandhya';
-  return `<div class="hdr"><div><div style="font-size:13px;color:var(--sub);font-weight:600">${hi}</div><h2>Jai Shri Ram${S.profile&&S.profile.name?', '+esc(S.profile.name):''}!</h2></div><div class="r">${chip()}<button class="ava" data-act="profile" aria-label="Profile"><img src="${IMG('mood_4')}" alt=""></button></div></div>
+  return `<div class="hdr"><div><h2 class="homeSalute">Jai Shri Ram${S.profile&&S.profile.name?', '+esc(S.profile.name):''}!</h2></div><div class="r">${chip()}<button class="ava" data-act="profile" aria-label="Profile"><img src="${IMG('mood_4')}" alt=""></button></div></div>
   ${setuHero()}
   ${todayStone()}
   <div class="sec" style="display:none"><div class="card bd tap" data-act="streaks"><div class="sh" style="margin-bottom:8px"><h3 style="font-size:16px">${st}-day diya streak</h3>${MORE('Streaks')}</div>
@@ -1273,7 +1338,7 @@ function vHomeClassic(){
    <button class="hcard tap" data-tab="journal"><img class="ic" src="${IMG('ic_journal')}" alt=""><h4>Journal</h4><b class="cu" data-n="${te}">${te}</b><span>${te===1?'entry':'entries'} today<br>${me} this month</span></button>
    <button class="hcard tap" data-tab="jar"><img class="ic" src="${IMG('ic_jar')}" alt=""><h4>Gratitude pot</h4><b class="cu" data-n="${gMonth(TODAY.getFullYear(),TODAY.getMonth()).length}">${gMonth(TODAY.getFullYear(),TODAY.getMonth()).length}</b><span>palm leaves this month<br>${lastG?'“'+esc(lastG.text.slice(0,20))+'…”':''}</span></button>
    <button class="hcard tap" data-tab="mood"><img class="ic" src="${IMG('ic_mood')}" alt=""><h4>Mood</h4><b style="font-size:19px">${ma===null?'–':MOODS[ma][0]}</b><span>${mc} check-in${mc===1?'':'s'} today</span></button>
-   <button class="hcard tap" data-tab="focus"><img class="ic" src="${IMG('ic_focus')}" alt=""><h4>Focus</h4><b class="cu" data-n="${fo.length}">${fo.length}</b><span>plant${fo.length===1?'':'s'} today<br>${fm} min focused</span></button>
+   <button class="hcard tap" data-tab="focus"><img class="ic" src="${IMG('ic_focus')}" alt=""><h4>Focus</h4><b class="cu" data-n="${fo.length}">${fo.length}</b><span>flower${fo.length===1?'':'s'} today<br>${fm} min focused</span></button>
   </div></div>
   ${collSec('Your collection')}
   ${gameCard()}`;
@@ -1281,12 +1346,80 @@ function vHomeClassic(){
 function stkCounts(){const c={};[...S.entries,...S.grat,...S.moods,...S.focus].forEach(x=>{if(x&&x.sticker)c[x.sticker]=(c[x.sticker]||0)+1});return c}
 function stkSheet(){const c=stkCounts(),got=stOwn();
   layer.innerHTML=`<div class="ovl" data-act="close"><div class="box"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><h3 style="margin:0;font-size:19px">Stickers earned</h3><button class="x" data-act="close" aria-label="Close">${ICO.x}</button></div>
+  ${treasureStickers().length?`<h4>Island treasures · ${treasureStickers().length}/5</h4><div class="hstk grid">${treasureStickers().map(([k,l])=>`<div><img src="${IMG('st_'+k)}" alt=""><span>${l}</span></div>`).join('')}</div>`:''}
   <div class="st21"><b>${got} of ${STK21N} stickers</b><span>21 days to build a habit</span><div class="st21b"><i style="width:${got/STK21N*100}%"></i></div><p>Hanu gives you one prasad sticker for each day you show up. Collect all 21 and the habit is yours.</p></div>
   <div class="hstk grid">${STK21.map(([k,l,art],i)=>{const on=i<got;return `<div class="${on?'':'lk'}">${art?`<img src="${IMG('st_'+k)}" alt="${l}">`:`<em class="stq">${i+1}</em>`}<b>${on&&art?(c[k]?'×'+c[k]:'New'):'Day '+(i+1)}</b><span>${on?(art?l:'Art coming'):'Locked'}</span></div>`}).join('')}</div></div></div>`}
 function outSheet(){layer.innerHTML=`<div class="ovl" data-act="close"><div class="box outbox"><div style="display:flex;justify-content:space-between;align-items:center"><h3 style="margin:0;font-size:19px">Hanu's outfits</h3><button class="x" data-act="close" aria-label="Close">${ICO.x}</button></div>${outfitsSec().replace('<div class="sh"><h3>Outfits for Hanu</h3></div>','').replace('class="sec g"','class="sec"')}</div></div>`}
 
 // journal
 const SLOTS=[[150,60],[205,72],[100,86],[250,100],[60,118],[178,108],[128,128],[224,138],[282,142],[86,156],[160,152],[40,166],[200,172],[262,180],[118,184],[298,110],[24,128],[238,52],[106,48],[180,34],[70,92],[275,74],[142,92],[300,166],[52,196],[216,200],[92,206],[150,200],[186,84],[246,160],[18,100]];
+// A browser tab session has one entrance per populated view.
+function firstDrop(view){
+  const key='hanu.drop.'+view;
+  if(sessionStorage.getItem(key))return false;
+  sessionStorage.setItem(key,'1');
+  return !matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+function dropNotes(){
+  const notes=document.querySelectorAll('.tree .cl');
+  if(!notes.length||!firstDrop('journal'))return;
+  notes.forEach((note,i)=>{
+    // Release from the inner crown. Outer notes drift toward their branches.
+    const monsoon=treeImg(jm.m)==='tree_monsoon';
+    const center=note.parentElement.clientWidth/2;
+    const side=note.offsetLeft+note.offsetWidth/2-center;
+    const top=monsoon?82:54;
+    const startY=Math.max(top,Math.min(note.offsetTop-36,top+60));
+    const spread=(startY-top)*1.12+(monsoon?6:12);
+    const dx=Math.max(-spread,Math.min(spread,side*.64))-side;
+    const dy=Math.min(0,startY-note.offsetTop);
+    note.animate([
+      {translate:`${dx}px ${dy}px`,scale:'.28',opacity:0,rotate:'-8deg'},
+      {offset:.24,translate:`${dx*.88}px ${dy*.91}px`,scale:'.78',opacity:1,rotate:'-4deg',easing:'ease-in'},
+      {offset:.75,translate:'0 4px',scale:'1',rotate:'4deg',easing:'ease-out'},
+      {offset:.9,translate:'0 -2px',rotate:'-2deg'},
+      {translate:'0 0',scale:'1',rotate:'0deg',opacity:1}
+    ],{duration:580,delay:65+i*Math.min(85,1050/notes.length),fill:'backwards'});
+  });
+}
+function bindMonthSwipe(key){
+  const panel=document.querySelector('.archiveTop');
+  if(!panel)return;
+  let start;
+  panel.addEventListener('pointerdown',e=>{
+    start=e.isPrimary&&e.button===0&&!e.target.closest('.archiveMenu,.hero,.backm')?{id:e.pointerId,x:e.clientX,y:e.clientY}:null;
+  });
+  panel.addEventListener('pointercancel',()=>start=null);
+  panel.addEventListener('pointerup',e=>{
+    if(!start||start.id!==e.pointerId)return;
+    const dx=e.clientX-start.x,dy=e.clientY-start.y;
+    start=null;
+    if(Math.abs(dx)<64||Math.abs(dx)<Math.abs(dy)*1.6)return;
+    const block=ev=>{ev.stopImmediatePropagation();ev.preventDefault()};
+    document.addEventListener('click',block,{capture:true,once:true});
+    setTimeout(()=>document.removeEventListener('click',block,true),250);
+    const current=key==='journal'?jm:gm;
+    const next=new Date(current.y,current.m+(dx>0?-1:1),1);
+    if(next>TODAY)return;
+    current.m=next.getMonth();current.y=next.getFullYear();
+    render();
+  });
+}
+function archiveCaption(date,count){
+  return `<div class="archiveCaption">${count} in ${MON[date.m]}${date.y===TODAY.getFullYear()?'':' '+date.y}</div>`;
+}
+function archiveHeader(jar){
+  const title=jar?'Gratitude pot':'Journal';
+  return `<div class="hdr"><div><h2>${title}</h2></div><details class="archiveMenu"><summary class="x" aria-label="${title} options"><svg width="23" height="20" viewBox="0 0 24 20" fill="currentColor" aria-hidden="true"><circle cx="4" cy="10" r="2.1"/><circle cx="12" cy="10" r="2.1"/><circle cx="20" cy="10" r="2.1"/></svg></summary><button data-act="${jar?'pots':'trees'}">${jar?'See all pots of the year':'All trees'}</button></details></div>`
+}
+document.addEventListener('click',e=>{
+  const menu=document.querySelector('.archiveMenu[open]');
+  if(menu&&!menu.querySelector('summary').contains(e.target))menu.open=false;
+},true);
+document.addEventListener('keydown',e=>{
+  const menu=document.querySelector('.archiveMenu[open]');
+  if(menu&&e.key==='Escape'){menu.open=false;menu.querySelector('summary').focus()}
+});
 function vJournal(){
   const cur=jm.y===TODAY.getFullYear()&&jm.m===TODAY.getMonth();
   const wt=wroteToday();
@@ -1298,14 +1431,16 @@ function vJournal(){
     return `<div class="cl" style="left:${x}px;top:${y+14}px;animation-delay:${-(i*.37)%3}s"><button data-act="day" data-k="${k}" aria-label="${parse(k).getDate()} ${MON[jm.m]}">${byDay[k].slice(0,3).map((_,j)=>`<img src="${IMG('note_folded')}" style="transform:translate(${j*6-(n>1?5:0)}px,${j*5}px) rotate(${(j-(n-1)/2)*18}deg)" alt="">`).join('')}<b>${parse(k).getDate()}</b></button></div>`}).join('');
   const name=cur?S.treeName:(S.trees[jm.y+'-'+pad(jm.m+1)]||TREENAMES[jm.m]);
   const recent=[...ents].sort((a,b)=>(a.date+a.time)<(b.date+b.time)?1:-1).slice(0,6);
-  return header('Journal')+`
-  <div class="sec"><div class="tnav"><button class="x" data-act="mprev" aria-label="Previous month">${ICO.l}</button><h3>${MON[jm.m]}${jm.y!==TODAY.getFullYear()?' '+jm.y:''}'s tree</h3><button class="x" data-act="mnext" aria-label="Next month" ${cur?'disabled':''}>${ICO.r}</button></div>
+  return '<div class="archiveTop">'+archiveHeader(false)+`
+  <div class="sec">
   <div class="tree"><img src="${IMG(treeImg(jm.m))}" alt="">${clusters}</div>
-  <div class="treeName">“${esc(name)}”<small>${ents.length} note${ents.length===1?'':'s'} on ${days.length} day${days.length===1?'':'s'}</small></div>
-  <div class="backm"><button class="pb grey sm" data-act="trees">All trees</button>${cur?'':'<button class="pb sm" style="margin-left:8px" data-act="mtoday">Back to this month</button>'}</div></div>`+(cur?`
-  <div class="hero ${h.k}" style="margin:16px 20px 6px"><div class="top"><div class="face"><img src="${IMG(h.face)}" alt="Hanu"></div><div class="say">${h.t}<small>${h.s}</small></div></div>
-  <div class="btns"><button class="pb white" data-act="write">${wt?'Write more':'Write today'}</button><button class="pb white" data-act="write" data-photo="1">Add a photo</button></div></div`:'')+`
-  <div class="sec g"><div class="sh"><h3>${cur?'Recent pages':MON[jm.m]+' pages'}</h3>${ents.length>6?`<button data-act="allpages">${MORE('See all '+ents.length)}</button>`:''}</div>
+   ${archiveCaption(jm,`${ents.length} note${ents.length===1?'':'s'}`)}
+
+
+  ${cur?'':'<div class="backm"><button class="pb sm" data-act="mtoday">Back to this month</button></div>'}</div>`+(cur?`
+  <div class="hero ${h.k}" style="margin:16px 20px 20px"><div class="top"><div class="face"><img src="${IMG(h.face)}" alt="Hanu"></div><div class="say">${h.t}<small>${h.s}</small></div></div>
+  <div class="btns"><button class="pb white" data-act="write">${wt?'Write more':'Write today'}</button><button class="pb white" data-act="write" data-photo="1">Add a photo</button></div></div>`:'')+`
+  </div><div class="sec g"><div class="sh"><h3>${cur?'Recent pages':MON[jm.m]+' pages'}</h3>${ents.length>6?`<button data-act="allpages">${MORE('See all '+ents.length)}</button>`:''}</div>
   ${recent.length?recent.map(entRow).join(''):'<p class="more">No pages this month.</p>'}</div>`;
 }
 function treeMood(c,cur){
@@ -1317,7 +1452,7 @@ function treeMood(c,cur){
   return `<div class="tmood"><div class="bar">${st[0]}</div><div><b>${st[1]}</b><span>${st[2]}</span></div></div>`}
 let t3load=null;
 function loadTree3D(){if(t3load)return t3load;const add=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s)});
-  t3load=(window.THREE?Promise.resolve():add('vendor/three.min.js')).then(()=>window.Tree3D||add('tree3d.js'));t3load.catch(()=>{t3load=null});return t3load}
+  t3load=(window.THREE?Promise.resolve():add('vendor/three.min.js')).then(()=>window.getHanuIsland||add('island.js?v=clearshore')).then(()=>window.Tree3D||add('tree3d.js?v=solid2'));t3load.catch(()=>{t3load=null});return t3load}
 /* Immersive home: the month's 3D meadow fills the screen behind the Home cards */
 /* focus flowers for the 3D meadow: this month's finished sessions, or a preview of N days (never saved) */
 let FSIM=(()=>{const v=sessionStorage.getItem('hanuFSim');return v===null?null:+v})();
@@ -1337,7 +1472,7 @@ function hanuDialog(lines,o){o=o||{};const h3=$('#h3d'),host=h3&&h3.parentElemen
     HD.raf=requestAnimationFrame(place)};
   place();
   HD.tmr=setTimeout(()=>{if(!HD)return;emo.remove();HD.emo=null;const el=document.createElement('div');el.className='hdlg';el.setAttribute('role','dialog');el.setAttribute('aria-label','Hanu says');
-    el.innerHTML='<div class="bx"><span class="nm">Hanu</span>'+(o.emo?'<span class="eb">'+o.emo+'</span>':'')+(lines.length>1?'<span class="pg"></span>':'')+'<span class="tx"></span><span class="nx">▼ tap</span></div><i class="tl"></i>';
+    el.innerHTML='<div class="bx"><span class="nm">Hanu</span>'+(o.emo?'<span class="eb">'+o.emo+'</span>':'')+(lines.length>1?'<span class="pg"></span>':'')+'<span class="tx"></span></div><i class="tl"></i>';
     el.addEventListener('click',e=>{e.stopPropagation();hdAdvance()});host.appendChild(el);HD.el=el;hdType()},700)}
 function hdType(){if(!HD||!HD.el)return;const t=HD.lines[HD.i],tx=HD.el.querySelector('.tx'),pg=HD.el.querySelector('.pg');if(pg)pg.textContent=(HD.i+1)+'/'+HD.lines.length;HD.c=0;HD.el.classList.remove('done');
   clearInterval(HD.ti);HD.ti=setInterval(()=>{if(!HD){return}HD.c+=1;tx.textContent=t.slice(0,HD.c);if(HD.c>=t.length){clearInterval(HD.ti);HD.el.classList.add('done');if(HD.o.auto&&HD.i===HD.lines.length-1){const me=HD;setTimeout(()=>{if(HD===me)closeHanuDialog()},HD.o.auto)}}},26)}
@@ -1364,10 +1499,10 @@ function hanuTapped(){const now=Date.now();
   // double tap (two taps within 420ms) = jump; a single tap = a random saying with a big emote and a matching move
   if(now-hanuTapT<420){clearTimeout(hanuTapTm);hanuTapT=0;Tree3D.hanuJump&&Tree3D.hanuJump();hanuDialog([HANU_JUMP[Math.floor(Math.random()*HANU_JUMP.length)]],{emo:['♪','✨','💪','😄'][Math.floor(Math.random()*4)],auto:1800,move:false});return}
   hanuTapT=now;clearTimeout(hanuTapTm);hanuTapTm=setTimeout(()=>{hanuTapT=0;if(HD&&HD.el&&HD.o.onDone){hdAdvance();return}
-    if(Math.random()<.22){const st=HANU_STORY[Math.floor(Math.random()*HANU_STORY.length)];hanuDialog(['Psst... want to hear a tiny story? Tap me!'],{emo:'📖',onDone:()=>hanuStorySheet(st)});return}
+    if(Math.random()<.22){const st=HANU_STORY[Math.floor(Math.random()*HANU_STORY.length)];hanuDialog(['Want a tiny story? Tap this message and I’ll tell you one!'],{emo:'📖',onDone:()=>hanuStorySheet(st)});return}
     hanuDialog([pickR(HANU_SAY)],{emo:HANU_EMO[Math.floor(Math.random()*HANU_EMO.length)],auto:5000})},430)}
 function hanuWalked(){if(HD&&HD.el)return;if(Math.random()<.45)hanuDialog([HANU_WALK[Math.floor(Math.random()*HANU_WALK.length)]],{emo:['♪','🌼','😄','!'][Math.floor(Math.random()*4)],auto:1500})}
-function hanuLines(){const t=actN(dkey(TODAY)),nm=(S.profile&&S.profile.name)||'mitra';const h=new Date().getHours();return [`${h<12?'Shubh prabhat':h<17?'Namaste':'Shubh sandhya'}, ${nm}! Jai Shri Ram!`,HANU_LINE[Math.min(t,4)]]}
+function hanuLines(){const t=actN(dkey(TODAY)),nm=(S.profile&&S.profile.name)||'mitra';const h=new Date().getHours();return [`${h<12?'Shubh prabhat':h<17?'Namaste':'Shubh sandhya'}, ${nm}! Jai Shri Ram! Tap this message for today’s update.`,HANU_LINE[Math.min(t,4)]]}
 function mountHome3D(){const el=$('#h3d');if(!el)return;
   const y=TODAY.getFullYear(),m=TODAY.getMonth(),ents=monthEntries(y,m),by={};ents.forEach(e=>by[e.date]=(by[e.date]||0)+1);
   let days=Object.keys(by).sort().map(k=>({k,d:parse(k).getDate(),n:by[k]}));let c0=ents.length;
@@ -1378,7 +1513,8 @@ function mountHome3D(){const el=$('#h3d');if(!el)return;
     if(want>pool.length){for(let d=29;d<=Math.min(31,28+want-pool.length);d++)days.push({k:y+'-'+pad2(m+1)+'-'+pad2(d),d,n:1})}}
   const dyN=FSIM!==null?FSIM:streak();const c=c0,fit=outfitImg(),hanu=IMG(fit||(c<4?'hanu_write':'hanu_cheer'));const fl=focusFlowers();
   loadTree3D().then(()=>{if(!el.isConnected)return;
-    try{if(window.Tree3D.mount(el,{key:'g'+y+'-'+m+':'+days.map(d=>d.k+'x'+d.n).join(',')+':'+hanu+':f'+(FSIM===null?'':'s'+FSIM)+':c'+c+fl.map(f=>f.mins).join('.')+':d'+dyN,count:c,streak:dyN,days,flowers:fl,onFlower:f=>toast(f.sim?`Preview: a ${f.mins}-minute focus flower`:`${f.mins}-minute focus on ${parse(f.date).getDate()} ${MON[parse(f.date).getMonth()].slice(0,3)}. Shabash, mitra!`),month:m,hanu,game:true,hanu3d:!fit,noteSrc:IMG('note_folded'),shiftY:.05,camR:19,onDay:k=>{if(FSIM!==null)toast('Preview note: your real entries are unchanged');else openDay(k)},onHanu:hanuTapped,onWalk:hanuWalked}))el.classList.add('on');if(!sessionStorage.getItem('hanuHi')){sessionStorage.setItem('hanuHi','1');setTimeout(()=>{if(el.isConnected&&!HD)hanuDialog(hanuLines())},3800)}}catch(e){console.warn('3D off',e)}
+    const setu=stones().map(({n},i)=>({n,width:stoneW(n),offset:setuOffset(i)}));
+    try{if(window.Tree3D.mount(el,{sky:skyChoice,setu,key:setu.map(s=>s.n).join('')+'g'+skyChoice+y+'-'+m+':'+days.map(d=>d.k+'x'+d.n).join(',')+':'+hanu+':f'+(FSIM===null?'':'s'+FSIM)+':c'+c+fl.map(f=>f.mins).join('.')+':d'+dyN,count:c,streak:dyN,days,flowers:fl,onFlower:f=>toast(f.sim?`Preview: a ${f.mins}-minute focus flower`:`${f.mins}-minute focus on ${parse(f.date).getDate()} ${MON[parse(f.date).getMonth()].slice(0,3)}. Shabash, mitra!`),month:m,hanu,game:true,hanu3d:true,noteSrc:IMG('note_folded'),shiftY:.20,camR:13,onDay:k=>{if(FSIM!==null)toast('Preview note: your real entries are unchanged');else openDay(k)},onHanu:hanuTapped,onWalk:hanuWalked,found:S.islandFinds||{},onChest:claimChest}))el.classList.add('on');if(!sessionStorage.getItem('hanuHi')){sessionStorage.setItem('hanuHi','1');setTimeout(()=>{if(el.isConnected&&!HD)hanuDialog(hanuLines())},3800)}}catch(e){console.warn('3D off',e)}
   }).catch(()=>{toast('The 3D meadow could not load on this device')})}
 /* immersive Home: same-size frosted glass widgets for the top carousel */
 function immWidgets(){
@@ -1387,15 +1523,18 @@ function immWidgets(){
   const nr=nextReward(),cur=Math.max(streak(),best()),g=gToday();
   const ou=OUTFITS.filter(unlocked),own=stOwn();
   const go={journal:'data-act="write"',grat:'data-tab="jar"',mood:'data-tab="mood"',focus:'data-tab="focus"'};
-  const W=(icon,title,act,body,cls='')=>`<div class="iw ${cls}"><div class="iwh"><img src="${IMG(icon)}" alt=""><b>${title}</b>${act?`<button ${act} aria-label="Open ${title}">${ICO.r}</button>`:''}</div><div class="iwb">${body}</div></div>`;
+  const W=(icon,title,act,body,cls='')=>`<div class="iw ${cls}"><div class="iwh"><b>${title}</b>${act?`<button ${act} aria-label="Open ${title}">${ICO.r}</button>`:''}</div><div class="iwb">${body}</div></div>`;
   const out=[];
   if(0)out.push(W('setu_stone_4','Akshar Setu','data-act="streaks" data-m="setu"',`<div class="iwsetu tap" data-act="streaks" data-m="setu"><div class="row">${L.slice(-5).map(x=>`<img src="${stoneImg(x.n)}" alt="">`).join('')||'<span>Your first stone is waiting</span>'}<img class="hn" src="${IMG(t?'hanu_carry_stone':'hanu_wait_shore')}" alt=""></div><div class="iwbar"><i style="width:${Math.max(2,n/SETU_GOAL*100)}%"></i></div></div>`));
   if(0)out.push(W('ic_calendar',"Today's stone",'data-act="streaks" data-m="setu"',`<div class="iwacts">${ACTS.map(([k,l,ic])=>`<button class="${a[k]?'ok':''}" ${a[k]?'':go[k]}>${a[k]?'<i>✓</i>':`<img src="${IMG(ic)}" alt="">`}${l}</button>`).join('')}</div><div class="iwst"><img src="${stoneImg(Math.max(1,t))}" style="${t?'':'opacity:.4;filter:grayscale(1)'}" alt=""><span>${t?STONE_NAME[t]:'No stone yet'}</span></div>`,'two'));
+  const activity=(tab,label,count,icon)=>`<button data-tab="${tab}" class="${count?'done':''}" aria-label="${label}, ${count} today${count?', completed':''}">
+    ${count?'<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 10.5 8 15 16.5 5.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>':`<img src="${IMG(icon)}" alt="">`}
+    <b>${count}</b><span>${label}</span></button>`;
   const tA=W('ic_journal',"Today's activities",'',`<div class="iwstats">
-    <button data-tab="journal"><img src="${IMG('ic_journal')}" alt=""><b>${te}</b><span>Journal</span></button>
-    <button data-tab="jar"><img src="${IMG('ic_jar')}" alt=""><b>${gm}</b><span>Gratitude</span></button>
-    <button data-tab="mood"><img src="${IMG(ma===null?'ic_mood':'mood_'+(ma+1))}" alt=""><b>${S.moods.filter(x=>x.date===tk).length}</b><span>Mood</span></button>
-    <button data-tab="focus"><img src="${IMG('ic_focus')}" alt=""><b>${fo.length}</b><span>Focus</span></button></div>`);
+    ${activity('journal','Journal',te,'ic_journal')}
+    ${activity('jar','Gratitude',S.grat.filter(x=>x.date===tk).length,'ic_jar')}
+    ${activity('mood','Mood',S.moods.filter(x=>x.date===tk).length,'ic_mood')}
+    ${activity('focus','Focus',fo.length,'ic_focus')}</div>`);
   if(nr&&0)out.push(W('ic_flame',"Hanu's next blessing",'data-act="streaks"',`<div class="iwnr tap" data-act="streaks"><img src="${IMG(nr.img)}" alt=""><div><b>${nr.at-cur} more day${nr.at-cur>1?'s':''}</b><span>A ${nr.at}-day streak reveals a new outfit.</span><div class="iwbar"><i style="width:${Math.round(cur/nr.at*100)}%"></i></div></div></div>`));
   out.push(W('st_laddoo','Your collection','',`<div class="iwcol"><button data-act="stksheet"><b>${own}<small>/${STK21N}</small></b><span>Stickers</span></button><button data-act="outsheet"><b>${ou.length}<small>/${OUTFITS.length}</small></b><span>Hanu's outfits</span></button></div>`));
   out.push(W('hanu_cheer','Leap to Lanka','data-act="game"',`<div class="iwgame tap" data-act="game"><div><span>Two minutes with Hanu instead of a scroll.</span><em>Today's best <b>${g.best}</b> · ${gMins(g.secs)} min</em></div><button class="pb" data-act="game">Play</button></div>`));
@@ -1417,10 +1556,8 @@ function homeImm(html){
   const t=document.createElement('template');t.innerHTML=html;const kids=[...t.content.children];
   const hdr=kids.find(e=>e.classList.contains('hdr'));
   const H=immHud();
-  return `<div class="h3d" id="h3d">${FSIM!==null?`<button class="fsimp" data-act="fsim" data-n="">Preview: ${FSIM} days of focus <b>✕</b></button>`:""}<span class="t3hint">Drag to look · pinch to zoom · tap anything</span></div>
-  <div class="immtop">${hdr?hdr.outerHTML:''}${(()=>{const sl=immWidgets();return `<div class="icar" id="icar">${sl.map(e=>`<div class="islide">${e}</div>`).join('')}</div><div class="idots">${sl.map((_,i)=>`<i class="${i?'':'on'}"></i>`).join('')}</div>`})()}</div>${H.bl}${H.br}`}
-function bindImm(){const c=$('#icar');if(!c)return;const d=[...document.querySelectorAll('.idots i')];
-  c.addEventListener('scroll',()=>{const i=Math.round(c.scrollLeft/(c.firstElementChild?c.firstElementChild.offsetWidth+10:1));d.forEach((x,j)=>x.classList.toggle('on',j===i))},{passive:true})}
+  return `<div class="h3d" id="h3d">${FSIM!==null?`<button class="fsimp" data-act="fsim" data-n="">Preview: ${FSIM} days of focus <b>✕</b></button>`:""}</div>
+  <div class="immtop ${skyChoice}">${hdr?hdr.outerHTML:''}${(()=>{const sl=immWidgets();return `<div class="icar" id="icar">${sl.map(e=>`<div class="islide">${e}</div>`).join('')}</div>`})()}</div>${H.br}`}
 const HMB='<svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>';
 function openMenu(){const on=!!S.immersive;
   layer.innerHTML=`<div class="ovl" data-act="close"><div class="box"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><h3 style="margin:0;font-size:19px">Menu</h3><button class="x" data-act="close" aria-label="Close">${ICO.x}</button></div>
@@ -1485,7 +1622,7 @@ function dayCard(k){
    <div class="dsec"><h4>Journal <span>${E.length} note${E.length===1?'':'s'}</span></h4>${E.length?E.map(e=>`<div class="card bd" style="margin-bottom:8px;padding:12px;display:flex;gap:10px;align-items:flex-start"><div style="flex:1"><span class="more" style="font-weight:700;font-size:12px">${e.time||''}</span>${e.photo?`<img src="${e.photo==='sample'?IMG('scene_unlock'):e.photo}" style="width:100%;border-radius:14px;margin-top:6px" alt="">`:''}<p style="margin:4px 0 0;font-size:14.5px">${esc(e.text)}</p></div><img src="${IMG('st_'+e.sticker)}" style="width:36px;height:36px" alt=""></div>`).join(''):'<p class="more" style="margin:0">No entries.</p>'}</div>
    <div class="dsec"><h4>Mood <span>${M.length} check-in${M.length===1?'':'s'}</span></h4><div class="card" style="background:var(--grey);padding:10px">${curve}</div></div>
    <div class="dsec"><h4>Gratitude <span>${G.length}</span></h4>${G.length?G.map(x=>`<div class="gnote"><img src="${IMG('palm_leaf')}" alt=""><div style="flex:1">${esc(x.text)}</div><img src="${IMG('st_'+x.sticker)}" alt=""></div>`).join(''):'<p class="more" style="margin:0">No scrolls.</p>'}</div>
-   <div class="dsec"><h4>Focus <span>${Fo.filter(x=>x.done).reduce((s,x)=>s+x.mins,0)} min</span></h4>${Fo.length?`<div class="prow">${Fo.map(x=>`<img src="${IMG(x.done?'plant_4':'plant_dead')}" alt="">`).join('')}</div>`:'<p class="more" style="margin:0">No sessions.</p>'}</div>
+   <div class="dsec"><h4>Focus <span>${Fo.filter(x=>x.done).reduce((s,x)=>s+x.mins,0)} min</span></h4>${Fo.length?`<div class="prow">${Fo.map(x=>`<img src="${IMG(x.done?bloomId(x.mins):'bloomDead')}" alt="">`).join('')}</div>`:'<p class="more" style="margin:0">No sessions.</p>'}</div>
    ${stk.length?`<div class="dsec"><h4>Stickers <span>${stk.length}</span></h4><div class="prow">${stk.map(x=>`<img src="${IMG('st_'+x)}" style="width:38px;height:38px" alt="">`).join('')}</div></div>`:''}
   </div></div>`;
 }
@@ -1525,34 +1662,61 @@ function unlockScreen(id){
 }
 
 // jar (earthen pot)
-let newG=null,gSt='lotus',gm={y:TODAY.getFullYear(),m:TODAY.getMonth()},tiltOn=false;
+let newG=null,gSt='lotus',gm={y:TODAY.getFullYear(),m:TODAY.getMonth()};
 const gMonth=(y,m)=>S.grat.filter(x=>x.date.startsWith(y+'-'+pad(m+1)));
+const leafCount=n=>n+(n===1?' palm leaf':' palm leaves');
+function openPots(){
+  const y=gm.y;
+  layer.innerHTML=`<div class="ovl" data-act="close"><div class="box">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px"><h3 style="margin:0">Your pots · ${y}</h3><button class="x" data-act="close" aria-label="Close">${ICO.x}</button></div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">${MON.map((month,m)=>{
+      const n=gMonth(y,m).length,locked=new Date(y,m,1)>TODAY;
+      return `<button class="card tap" data-act="pickpot" data-m="${m}" data-y="${y}" style="padding:9px 2px;text-align:center;background:${m===gm.m?'#E6EFF9':'var(--grey)'};${locked?'opacity:.5':''}" ${locked?'disabled':''}>
+        <img width="62" height="62" style="object-fit:contain" src="${IMG(n>4?'pot_full':n?'pot_few':'pot_empty')}" alt="">
+        <b style="display:block;font-size:13px">${month}</b><span style="font-size:11px;color:var(--sub)">${locked?'Upcoming':leafCount(n)}</span></button>`
+    }).join('')}</div></div></div>`
+}
 function vJar(){
   const cur=gm.y===TODAY.getFullYear()&&gm.m===TODAY.getMonth(),tk=dkey(TODAY),gt=S.grat.some(x=>x.date===tk);
   const g=gMonth(gm.y,gm.m).sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:(a.id<b.id?1:-1));
   const h=gt?{k:'great',face:'face_proud',t:'Your thanks reached the pot',s:'Any more blessings to count today? Hanu has plenty of palm leaves.'}:{k:'wait',face:'mood_4',t:'What blessings came your way?',s:'Roll a thank-you into Hanu\'s pot. Gratitude is the sweetest prasad.'};
-  const sp=g.slice(0,15).map((x,i)=>{const row=Math.floor(i/3),col=i%3,k=(0.6+((i*37)%7)/10).toFixed(2),r=((i*53)%30)-15;return `<img class="sc" src="${IMG('palm_leaf')}" style="z-index:${20-row};transform:translate(${(col*28+8)}px,${(70+row*10)}px)" alt="">`}).join('');
-  return header('Gratitude pot')+`
-  <div class="sec"><div class="tnav"><button class="x" data-act="gprev" aria-label="Previous month">${ICO.l}</button><h3>${MON[gm.m]}${gm.y!==TODAY.getFullYear()?' '+gm.y:''}'s pot</h3><button class="x" data-act="gnext" aria-label="Next month" ${cur?'disabled':''}>${ICO.r}</button></div>
+  const sp=g.slice(0,15).map((x,i)=>`<img class="sc" src="${IMG('palm_leaf')}" style="visibility:hidden;z-index:${20-i}" alt="">`).join('');
+  return '<div class="archiveTop">'+archiveHeader(true)+`
+  <div class="sec">
    <div class="potbig" id="potw" data-act="pick" role="button" aria-label="Pull out a gratitude"><img src="${IMG('pot_empty')}" alt="Earthen pot"><div class="win">${sp}</div><img class="gl" src="${IMG('pot_glass')}" alt=""></div>
-   <div style="text-align:center"><div style="font-weight:800;font-size:17px"><span class="cu" data-n="${g.length}">${g.length}</span> palm leaves in ${MON[gm.m]}'s pot</div>
-   <button class="tilt" data-act="tilt">${tiltOn?'Tilt your phone to roll the leaves':(tiltNote||'Tap to tilt the pot with your phone')}</button>
-   ${cur?'':'<div class="backm" style="margin-top:12px"><button class="pb sm" data-act="gtoday">Back to this month</button></div>'}</div></div>`+(cur?`
-  <div class="hero ${h.k}" style="margin:16px 20px 6px"><div class="top"><div class="face"><img src="${IMG(h.face)}" alt="Hanu"></div><div class="say">${h.t}<small>${h.s}</small></div></div>
-  <div class="btns"><button class="pb white" data-act="gadd">${gt?'Add another':'Add gratitude'}</button><button class="pb white" data-act="pick">Pull one out</button></div></div`:'')+`
-  <div class="sec g"><div class="sh"><h3>${cur?'This month\'s blessings':MON[gm.m]+'\'s blessings'}</h3></div>
+
+   ${archiveCaption(gm,`${leafCount(g.length)}`)}
+   <div style="text-align:center">   ${cur?'':'<div class="backm" style="margin-top:12px"><button class="pb sm" data-act="gtoday">Back to this month</button></div>'}</div></div>`+(cur?`
+  <div class="hero ${h.k}" style="margin:16px 20px 20px"><div class="top"><div class="face"><img src="${IMG(h.face)}" alt="Hanu"></div><div class="say">${h.t}<small>${h.s}</small></div></div>
+  <div class="btns"><button class="pb white" data-act="gadd">${gt?'Add another':'Add gratitude'}</button><button class="pb white" data-act="pick">Pull one out</button></div></div>`:'')+`
+  </div><div class="sec g"><div class="sh"><h3>${cur?'This month\'s blessings':MON[gm.m]+'\'s blessings'}</h3></div>
   ${g.length?g.map(x=>{const d=parse(x.date);return `<div class="gnote ${x.id===newG?'new':''}"><img src="${IMG('palm_leaf')}" alt=""><div style="flex:1">${esc(x.text)}<small>${d.getDate()} ${MON[d.getMonth()].slice(0,3)}</small></div><img src="${IMG('st_'+x.sticker)}" alt=""></div>`}).join(''):'<p class="more">No palm leaves this month.</p>'}</div>`;
 }
 // palm leaves inside the pot's round window fall with gravity: phone tilt (gamma/beta), finger drag or mouse sets its direction
-const PG={mx:0,gx:0,gy:1,live:false,keep:null,raf:0};
+const PG={mx:0,gx:0,gy:1,live:false,raf:0};
 function setTilt(x){PG.mx=Math.max(-40,Math.min(40,x))/40}
 function potSim(){const win=$('#potw .win');if(!win)return;const els=[...win.querySelectorAll('.sc')];cancelAnimationFrame(PG.raf);if(!els.length)return;
   const W=win.clientWidth,H=win.clientHeight,cx=W/2,cy=H/2,R=Math.min(W,H)/2,iw=els[0].offsetWidth||W*.36,r=iw*.27;
-  const key=gm.y+'-'+gm.m+':'+els.length,old=PG.keep&&PG.keep.key===key?PG.keep.b:null;
-  const B=els.map((el,i)=>old&&old[i]?{...old[i],el}:{el,x:cx+((i%3)-1)*r*1.6,y:cy-R*.6+Math.floor(i/3)*r*.9,vx:0,vy:0,a:((i*53)%30)-15});
-  PG.keep={key,b:B};let last=0;
-  const step=t=>{if(!win.isConnected){PG.raf=0;return}PG.raf=requestAnimationFrame(step);const dt=Math.min(.033,last?(t-last)/1000:.016);last=t;
-    const G=900,gx=(PG.live?PG.gx:PG.mx*1.1)*G,gy=(PG.live?PG.gy:1)*G;
+  const play=firstDrop('jar');
+  const key='hanu.jar.pose.'+[gm.y,gm.m,els.length].join('.');
+  const pose=play?null:JSON.parse(sessionStorage.getItem(key)||'null');
+  const B=[];let last=0,elapsed=0;
+  const settleAt=1.25+(els.length-1)*.115;
+  PG.mx=0;
+  if(pose&&pose.length===els.length){
+    pose.forEach(([x,y,a],i)=>B.push({el:els[i],x,y,a,vx:0,vy:0}));
+    elapsed=settleAt;
+  }
+  function advance(dt){
+    elapsed+=dt;
+    const i=B.length;
+    if(i<els.length && elapsed>=.05+i*.115){
+      const el=els[i],offset=[0,-1,1,-.5,.5][i%5];
+      B.push({el,x:cx+offset*R*.36,y:cy-R+r+6,vx:offset*35,vy:12,a:((i*53)%30)-15});
+
+    }
+    const tilt=Math.min(1,Math.max(0,(elapsed-.05-(els.length-1)*.115-.35)/.3));
+    const G=900,gx=tilt*(PG.mx?PG.mx*1.1:PG.live?PG.gx:0)*G,gy=G*(1+tilt*(PG.live?Math.max(.35,PG.gy)-1:0));
     for(let k=0;k<3;k++){const h=dt/3;
       for(const b of B){b.vx+=gx*h;b.vy+=gy*h;b.vx*=.995;b.vy*=.995;b.x+=b.vx*h;b.y+=b.vy*h;
         const dx=b.x-cx,dy=b.y-cy,d=Math.hypot(dx,dy)||1,lim=R-r;
@@ -1560,19 +1724,61 @@ function potSim(){const win=$('#potw .win');if(!win)return;const els=[...win.que
       for(let i=0;i<B.length;i++)for(let j=i+1;j<B.length;j++){const p=B[i],q=B[j];let dx=q.x-p.x,dy=q.y-p.y,d=Math.hypot(dx,dy);const m=2*r*.9;
         if(d<m){if(d<.01){dx=.01;dy=0;d=.01}const nx=dx/d,ny=dy/d,o=(m-d)/2;p.x-=nx*o;p.y-=ny*o;q.x+=nx*o;q.y+=ny*o;
           const vn=(q.vx-p.vx)*nx+(q.vy-p.vy)*ny;if(vn<0){const im=-.6*vn;p.vx-=im*nx;p.vy-=im*ny;q.vx+=im*nx;q.vy+=im*ny}}}}
-    for(const b of B){b.a+=b.vx*dt/r*28;b.el.style.transform=`translate(${(b.x-iw/2).toFixed(1)}px,${(b.y-iw/2).toFixed(1)}px) rotate(${b.a.toFixed(1)}deg)`}};
-  PG.raf=requestAnimationFrame(step)}
-let tiltBound=false,tiltLive=false,tiltNote='';
-function bindTilt(){if(tiltBound)return;tiltBound=true;window.addEventListener('deviceorientation',e=>{if(e.gamma!=null){tiltLive=true;PG.live=true;const s=v=>Math.sin(Math.max(-90,Math.min(90,v||0))*Math.PI/180);PG.gx=s(e.gamma);PG.gy=s(e.beta)}});}
+    for(const b of B)b.a+=b.vx*dt/r*28;
+  }
+  function draw(){
+    for(const b of B){
+      b.el.style.transform=`translate(${(b.x-iw/2).toFixed(1)}px,${(b.y-iw/2).toFixed(1)}px) rotate(${b.a.toFixed(1)}deg)`;
+      b.el.style.visibility='visible';
+    }
+  }
+  // If a visit ended mid-drop, finish the same simulation before painting.
+  if(!play){while(elapsed<settleAt)advance(1/60);draw()}
+  PG.savePose=()=>{
+    if(elapsed>=settleAt)sessionStorage.setItem(key,JSON.stringify(B.map(b=>[b.x,b.y,b.a])));
+  };
+  const step=t=>{
+    if(!win.isConnected)return;
+    advance(Math.min(.033,last?(t-last)/1000:.016));last=t;draw();
+    PG.raf=requestAnimationFrame(step)
+  };
+  PG.raf=requestAnimationFrame(step)
+}
+window.addEventListener('pagehide',()=>PG.savePose?.());
+let tiltAccess='unknown',tiltBound=false;
+function readTilt(e){
+  if(e.gamma==null)return;
+  const sine=v=>Math.sin(Math.max(-90,Math.min(90,v||0))*Math.PI/180);
+  PG.live=true;PG.gx=sine(e.gamma);PG.gy=sine(e.beta);
+}
+function stopJar(){
+  PG.savePose?.();PG.savePose=null;
+  cancelAnimationFrame(PG.raf);PG.raf=0;
+  window.removeEventListener('deviceorientation',readTilt);
+  tiltBound=false;PG.live=false;PG.mx=0;
+}
+function bindTilt(){
+  if(tiltBound||!window.DeviceOrientationEvent||!$('#potw'))return;
+  if(typeof window.DeviceOrientationEvent.requestPermission==='function'&&tiltAccess!=='granted')return;
+  window.addEventListener('deviceorientation',readTilt);tiltBound=true;
+}
+function requestJarTilt(){
+  const D=window.DeviceOrientationEvent;
+  if(typeof D?.requestPermission!=='function'||tiltAccess!=='unknown')return;
+  tiltAccess='pending';
+  try{D.requestPermission().then(result=>{tiltAccess=result;if(result==='granted')bindTilt()}).catch(()=>{tiltAccess='denied'})}
+  catch{tiltAccess='denied'}
+}
 function bindJar(){
+  stopJar();
   const w=$('#potw');if(!w)return;
   // drag the pot sideways with a finger to roll the leaves (works even without motion access)
   let dx=null;w.style.touchAction='pan-y';
   w.onpointerdown=e=>{if(e.pointerType!=='mouse')dx=e.clientX};
   w.onpointermove=e=>{if(e.pointerType==='mouse'){const b=w.getBoundingClientRect();setTilt(((e.clientX-b.left)/b.width-.5)*80)}else if(dx!=null)setTilt((e.clientX-dx)*.8)};
-  w.onpointerup=w.onpointercancel=e=>{if(e.pointerType!=='mouse'){dx=null;if(!tiltLive)setTilt(0)}};
+  w.onpointerup=w.onpointercancel=e=>{if(e.pointerType!=='mouse'){dx=null;setTilt(0)}};
   w.onpointerleave=e=>{if(e.pointerType==='mouse')setTilt(0)};
-  if(tiltOn)bindTilt();
+  bindTilt();
   potSim();
 }
 function openGAdd(){
@@ -1599,9 +1805,10 @@ function pickScroll(){const pool=gMonth(gm.y,gm.m),L=pool.length?pool:S.grat;con
   setTimeout(()=>{layer.innerHTML=`<div class="ovl" data-act="close"><div class="box" style="text-align:center"><img src="${IMG('palm_leaf')}" style="width:84px;animation:pop .5s" alt=""><div class="more" style="justify-content:center;width:100%;margin-top:6px">A blessing from your pot</div><p style="font-size:20px;font-weight:700;margin:8px 0 4px">“${esc(x.text)}”</p><div class="more" style="font-size:12px;justify-content:center;width:100%">${d.getDate()} ${MON[d.getMonth()]}</div><button class="pb mid" style="display:flex" data-act="close">Roll it back in</button></div></div>`},300)}
 
 // streaks page
+const setuOffset=i=>30*Math.sin(i*.62);
 function vSetu(){
   const L=stones(),n=L.length,tk=dkey(TODAY),today=actN(tk),r=ramSays(),GAP=62,BOT=520,TOP=560;
-  const H=BOT+GAP*SETU_GOAL+TOP,x=i=>50+30*Math.sin(i*0.62);
+  const H=BOT+GAP*SETU_GOAL+TOP,x=i=>50+setuOffset(i);
   let h='';
   for(let i=0;i<SETU_GOAL;i++){const b=BOT+i*GAP,s=L[i];
     h+=s?`<img class="st ${s.k===tk?'new':''}" data-act="daycard" data-k="${s.k}" src="${stoneImg(s.n)}" style="left:${x(i)}%;bottom:${b}px;width:${stoneW(s.n)}px" alt="${STONE_NAME[s.n]} on ${s.k}">`:`<i class="gh" style="left:${x(i)}%;bottom:${b}px"></i>`;
@@ -1685,7 +1892,7 @@ function openWhy(){
 
 // focus
 let F={mins:25,state:'idle'};let fTimer=null;
-const PL=['plant_1','plant_2','plant_3','plant_4'];
+const timerBloom=frac=>bloomId(F.mins,Math.min(3,Math.floor(frac*4)));
 const ISL=[[50,38],[33,46],[67,46],[50,54],[25,54],[75,54],[40,62],[60,62],[50,70],[30,38],[70,38]];
 const fSpeed=()=>$('#sFast').checked?60:1;
 function vFocus(){
@@ -1695,34 +1902,34 @@ function vFocus(){
   const last30=[...Array(30)].map((_,i)=>addDays(TODAY,i-29));
   const tot30=S.focus.filter(x=>x.done&&parse(x.date)>addDays(TODAY,-30)).length;
   const min30=S.focus.filter(x=>x.done&&parse(x.date)>addDays(TODAY,-30)).reduce((t,x)=>t+x.mins,0);
-  const plants=[...done.map(()=>'plant_4'),...fail.map(()=>'plant_dead')];
+  const plants=[...done.map(x=>bloomId(x.mins)),...fail.map(()=>'bloomDead')];
   const totP=S.focus.filter(x=>x.done).length,MS=[[10,'laddoo','Golden laddoo'],[25,'gada','Golden gada'],[50,'mountain','Sanjeevani']],nm=MS.find(m=>totP<m[0]);
   return `<div class="fimm"><img class="bg" src="${IMG('focus_bg')}" alt=""><div class="fstage">
-   <div class="fhdr"><h2>Focus</h2><span class="glass"><img src="${IMG('plant_4')}" style="width:20px;height:20px" alt="">${done.length} today</span></div>
+   <div class="fhdr"><h2>Focus</h2><span class="glass"><img src="${IMG(done.length?dayBloom(done):bloomId(F.mins))}" style="width:20px;height:20px" alt="">${done.length} today</span></div>
    <div class="island"><img src="${IMG('plot_grass')}" alt="">${plants.slice(0,ISL.length).map((p,i)=>`<img class="pl" src="${IMG(p)}" style="left:${ISL[i][0]}%;top:${ISL[i][1]}%;animation-delay:${i*.08}s" alt="">`).join('')}</div></div>
-  <div class="sec" style="padding-top:0"><div class="card glasscard"><div class="fcta"><img src="${IMG('hanu_meditate')}" alt="Hanu"><p>Shall we focus together?<small>Set a timer and sit with Hanu. Each finished session plants one sapling.</small></p></div>
-   <div class="mins">${[[15,'quick'],[25,'classic'],[45,'deep'],[60,'marathon']].map(([m,l])=>`<button class="${F.mins===m?'on':''}" data-act="fmin" data-m="${m}">${m}<small>${l}</small></button>`).join('')}</div>
+  <div class="sec" style="padding-top:0"><div class="card glasscard"><div class="fcta"><img src="${IMG('hanu_meditate')}" alt="Hanu"><p>Shall we focus together?<small>Set a timer and sit with Hanu. Finish a session to earn a flower in your meadow.</small></p></div>
+   <div class="mins">${[[15,'quick'],[25,'classic'],[45,'deep'],[60,'marathon']].map(([m,l])=>`<button class="${F.mins===m?'on':''}" data-act="fmin" data-m="${m}" style="height:76px"><img style="display:block;width:28px;height:30px;margin:0 auto 2px" src="${IMG(bloomId(m))}" alt="">${m}<small>${l}</small></button>`).join('')}</div>
    <button class="pb blue" data-act="fstart">Start timer</button></div></div></div>
   <div class="sec"><div class="sh"><h3>Today</h3><span class="more">${mins} min focused</span></div>
-   <div class="card" style="background:var(--grey)">${plants.length?`<div class="prow">${[...done.map(x=>['plant_4',x.sticker]),...fail.map(()=>['plant_dead'])].map(([p,st],i)=>`<span style="position:relative">${`<img src="${IMG(p)}" style="animation-delay:${i*.06}s" alt="">`}${st?`<img src="${IMG('st_'+st)}" style="position:absolute;right:-4px;bottom:-2px;width:20px;height:20px" alt="">`:''}</span>`).join('')}</div><div style="font-size:13px;color:var(--sub);font-weight:600;margin-top:8px">${done.length} sapling${done.length===1?'':'s'} planted${fail.length?` · ${fail.length} withered`:''}</div>`:'<p class="more" style="margin:0">No timer yet today. Your first sapling is one timer away.</p>'}</div></div>
-  ${nm?`<div class="sec" style="padding-top:0"><div class="teaser"><div class="im" style="width:60px;height:60px"><img src="${IMG('st_'+nm[1])}" style="filter:none" alt=""></div><div style="flex:1"><span>Focus milestone</span><b>${nm[2]} sticker at ${nm[0]} plants</b><div class="prog" style="background:#fff9"><i style="width:${Math.round(totP/nm[0]*100)}%;background:#E0662A"></i></div><span>${totP}/${nm[0]} plants grown</span></div></div></div>`:''}
-  ${(()=>{const w=[...Array(7)].map((_,i)=>{const d=addDays(TODAY,i-6),k=dkey(d),ss=S.focus.filter(x=>x.date===k),ok=ss.filter(x=>x.done);return{d,k,ok:ok.length,m:ok.reduce((t,x)=>t+x.mins,0),any:ss.length}}),mx=Math.max(30,...w.map(x=>x.m)),tm=w.reduce((t,x)=>t+x.m,0),tp=w.reduce((t,x)=>t+x.ok,0);
-  return `<div class="sec"><div class="sh"><h3>Last week</h3><span class="more">${tp} plants · ${tm} min</span></div><div class="fwk">${w.map(x=>`<button class="tap ${x.k===tk?'td':''}" data-act="daycard" data-k="${x.k}" aria-label="${DOW[x.d.getDay()]}: ${x.m} minutes"><img class="${x.ok||x.any?'':'barren'}" src="${IMG(x.ok?'plant_'+Math.min(x.ok,4):x.any?'plant_dead':'plot_empty')}" alt=""><div class="fb"><i style="height:${Math.max(x.m?8:0,Math.round(x.m/mx*100))}%"></i></div><b>${x.m?x.m+'m':'–'}</b><span>${DOW[x.d.getDay()]}</span></button>`).join('')}</div></div>`})()}
-  <div class="sec g"><div class="sh"><h3>Last 30 days</h3><span class="more">${tot30} plants · ${min30>=60?Math.round(min30/60)+' hrs':min30+' min'}</span></div>
+   <div class="card" style="background:var(--grey)">${plants.length?`<div class="prow">${[...done.map(x=>[bloomId(x.mins),x.sticker]),...fail.map(()=>['bloomDead'])].map(([p,st],i)=>`<span style="position:relative">${`<img src="${IMG(p)}" style="animation-delay:${i*.06}s" alt="">`}${st?`<img src="${IMG('st_'+st)}" style="position:absolute;right:-4px;bottom:-2px;width:20px;height:20px" alt="">`:''}</span>`).join('')}</div><div style="font-size:13px;color:var(--sub);font-weight:600;margin-top:8px">${done.length} flower${done.length===1?'':'s'} earned${fail.length?` · ${fail.length} ended early`:''}</div>`:'<p class="more" style="margin:0">No timer yet today. Finish a session to earn your first flower.</p>'}</div></div>
+  ${nm?`<div class="sec" style="padding-top:0"><div class="teaser"><div class="im" style="width:60px;height:60px"><img src="${IMG('st_'+nm[1])}" style="filter:none" alt=""></div><div style="flex:1"><span>Focus milestone</span><b>${nm[2]} sticker at ${nm[0]} flowers</b><div class="prog" style="background:#fff9"><i style="width:${Math.round(totP/nm[0]*100)}%;background:#E0662A"></i></div><span>${totP}/${nm[0]} flowers earned</span></div></div></div>`:''}
+  ${(()=>{const w=[...Array(7)].map((_,i)=>{const d=addDays(TODAY,i-6),k=dkey(d),ss=S.focus.filter(x=>x.date===k),ok=ss.filter(x=>x.done);return{d,k,im:dayBloom(ss),ok:ok.length,m:ok.reduce((t,x)=>t+x.mins,0),any:ss.length}}),mx=Math.max(30,...w.map(x=>x.m)),tm=w.reduce((t,x)=>t+x.m,0),tp=w.reduce((t,x)=>t+x.ok,0);
+  return `<div class="sec"><div class="sh"><h3>Last week</h3><span class="more">${tp} flower${tp===1?'':'s'} · ${tm} min</span></div><div class="fwk">${w.map(x=>`<button class="tap ${x.k===tk?'td':''}" data-act="daycard" data-k="${x.k}" aria-label="${DOW[x.d.getDay()]}: ${x.m} minutes"><img class="${x.ok||x.any?'':'barren'}" src="${IMG(x.im)}" alt=""><div class="fb"><i style="height:${Math.max(x.m?8:0,Math.round(x.m/mx*100))}%"></i></div><b>${x.m?x.m+'m':'–'}</b><span>${DOW[x.d.getDay()]}</span></button>`).join('')}</div></div>`})()}
+  <div class="sec g"><div class="sh"><h3>Last 30 days</h3><span class="more">${tot30} flower${tot30===1?'':'s'} · ${min30>=60?Math.round(min30/60)+' hrs':min30+' min'}</span></div>
    <div class="f30"><div class="f30h">${['M','T','W','T','F','S','S'].map(x=>`<span>${x}</span>`).join('')}</div>
    <div class="f30g">${'<i></i>'.repeat((last30[0].getDay()+6)%7)}${last30.map(d=>{const k=dkey(d),s=S.focus.filter(x=>x.date===k),ok=s.filter(x=>x.done).length;
-     const im=ok?'plant_'+Math.min(ok,4):s.length?'plant_dead':'plot_empty';
-     return `<button class="tap ${k===tk?'td':''} ${ok?'on':''}" data-act="daycard" data-k="${k}" aria-label="${d.getDate()} ${MON[d.getMonth()]}: ${ok} plants"><img class="${ok||s.length?'':'barren'}" src="${IMG(im)}" alt="">${ok>1?`<em>${ok}</em>`:''}<span>${d.getDate()}</span></button>`}).join('')}</div>
-   <div class="f30l"><span><img src="${IMG('plot_empty')}" style="opacity:.55;filter:saturate(.6)" alt="">No focus</span><span><img src="${IMG('plant_1')}" alt="">1 session</span><span><img src="${IMG('plant_4')}" alt="">4+</span><span><img src="${IMG('plant_dead')}" alt="">Left early</span></div></div></div>`;
+     const im=dayBloom(s);
+     return `<button class="tap ${k===tk?'td':''} ${ok?'on':''}" data-act="daycard" data-k="${k}" aria-label="${d.getDate()} ${MON[d.getMonth()]}: ${ok} flower${ok===1?'':'s'}"><img class="${ok||s.length?'':'barren'}" src="${IMG(im)}" alt="">${ok>1?`<em>${ok}</em>`:''}<span>${d.getDate()}</span></button>`}).join('')}</div>
+   <div class="f30l">${[15,25,45,60].map(m=>`<span><img src="${IMG(bloomId(m))}" alt="">${m}m</span>`).join('')}<span><img src="${IMG('bloomDead')}" alt="">Left early</span></div></div></div>`;
 }
 function focusRun(){
   const left=Math.max(0,F.mins*60-F.el),frac=Math.min(1,F.el/(F.mins*60));
-  const st=F.state==='quit'?'plant_dead':PL[Math.min(3,Math.floor(frac*4))];
+  const st=F.state==='quit'?'bloomDead':timerBloom(frac);
   const C=2*Math.PI*130;
   let p;
-  if(F.state==='run')p=`<div class="fcta"><img src="${IMG('hanu_meditate')}" alt=""><p>Breathe, mitra. Gather your strength.<small>Like Hanuman before the great leap. Stay, and your sapling keeps growing.</small></p></div><button class="pb grey" style="margin-top:12px" data-act="fquit">Give up</button>`;
-  else if(F.state==='done')p=`<div class="fcta"><img src="${IMG('hanu_cheer')}" alt=""><p>Shabaash! Your timer is done.<small>${F.mins} minutes, one new sapling and a stone for Ram ji.</small></p></div><div class="more" style="margin:12px 0 8px;font-weight:600">Tag this plant with a sticker</div>${stStrip('fst',null)}<button class="pb" style="margin-top:12px" data-act="fclose">Back to my garden</button>`;
-  else p=`<div class="fcta"><img src="${IMG('mood_2')}" alt=""><p>The sapling withered this time.<small>Even Hanuman needed a reminder of his strength. Try again soon.</small></p></div><button class="pb" style="margin-top:12px" data-act="fclose">Try again later</button>`;
+  if(F.state==='run')p=`<div class="fcta"><img src="${IMG('hanu_meditate')}" alt=""><p>Breathe, mitra. Gather your strength.<small>Like Hanuman before the great leap. Stay, and your flower keeps growing.</small></p></div><button class="pb grey" style="margin-top:12px" data-act="fquit">Give up</button>`;
+  else if(F.state==='done')p=`<div class="fcta"><img src="${IMG('hanu_cheer')}" alt=""><p>Shabaash! Your timer is done.<small>${F.mins} minutes, one new flower and a stone for Ram ji.</small></p></div><div class="more" style="margin:12px 0 8px;font-weight:600">Tag this flower with a sticker</div>${stStrip('fst',null)}<button class="pb" style="margin-top:12px" data-act="fclose">Back to my garden</button>`;
+  else p=`<div class="fcta"><img src="${IMG('mood_2')}" alt=""><p>This session ended early.<small>Even Hanuman needed a reminder of his strength. Try again soon.</small></p></div><button class="pb" style="margin-top:12px" data-act="fclose">Try again later</button>`;
   return `<div class="frun"><img class="bg" src="${IMG('focus_bg')}" alt="">${F.state==='run'?'<button class="fmin" data-act="fhide" aria-label="Minimise timer"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>':''}
    <div class="tm" id="ftm">${pad(Math.floor(left/60))}:${pad(Math.floor(left%60))}<small>${F.state==='done'?'Session complete':F.state==='quit'?'Session ended':F.mins+' min session'}</small></div>
    <svg class="ring" viewBox="0 0 270 270"><circle cx="135" cy="135" r="130" stroke="#ffffff55"/><circle id="fring" cx="135" cy="135" r="130" stroke="#fff" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-frac)}"/></svg>
@@ -1734,20 +1941,20 @@ function miniSync(){
   ph.classList.toggle('hasmini',!!on);
   if(!on){m?.remove();$('#fconf')?.remove();return}
   if(!m){m=document.createElement('div');m.id='fmini';m.dataset.act='fopen';m.setAttribute('role','button');m.setAttribute('aria-label','Open focus timer');
-    m.innerHTML=`<div class="fbar"><i id="fmbar"></i></div><div class="fpl"><img id="fmpl" src="${IMG('plant_1')}" alt=""></div><div class="ftx"><b id="fmt">--:--</b><small>Focus timer running</small></div><button class="x" data-act="fminix" aria-label="Exit timer">${ICO.x}</button>`;
+    m.innerHTML=`<div class="fbar"><i id="fmbar"></i></div><div class="fpl"><img id="fmpl" src="${IMG(timerBloom(0))}" alt=""></div><div class="ftx"><b id="fmt">--:--</b><small>Focus timer running</small></div><button class="x" data-act="fminix" aria-label="Exit timer">${ICO.x}</button>`;
     $('#tabs').after(m)}
   miniTick();
 }
 function miniTick(){const t=$('#fmt');if(!t)return;const left=Math.max(0,F.mins*60-F.el),frac=Math.min(1,F.el/(F.mins*60));
   t.textContent=pad(Math.floor(left/60))+':'+pad(Math.floor(left%60));$('#fmbar').style.width=(frac*100)+'%';
-  const st=PL[Math.min(3,Math.floor(frac*4))];const im=$('#fmpl');if(!im.src.endsWith(st+'.webp'))im.src=IMG(st)}
+  const st=timerBloom(frac);const im=$('#fmpl');if(im.src!==IMG(st))im.src=IMG(st)}
 function endFocus(){clearInterval(fTimer);F.state='quit';F.min=false;miniSync();S.focus.push({date:dkey(TODAY),mins:F.mins,done:false});save();layer.innerHTML=focusRun()}
 function fTick(){
   F.el=(Date.now()-F.start)/1000*fSpeed();
   const frac=Math.min(1,F.el/(F.mins*60));
   if(frac>=1){clearInterval(fTimer);if(F.min){F.min=false;miniSync()}F.state='done';F.el=F.mins*60;const rec={date:dkey(TODAY),mins:F.mins,done:true};S.focus.push(rec);save();layer.innerHTML=focusRun();bindStrip('fst',k=>{rec.sticker=k;save()});confetti(40);return}
-  const st=PL[Math.min(3,Math.floor(frac*4))];const pl=$('#fpl');
-  if(pl&&!pl.src.endsWith(st+'.webp')){pl.src=IMG(st);pl.classList.remove('grow');void pl.offsetWidth;pl.classList.add('grow')}
+  const st=timerBloom(frac);const pl=$('#fpl');
+  if(pl&&pl.src!==IMG(st)){pl.src=IMG(st);pl.classList.remove('grow');void pl.offsetWidth;pl.classList.add('grow')}
   const left=F.mins*60-F.el;const t=$('#ftm');if(t)t.firstChild.textContent=pad(Math.floor(left/60))+':'+pad(Math.floor(left%60));
   const r=$('#fring');if(r)r.style.strokeDashoffset=2*Math.PI*130*(1-frac);
   if(F.min)miniTick();
@@ -1759,7 +1966,7 @@ function vProfile(){
   const st=streak(),days=daysWith();
   const src=stMode==='month'?monthEntries(TODAY.getFullYear(),TODAY.getMonth()):S.entries;
   const c={};src.forEach(e=>c[e.sticker]=(c[e.sticker]||0)+1);
-  const rank=Object.entries(c).sort((a,b)=>b[1]-a[1]);const top=rank[0];const nm=k=>STICKERS.find(s=>s[0]===k)?.[1]||k;
+  const rank=Object.entries(c).sort((a,b)=>b[1]-a[1]);const top=rank[0];const nm=k=>[...STICKERS,...islandPrizes].find(s=>s[0]===k)?.[1]||k;
   return backHdr('Profile')+`
   <div style="text-align:center;padding:0 20px"><div class="big" style="justify-content:center;font-size:56px">${diya(true)}<span class="cu" data-n="${st}">${st}</span></div><div style="font-weight:700;color:var(--sub)">day streak</div></div>
   <div style="display:flex;gap:10px;align-items:center;margin:14px 20px 0;background:var(--sky);border-radius:22px;padding:8px 14px 8px 6px"><img src="${hImg('hanu_point')}" style="width:76px;height:76px;object-fit:contain" alt=""><div class="bubble" style="flex:1">${st} days in a row! Thank you for writing with me.</div></div>
@@ -1773,6 +1980,9 @@ function vProfile(){
    ${top?`<div class="card" style="display:flex;gap:14px;align-items:center"><img src="${IMG('st_'+top[0])}" style="width:72px;height:72px;animation:pop .5s" alt=""><div><span class="more" style="font-size:12px">Your go-to sticker ${stMode==='month'?'this month':'of all time'}</span><b style="display:block;font-size:17px">${nm(top[0])}</b><span style="font-size:13px;color:var(--blue);font-weight:700">Used ${top[1]} times</span></div></div>`:''}
    <div class="card" style="margin-top:10px"><div class="sgrid">${rank.map(([k,n],i)=>`<div><img src="${IMG('st_'+k)}" alt="${nm(k)}"><span>#${i+1} · ×${n}</span></div>`).join('')}</div></div>
    <div class="sh" style="margin-top:22px"><h3 style="font-size:15px">Settings</h3></div>
+   <div class="card" style="margin-bottom:12px"><div style="display:flex;align-items:center;justify-content:space-between"><b>Meadow lighting</b></div>
+   <div class="fsimr">${Object.entries(skyNames).map(([key,label])=>`<button data-act="skyset" data-sky="${key}" aria-pressed="${skyChoice===key}" class="${skyChoice===key?'on':''}">${label}</button>`).join('')}</div>
+   </div>
    <div class="card mrow"><img src="${IMG('ic_journal')}" alt=""><div><b>Immersive 3D experience</b><span>Home becomes a 3D meadow around this month's tree. Drag to look around, tap anything.</span></div><button class="sw ${S.immersive?'on':''}" data-act="imm" role="switch" aria-checked="${!!S.immersive}" aria-label="Immersive 3D experience"><i></i></button></div>
    <div class="card" style="margin-top:10px"><div style="display:flex;gap:12px;align-items:center"><img src="${IMG('st_lotus')}" style="width:44px;height:44px;object-fit:contain" alt=""><div><b style="font-size:15px">Focus flowers preview</b><span style="display:block;font-size:12.5px;color:var(--mute)">Every finished focus session blooms around your tree: a bud for short ones, a lotus for 50+ minutes. Preview how the meadow looks after some days. Your real data is not changed.</span></div></div>
     <div class="fsimr">${[['','Real'],['0','0 days'],['10','10 days'],['20','20 days'],['30','30 days']].map(([n,l])=>`<button class="${(FSIM===null?'':String(FSIM))===n?'on':''}" data-act="fsim" data-n="${n}">${l}</button>`).join('')}</div></div>
@@ -1979,8 +2189,8 @@ function render(){
   app.innerHTML=`<div class="screen" data-k="${key}" style="${keep?'animation:none':''}">${v}</div>`;
   $('#app .screen').scrollTop=keep;
   if(!keep)app.querySelectorAll('.cu').forEach(countUp);
-  if(key==='jar')bindJar();if(key==='mood')bindMood();
-  if(key==='home'&&S.immersive){$('#app .screen').classList.add('immS');mountHome3D();bindImm()}
+  if(key==='jar')bindJar();else stopJar();if(key==='journal')dropNotes();if(key==='journal'||key==='jar')bindMonthSwipe(key);if(key==='mood')bindMood();
+  if(key==='home'&&S.immersive){$('#app .screen').classList.add('immS');mountHome3D()}
   bindStrk();goldCheck();const w=$('#setuw'),hs=$('#hanuS');if(w&&hs&&!keep)w.scrollTop=hs.offsetTop-w.clientHeight/2+40;
 }
 function bindStrk(){const e=$('#strk');if(!e)return;e.scrollLeft=e.scrollWidth;let d=null;
@@ -1992,8 +2202,9 @@ const go=t=>{tab=t;sub=null;layer.innerHTML='';render()};
 
 document.addEventListener('click',ev=>{
   const t=ev.target.closest('[data-tab],[data-act]');if(!t||!$('#phone').contains(t))return;
-  if(t.dataset.tab){if(t.dataset.tab==='journal')jm={y:TODAY.getFullYear(),m:TODAY.getMonth()};go(t.dataset.tab);return}
+  if(t.dataset.tab){if(t.dataset.tab==='jar')requestJarTilt();if(t.dataset.tab==='journal')jm={y:TODAY.getFullYear(),m:TODAY.getMonth()};go(t.dataset.tab);return}
   const a=t.dataset.act;
+  if(/^u(panic|close|ref|cat|catnew|catadd|techs|back2|tech|closedet|tstart|save|done|wprev|wnext)$/.test(a)&&!urgeOn())return;
   if(a==='close'){if(t.classList.contains('ovl')&&ev.target!==t)return;if(sub==='write')sub=null;closeLayer();return}
   ({
   signup(){if(LIVE)return openAuth('up');clearInterval(slideT);S.authed=true;save();render()},
@@ -2024,17 +2235,12 @@ document.addEventListener('click',ev=>{
   gprev(){gm.m--;if(gm.m<0){gm.m=11;gm.y--}render()},
   gnext(){gm.m++;if(gm.m>11){gm.m=0;gm.y++}render()},
   gtoday(){gm={y:TODAY.getFullYear(),m:TODAY.getMonth()};render()},
-  tilt(){// requestPermission must run inside this tap; every outcome is shown on the pill, not a passing toast
-    const note=m=>{tiltOn=false;tiltNote=m;render()};
-    const go=()=>{bindTilt();tiltOn=true;tiltNote='';render();toast('Tilt your phone left and right');setTimeout(()=>{if(!tiltLive)note('No motion data. Drag the pot sideways instead')},2500)};
-    const D=typeof DeviceOrientationEvent!=='undefined'?DeviceOrientationEvent:null;
-    if(D&&typeof D.requestPermission==='function'){let done=false;setTimeout(()=>{if(!done)note('No motion prompt. Drag the pot sideways instead')},5000);
-      let pr;try{pr=D.requestPermission()}catch(e){note('Motion is not available here. Drag the pot sideways');return}
-      Promise.resolve(pr).then(r=>{done=true;if(r==='granted')go();else note('Motion is off: Settings › Safari › Motion & Orientation Access. Or drag the pot')}).catch(()=>{done=true;note('Motion is not available here. Drag the pot sideways')})}
-    else if(D&&'ontouchstart' in window)go();else toast('On a phone, tilt to roll the leaves. Here, move your mouse over the pot.')},
+
   allpages(){const L=[...monthEntries(jm.y,jm.m)].sort((a,b)=>(a.date+a.time)<(b.date+b.time)?1:-1);layer.innerHTML=`<div class="ovl" data-act="close"><div class="box"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><b style="font-size:19px">${MON[jm.m]} pages</b><button class="x" data-act="close" aria-label="Close">${ICO.x}</button></div>${L.map(entRow).join('')}</div></div>`},
   pick2(){const x=S.grat[Math.floor(Math.random()*S.grat.length)];if(!x){potEmpty();return}const d=parse(x.date);layer.innerHTML=`<div class="ovl" data-act="close"><div class="box" style="text-align:center"><img src="${IMG('palm_leaf')}" style="width:84px;animation:pop .5s" alt=""><div class="more" style="justify-content:center;width:100%;margin-top:6px">From your gratitude pot</div><p style="font-size:20px;font-weight:700;margin:8px 0 4px">“${esc(x.text)}”</p><div class="more" style="font-size:12px;justify-content:center;width:100%">${d.getDate()} ${MON[d.getMonth()]}</div><button class="pb mid" style="display:flex" data-act="close">Thank you, Hanu</button></div></div>`},
   focus15(){tab='focus';sub=null;if(F.state!=='run')F={mins:15,state:'idle'};render();setTimeout(()=>document.querySelector('[data-act=fstart]')?.click(),350)},
+  pots(){openPots()},
+  pickpot(){gm={y:+t.dataset.y,m:+t.dataset.m};layer.innerHTML='';render()},
   trees(){openTrees()},
   pickm(){jm={y:+t.dataset.y,m:+t.dataset.m};layer.innerHTML='';tab='journal';sub=null;render();$('#app .screen').scrollTo({top:250,behavior:'smooth'})},
   locked(){t.animate([{transform:'translateX(-5px)'},{transform:'translateX(5px)'},{transform:'none'}],{duration:240});toast('This tree unlocks when its month arrives')},
@@ -2045,6 +2251,7 @@ document.addEventListener('click',ev=>{
   nocele(){S.hideCele=true;save();closeLayer();toast('Got it. No more streak pop-ups.')},
   share(){const txt=`I've lit my journaling diya ${streak()} days in a row with Hanu!`;(navigator.clipboard?.writeText(txt)||Promise.reject()).then(()=>toast('Streak copied to share'),()=>toast(txt))},
   wear(){S.worn=S.worn===t.dataset.id?null:t.dataset.id;save();layer.innerHTML='';render();toast(S.worn?'Hanu changed outfits!':'Back to the classic look');if(S.worn)confetti(20)},
+  skyset(){chooseSky(t.dataset.sky)},
   profile(){sub='profile';layer.innerHTML='';render()},
   menu(){openMenu()},
   fsim(){const n=t.dataset.n;FSIM=n===''?null:+n;if(FSIM===null)sessionStorage.removeItem('hanuFSim');else sessionStorage.setItem('hanuFSim',n);layer.innerHTML='';if(FSIM!==null&&!S.immersive){S.immersive=true;save()}tab='home';sub=null;render();toast(FSIM===null?'Showing your real focus flowers':`Previewing ${FSIM} days of focus`)},
@@ -2063,7 +2270,7 @@ document.addEventListener('click',ev=>{
   fquit(){endFocus()},
   fhide(){F.min=true;layer.innerHTML='';render()},
   fopen(){F.min=false;miniSync();layer.innerHTML=focusRun()},
-  fminix(){$('#fconf')?.remove();const c=document.createElement('div');c.id='fconf';c.innerHTML=`<div class="box"><img src="${IMG('mood_2')}" alt=""><h3>Exit the timer?</h3><p>Are you sure you want to exit the timer? Your sapling will wither if you stop now.</p><button class="pb" data-act="fconfno">No, keep going</button><button class="pb grey" data-act="fconfyes">Yes, exit timer</button></div>`;$('#phone').appendChild(c)},
+  fminix(){$('#fconf')?.remove();const c=document.createElement('div');c.id='fconf';c.innerHTML=`<div class="box"><img src="${IMG('mood_2')}" alt=""><h3>Exit the timer?</h3><p>Are you sure you want to exit the timer? If you stop early, you won’t earn this flower.</p><button class="pb" data-act="fconfno">No, keep going</button><button class="pb grey" data-act="fconfyes">Yes, exit timer</button></div>`;$('#phone').appendChild(c)},
   fconfno(){$('#fconf')?.remove()},
   fconfyes(){$('#fconf')?.remove();endFocus()},
   fclose(){F={mins:F.mins,state:'idle'};layer.innerHTML='';tab='focus';sub=null;render();$('#app .screen')?.scrollTo(0,0)},
