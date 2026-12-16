@@ -843,6 +843,18 @@ input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;bac
 .uask{padding:14px 8px 0;flex:none}
 .uask p{text-align:center;font-weight:800;margin:0;font-size:15px}
 .uask .row2{display:flex;gap:8px;margin-top:12px}
+.outings{margin-bottom:12px}
+.outings .mrow{background:transparent;padding:15px 0 0;margin-top:14px;border-top:1px solid #e7edf2;justify-content:space-between}
+.outings .mrow>div{flex:1}
+.outings .mrow span{display:block;font-size:12px;color:var(--sub);line-height:1.45;margin-top:3px}
+.trailUI{position:absolute;inset:0;z-index:3;pointer-events:none}
+.trailUI button{pointer-events:auto;font:inherit;font-size:13px;font-weight:800;color:#453222;background:#fff9e9;border:2px solid #fff;border-radius:24px;box-shadow:0 3px 10px #26344138;padding:10px 15px;min-height:42px}
+.trailUI .altitude{position:absolute;top:44%;right:12px;display:grid;gap:8px;justify-items:center}
+.trailUI .altitude button{width:44px;height:44px;font-size:23px;padding:0}
+.trailUI .altitude button:last-child{font-size:12px;width:54px}
+.trailUI .task{position:absolute;bottom:max(16%,112px);left:50%;transform:translateX(-50%);display:flex;gap:6px;white-space:nowrap}
+.trailUI .talk{position:absolute;top:34%;left:50%;transform:translateX(-50%);width:max-content;max-width:78%;padding:12px 16px;background:#fffaeb;color:#57381c;font-size:14px;line-height:1.4;font-weight:700;border-radius:20px;box-shadow:0 3px 10px #25372433}
+.trailUI .talk:empty,.trailUI [hidden]{display:none}
 </style>
 </head>
 <body>
@@ -872,15 +884,74 @@ input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;bac
 <script src="backend.js?v=feature1"></script>
 <script>
 {
+let paintedMeadow=localStorage.getItem('hanuMeadowStyle')==='painted';
 const skyNames={morning:'Morning',day:'Daytime',night:'Night'};
-let skyChoice=localStorage.getItem('hanuSky')||'day';
-if(!Object.hasOwn(skyNames,skyChoice))skyChoice='day';
-function chooseSky(key){
-  if(!skyNames[key])return;
-  skyChoice=key;localStorage.setItem('hanuSky',key);
-  if(!S.immersive){S.immersive=true;save()}
-  sub=null;tab='home';layer.innerHTML='';render()
+const autoLight=(hour=new Date().getHours())=>hour>=5&&hour<10?'morning':hour>=10&&hour<18?'day':'night';
+let skyChoice=autoLight(),delivery=null;
+const lightingMode=()=>urgeOn()&&Object.hasOwn(skyNames,S.meadowLight)?S.meadowLight:'auto';
+const currentSky=()=>lightingMode()==='auto'?autoLight():lightingMode();
+const optionsList=[
+ ['monkeys','Monkey dance','Meet the troupe beside the flower trail.'],
+ ['daisies','Move white flowers','Pick a nearby daisy and plant it elsewhere.'],
+ ['stones','Place my golden stone','Carry it to Ram Setu after all four activities.'],
+ ['flight','Fly with a cape','Drag to steer. Tap Hanu to hover. Use + and − for height.']
+];
+function prefs(){return {monkeys:true,daisies:true,stones:true,flight:false,...S.explore}}
+function meadowSettings(){
+ const flags=prefs();
+ return (urgeOn()? `<div class="card" style="margin-bottom:12px"><b>Meadow lighting</b>
+ <div class="fsimr">${Object.entries({auto:'Auto',...skyNames}).map(([k,v])=>`<button data-act="skyset" data-sky="${k}" aria-pressed="${lightingMode()===k}" class="${lightingMode()===k?'on':''}">${v}</button>`).join('')}</div></div>`:'')+
+ `<div class="card outings"><b>Island adventures</b>${optionsList.map(([k,label,desc])=>`<div class="mrow"><div><b>${label}</b><span>${desc}</span></div><button class="sw ${flags[k]?'on':''}" data-act="outing" data-option="${k}" role="switch" aria-checked="${flags[k]}" aria-label="${label}"><i></i></button></div>`).join('')}</div>`
 }
+function showMeadow(){
+ if(!S.immersive){S.immersive=true;save()}
+ sub=null;tab='home';layer.innerHTML='';render()
+}
+function chooseSky(key){
+ if(!urgeOn()||!(key==='auto'||Object.hasOwn(skyNames,key)))return;
+ S.meadowLight=key;save();showMeadow()
+}
+function refreshDaylight(){
+ if(!S?.authed||!S.onboarded||document.hidden)return;
+ const d=new Date();d.setHours(0,0,0,0);
+ const changed=+d!==+TODAY;
+ if(changed){TODAY=d;delivery=null}
+ if((changed||currentSky()!==skyChoice)&&document.getElementById('h3d')&&!layer.children.length)render()
+}
+setInterval(refreshDaylight,30000);
+document.addEventListener('visibilitychange',refreshDaylight);
+function offerDelivery(){
+ const el=document.createElement('div');el.id='gold';el.className='gold';
+ el.innerHTML=`<div class="gbox"><div class="gk">All four done today</div><h3>A golden stone for Ram ji!</h3>
+ <img src="${stoneImg(4)}" width="155" alt="Golden Ram stone">
+ <p>Pick up the glowing stone by the tree and carry it to Ram Setu, or let Hanu place it for you.</p>
+ <button class="pb white" id="carryGold">I'll place it</button><button class="pb white" style="margin-top:10px" id="autoGold">Place it for me</button></div>`;
+ $('#phone').appendChild(el);
+ const finish=manual=>{
+  if(!el.isConnected)return;
+  el.remove();
+  if(manual){
+   delivery={day:dkey(TODAY),phase:'pick'};
+   const pending=delivery;
+   showMeadow();
+   setTimeout(()=>{if(delivery===pending){delivery=null;render();toast('Hanu placed your golden stone on Ram Setu.')}},120000)
+  }
+  else {render();toast('Hanu placed your golden stone on Ram Setu.')}
+ };
+ el.querySelector('#carryGold').onclick=()=>finish(true);
+ el.querySelector('#autoGold').onclick=()=>finish(false);
+ setTimeout(()=>finish(false),30000)
+}
+function adventureOptions(){
+ const owner=S;
+ return {flags:prefs(),moves:S.flowerMoves||{},mission:delivery,
+  notify:toast,quiet:closeHanuDialog,
+  plant(id,x,z){if(owner!==S)return;S.flowerMoves={...S.flowerMoves,[id]:[+x.toFixed(3),+z.toFixed(3)]};save()},
+  land(){if(owner!==S)return;S.explore={...prefs(),flight:false};save()},
+  delivered(){if(owner!==S)return;delivery=null;confetti(26);toast('Your golden stone is on Ram Setu!')}
+ }
+}
+
 const bloomTier=m=>m<20?0:m<=35?1:m<=50?2:3;
 const bloomId=(m,step=3)=>'bloom'+bloomTier(m)+step;
 const dayBloom=rows=>{const done=rows.filter(x=>x.done);return done.length?bloomId(Math.max(...done.map(x=>x.mins))):rows.length?'bloomDead':'plot_empty'};
@@ -1092,7 +1163,7 @@ if(!S||S.v!==2)S=sample();
 S.mode??='setu';S.urges??=sampleUrges();S.setuStart??=dkey(addDays(TODAY,-34));
 const save=()=>{if(LIVE){window.HB.queue();return}try{localStorage.setItem('hanu2',JSON.stringify(S))}catch(_){}};
 // live backend: a fresh account starts empty; its Setu starts on the sign-up day
-const fresh=c=>({mode:'setu',setuStart:dkey(c<TODAY?c:TODAY),treeName:TREENAMES[TODAY.getMonth()],trees:{},worn:null,seen:{},hideCele:false,profile:{...P0,journeys:[]}});
+const fresh=c=>({immersive:true,mode:'setu',setuStart:dkey(c<TODAY?c:TODAY),treeName:TREENAMES[TODAY.getMonth()],trees:{},worn:null,seen:{},hideCele:false,profile:{...P0,journeys:[]}});
 const blank=()=>({v:2,authed:false,onboarded:false,entries:[],grat:[],moods:[],focus:[],urges:[],...fresh(TODAY)});
 
 const daysWith=()=>new Set(S.entries.map(e=>e.date));
@@ -1276,7 +1347,9 @@ function bindWalk(){const i=$('#wtin');if(i){i.oninput=()=>{S.wtText=i.value;sav
   if(S.wt>=4){confetti(70);setTimeout(()=>confetti(40),700)}}
 
 // all-four-done celebration
-function goldCheck(){if(!S.authed||!S.onboarded||S.wt!=null)return;const tk=dkey(TODAY);if(actN(tk)<4||S.goldDay===tk)return;S.goldDay=tk;save();setTimeout(goldShow,450)}
+function goldCheck(){if(!S.authed||!S.onboarded||S.wt!=null)return;const tk=dkey(TODAY);if(actN(tk)<4||S.goldDay===tk)return;S.goldDay=tk;save();const owner=S;setTimeout(()=>{if(S!==owner||!S.authed)return;
+  if(prefs().stones&&stones().at(-1)?.k===tk)offerDelivery();else goldShow()
+ },450)}
 function goldShow(){const ph=$('#phone');$('#gold')?.remove();
   const L=stones().slice(-4,-1);
   const el=document.createElement('div');el.id='gold';el.className='gold';
@@ -1450,9 +1523,25 @@ function treeMood(c,cur){
    :['🌸','Tree mood: in full bloom','Every bird is home. Jai Shri Ram, mitra!'];
   if(!cur)st[2]=st[2].replace(/\d+ more.*$/,'').trim()||st[2];
   return `<div class="tmood"><div class="bar">${st[0]}</div><div><b>${st[1]}</b><span>${st[2]}</span></div></div>`}
-let t3load=null;
-function loadTree3D(){if(t3load)return t3load;const add=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s)});
-  t3load=(window.THREE?Promise.resolve():add('vendor/three.min.js')).then(()=>window.getHanuIsland||add('island.js?v=clearshore')).then(()=>window.Tree3D||add('tree3d.js?v=solid2'));t3load.catch(()=>{t3load=null});return t3load}
+const sceneScripts=new Map();
+function loadSceneScript(src){
+  if(!sceneScripts.has(src)){
+    const task=new Promise((resolve,reject)=>{
+      const script=document.createElement('script');
+      script.src=src;script.onload=resolve;
+      script.onerror=()=>{sceneScripts.delete(src);reject(new Error('Could not load '+src))};
+      document.head.appendChild(script);
+    });
+    sceneScripts.set(src,task);
+  }
+  return sceneScripts.get(src);
+}
+async function loadTree3D(){
+  const style=paintedMeadow;
+  if(!window.THREE)await loadSceneScript('vendor/three.min.js');
+  await loadSceneScript(style?'painted-island.js?v=explore3':'island.js?v=explore3');
+  if(!window.Tree3D)await loadSceneScript('tree3d.js?v=explore3');
+}
 /* Immersive home: the month's 3D meadow fills the screen behind the Home cards */
 /* focus flowers for the 3D meadow: this month's finished sessions, or a preview of N days (never saved) */
 let FSIM=(()=>{const v=sessionStorage.getItem('hanuFSim');return v===null?null:+v})();
@@ -1514,7 +1603,7 @@ function mountHome3D(){const el=$('#h3d');if(!el)return;
   const dyN=FSIM!==null?FSIM:streak();const c=c0,fit=outfitImg(),hanu=IMG(fit||(c<4?'hanu_write':'hanu_cheer'));const fl=focusFlowers();
   loadTree3D().then(()=>{if(!el.isConnected)return;
     const setu=stones().map(({n},i)=>({n,width:stoneW(n),offset:setuOffset(i)}));
-    try{if(window.Tree3D.mount(el,{sky:skyChoice,setu,key:setu.map(s=>s.n).join('')+'g'+skyChoice+y+'-'+m+':'+days.map(d=>d.k+'x'+d.n).join(',')+':'+hanu+':f'+(FSIM===null?'':'s'+FSIM)+':c'+c+fl.map(f=>f.mins).join('.')+':d'+dyN,count:c,streak:dyN,days,flowers:fl,onFlower:f=>toast(f.sim?`Preview: a ${f.mins}-minute focus flower`:`${f.mins}-minute focus on ${parse(f.date).getDate()} ${MON[parse(f.date).getMonth()].slice(0,3)}. Shabash, mitra!`),month:m,hanu,game:true,hanu3d:true,noteSrc:IMG('note_folded'),shiftY:.20,camR:13,onDay:k=>{if(FSIM!==null)toast('Preview note: your real entries are unchanged');else openDay(k)},onHanu:hanuTapped,onWalk:hanuWalked,found:S.islandFinds||{},onChest:claimChest}))el.classList.add('on');if(!sessionStorage.getItem('hanuHi')){sessionStorage.setItem('hanuHi','1');setTimeout(()=>{if(el.isConnected&&!HD)hanuDialog(hanuLines())},3800)}}catch(e){console.warn('3D off',e)}
+    try{if(window.Tree3D.mount(el,{play:adventureOptions(),sky:skyChoice,painted:paintedMeadow,setu,key:(window.HB?.user?.()?.id||'demo')+JSON.stringify(prefs())+(delivery?.day||'')+(paintedMeadow?'painted:':'original:')+setu.map(s=>s.n).join('')+'g'+skyChoice+y+'-'+m+':'+days.map(d=>d.k+'x'+d.n).join(',')+':'+hanu+':f'+(FSIM===null?'':'s'+FSIM)+':c'+c+fl.map(f=>f.mins).join('.')+':d'+dyN,count:c,streak:dyN,days,flowers:fl,onFlower:f=>toast(f.sim?`Preview: a ${f.mins}-minute focus flower`:`${f.mins}-minute focus on ${parse(f.date).getDate()} ${MON[parse(f.date).getMonth()].slice(0,3)}. Shabash, mitra!`),month:m,hanu,game:true,hanu3d:true,noteSrc:IMG('note_folded'),shiftY:.20,camR:13,onDay:k=>{if(FSIM!==null)toast('Preview note: your real entries are unchanged');else openDay(k)},onHanu:hanuTapped,onWalk:hanuWalked,found:S.islandFinds||{},onChest:claimChest}))el.classList.add('on');if(!delivery&&!prefs().flight&&!sessionStorage.getItem('hanuHi')){sessionStorage.setItem('hanuHi','1');setTimeout(()=>{if(el.isConnected&&!HD&&!el.querySelector(".talk:not(:empty)"))hanuDialog(hanuLines())},3800)}}catch(e){console.warn('3D off',e)}
   }).catch(()=>{toast('The 3D meadow could not load on this device')})}
 /* immersive Home: same-size frosted glass widgets for the top carousel */
 function immWidgets(){
@@ -1980,9 +2069,12 @@ function vProfile(){
    ${top?`<div class="card" style="display:flex;gap:14px;align-items:center"><img src="${IMG('st_'+top[0])}" style="width:72px;height:72px;animation:pop .5s" alt=""><div><span class="more" style="font-size:12px">Your go-to sticker ${stMode==='month'?'this month':'of all time'}</span><b style="display:block;font-size:17px">${nm(top[0])}</b><span style="font-size:13px;color:var(--blue);font-weight:700">Used ${top[1]} times</span></div></div>`:''}
    <div class="card" style="margin-top:10px"><div class="sgrid">${rank.map(([k,n],i)=>`<div><img src="${IMG('st_'+k)}" alt="${nm(k)}"><span>#${i+1} · ×${n}</span></div>`).join('')}</div></div>
    <div class="sh" style="margin-top:22px"><h3 style="font-size:15px">Settings</h3></div>
-   <div class="card" style="margin-bottom:12px"><div style="display:flex;align-items:center;justify-content:space-between"><b>Meadow lighting</b></div>
-   <div class="fsimr">${Object.entries(skyNames).map(([key,label])=>`<button data-act="skyset" data-sky="${key}" aria-pressed="${skyChoice===key}" class="${skyChoice===key?'on':''}">${label}</button>`).join('')}</div>
-   </div>
+   <div class="card" style="margin-bottom:12px"><b>Meadow style</b>
+   <div class="fsimr" role="group" aria-label="Meadow style">
+   <button data-act="meadowStyle" data-style="original" aria-pressed="${!paintedMeadow}" class="${paintedMeadow?'':'on'}">Original</button>
+   <button data-act="meadowStyle" data-style="painted" aria-pressed="${paintedMeadow}" class="${paintedMeadow?'on':''}">Ghibli-inspired</button>
+   </div></div>
+   ${meadowSettings()}
    <div class="card mrow"><img src="${IMG('ic_journal')}" alt=""><div><b>Immersive 3D experience</b><span>Home becomes a 3D meadow around this month's tree. Drag to look around, tap anything.</span></div><button class="sw ${S.immersive?'on':''}" data-act="imm" role="switch" aria-checked="${!!S.immersive}" aria-label="Immersive 3D experience"><i></i></button></div>
    <div class="card" style="margin-top:10px"><div style="display:flex;gap:12px;align-items:center"><img src="${IMG('st_lotus')}" style="width:44px;height:44px;object-fit:contain" alt=""><div><b style="font-size:15px">Focus flowers preview</b><span style="display:block;font-size:12.5px;color:var(--mute)">Every finished focus session blooms around your tree: a bud for short ones, a lotus for 50+ minutes. Preview how the meadow looks after some days. Your real data is not changed.</span></div></div>
     <div class="fsimr">${[['','Real'],['0','0 days'],['10','10 days'],['20','20 days'],['30','30 days']].map(([n,l])=>`<button class="${(FSIM===null?'':String(FSIM))===n?'on':''}" data-act="fsim" data-n="${n}">${l}</button>`).join('')}</div></div>
@@ -2176,6 +2268,8 @@ function gEnd(R,win){R.over=1;cancelAnimationFrame(GM.raf);
 
 
 function render(){
+  if(S?.authed)skyChoice=currentSky();
+  if(delivery&&(tab!=='home'||sub||!S?.authed))delivery=null;
   if(tab==='urge'&&!urgeOn())tab='home';
   renderTabs();
   const app=$('#app');
@@ -2251,6 +2345,16 @@ document.addEventListener('click',ev=>{
   nocele(){S.hideCele=true;save();closeLayer();toast('Got it. No more streak pop-ups.')},
   share(){const txt=`I've lit my journaling diya ${streak()} days in a row with Hanu!`;(navigator.clipboard?.writeText(txt)||Promise.reject()).then(()=>toast('Streak copied to share'),()=>toast(txt))},
   wear(){S.worn=S.worn===t.dataset.id?null:t.dataset.id;save();layer.innerHTML='';render();toast(S.worn?'Hanu changed outfits!':'Back to the classic look');if(S.worn)confetti(20)},
+  meadowStyle(){
+    paintedMeadow=t.dataset.style==='painted';
+    localStorage.setItem('hanuMeadowStyle',paintedMeadow?'painted':'original');
+    showMeadow()
+  },
+  outing(){
+    const k=t.dataset.option;if(!optionsList.some(([id])=>id===k))return;
+    const settings=prefs();settings[k]=!settings[k];S.explore=settings;save();
+    if(k==='flight')showMeadow();else render()
+  },
   skyset(){chooseSky(t.dataset.sky)},
   profile(){sub='profile';layer.innerHTML='';render()},
   menu(){openMenu()},
@@ -2304,7 +2408,7 @@ const tick=()=>{const n=new Date();$('#clock').textContent=(n.getHours()%12||12)
 function splash(msg,retry){$('#tabs').classList.add('hidden');$('#app').innerHTML=`<div class="screen" style="display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 30px;min-height:100%"><img src="${IMG('hanu_wave')}" style="width:150px;animation:pop .5s" alt=""><p style="font-weight:700;margin:16px 0 0">${msg}</p>${retry?'<button class="pb" style="margin-top:18px" data-act="reload">Try again</button>':''}</div>`}
 async function loadUser(){
   splash('Hanu is fetching your journal…');
-  try{S=await window.HB.load(fresh);S.treeName=TREENAMES[TODAY.getMonth()];S.profile??={...P0,journeys:[]};S.profile.journeys??=[]}
+  try{S=await window.HB.load(fresh);S.immersive??=true;S.treeName=TREENAMES[TODAY.getMonth()];S.profile??={...P0,journeys:[]};S.profile.journeys??=[]}
   catch(e){console.warn(e);splash('Could not reach your journal. Check your internet.',1);return}
   tab='home';sub=null;layer.innerHTML='';jm={y:TODAY.getFullYear(),m:TODAY.getMonth()};mday=dkey(TODAY);render();
 }
