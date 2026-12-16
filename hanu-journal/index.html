@@ -852,6 +852,10 @@ input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;bac
 .trailUI .altitude{position:absolute;top:44%;right:12px;display:grid;gap:8px;justify-items:center}
 .trailUI .altitude button{width:44px;height:44px;font-size:23px;padding:0}
 .trailUI .altitude button:last-child{font-size:12px;width:54px}
+#phone:has(.trailUI .task button:nth-child(4)) .hbr{bottom:calc(max(16%,112px) + 52px)}
+.trailUI .task button:first-child:nth-last-child(4),.trailUI .task button:first-child:nth-last-child(4)~button{padding:8px}
+#phone.observing :is(.immtop,.hbr,#tabs,.trailUI,.hdlg,.hemo,.chestHint){opacity:0!important;visibility:hidden;transition:opacity .65s,visibility 0s .65s}
+#phone.observing :is(.immtop,.hbr,#tabs,.trailUI,.hdlg,.hemo,.chestHint),#phone.observing :is(.immtop,.hbr,#tabs,.trailUI,.hdlg,.hemo,.chestHint) *{pointer-events:none!important}
 .trailUI .task{position:absolute;bottom:max(16%,112px);left:50%;transform:translateX(-50%);display:flex;gap:6px;white-space:nowrap}
 .trailUI .talk{position:absolute;top:34%;left:50%;transform:translateX(-50%);width:max-content;max-width:78%;padding:12px 16px;background:#fffaeb;color:#57381c;font-size:14px;line-height:1.4;font-weight:700;border-radius:20px;box-shadow:0 3px 10px #25372433}
 .trailUI .talk:empty,.trailUI [hidden]{display:none}
@@ -892,17 +896,18 @@ const lightingMode=()=>urgeOn()&&Object.hasOwn(skyNames,S.meadowLight)?S.meadowL
 const currentSky=()=>lightingMode()==='auto'?autoLight():lightingMode();
 let visitSpot='';
 const optionsList=[
+ ['observe','Observation mode','After 15 idle seconds, Hanu explores nearby. Tap to take control.'],
  ['monkeys','Monkey dance','Meet the troupe beside the flower trail.'],
  ['daisies','Move white flowers','Pick a nearby daisy and plant it elsewhere.'],
  ['stones','Place my golden stone','Carry it to Ram Setu after all four activities.'],
  ['flight','Fly with a cape','Drag to steer. Tap Hanu to hover. Use + and − for height.']
 ];
-function prefs(){return {monkeys:true,daisies:true,stones:true,flight:false,...S.explore}}
+function prefs(){return {observe:true,monkeys:true,daisies:true,stones:true,flight:false,...S.explore}}
 function meadowSettings(){
  const flags=prefs();
  return (urgeOn()? `<div class="card" style="margin-bottom:12px"><b>Meadow lighting</b>
  <div class="fsimr">${Object.entries({auto:'Auto',...skyNames}).map(([k,v])=>`<button data-act="skyset" data-sky="${k}" aria-pressed="${lightingMode()===k}" class="${lightingMode()===k?'on':''}">${v}</button>`).join('')}</div></div>`:'')+
- `<div class="card outings"><b>Explore the island</b><div class="fsimr"><button data-act="visitSpot" data-spot="temple">Hilltop temple</button><button data-act="visitSpot" data-spot="falls">Waterfall</button></div></div><div class="card outings"><b>Island adventures</b>${optionsList.map(([k,label,desc])=>`<div class="mrow"><div><b>${label}</b><span>${desc}</span></div><button class="sw ${flags[k]?'on':''}" data-act="outing" data-option="${k}" role="switch" aria-checked="${flags[k]}" aria-label="${label}"><i></i></button></div>`).join('')}</div>`
+ `<div class="card outings"><b>Explore the island</b><div class="fsimr"><button data-act="visitSpot" data-spot="temple">Hilltop temple</button><button data-act="visitSpot" data-spot="falls">Waterfall</button><button data-act="visitSpot" data-spot="peacock">Peacock</button></div></div><div class="card outings"><b>Island adventures</b>${optionsList.map(([k,label,desc])=>`<div class="mrow"><div><b>${label}</b><span>${desc}</span></div><button class="sw ${flags[k]?'on':''}" data-act="outing" data-option="${k}" role="switch" aria-checked="${flags[k]}" aria-label="${label}"><i></i></button></div>`).join('')}</div>`
 }
 function showMeadow(){
  if(!S.immersive){S.immersive=true;save()}
@@ -1541,7 +1546,7 @@ async function loadTree3D(){
   const style=paintedMeadow;
   if(!window.THREE)await loadSceneScript('vendor/three.min.js');
   await loadSceneScript(style?'painted-island.js?v=sacred3':'island.js?v=sacred3');
-  if(!window.Tree3D)await loadSceneScript('tree3d.js?v=sacred3');
+  if(!window.Tree3D)await loadSceneScript('tree3d.js?v=observe3');
 }
 /* Immersive home: the month's 3D meadow fills the screen behind the Home cards */
 /* focus flowers for the 3D meadow: this month's finished sessions, or a preview of N days (never saved) */
