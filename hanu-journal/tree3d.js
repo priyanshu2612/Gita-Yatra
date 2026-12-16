@@ -313,7 +313,7 @@ function build(opts){
     for(let i=0;i<900;i++){x.fillStyle=gr()<.85?`rgba(${dk.r*200|0},${dk.g*230|0},${dk.b*200|0},.5)`:(h>.15?['#fff','#F8D84A','#F6A8CC'][i%3]:'#E8E2B0');x.fillRect(gr()*256,gr()*256,gr()<.8?2:3,2)}
     const t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(14,14);t.anisotropy=4;S.disp.push(t);gMat=new T.MeshLambertMaterial({map:t})}
   const r=rng(7);
-  if(G){S.island=window.getHanuIsland(U);
+  if(G){S.island=(opts.painted?window.getPaintedIsland:window.getHanuIsland)(U);
     const morning=opts.sky==='morning',night=opts.sky==='night';
     S.island.uni.night.value=+night;S.island.uni.dawn.value=+morning;
     if(morning||night){
@@ -607,7 +607,7 @@ function chestStep(S,r,H,dt){
    el.appendChild(btn)
  }
  btn.hidden=true;S.near=null;
- if(!H||H.sleeping)return;
+ if(!H||H.sleeping||S.play?.flight||S.play?.phase)return;
  const pos=H.g.position;
  let target,dist=Infinity;
  for(const c of S.chests){
@@ -712,7 +712,7 @@ function buildSetu(S){
       types.set(n,type);
     }
     const {geo,mat,petals,paint}=types.get(n),stone=new T.Mesh(geo,mat);
-    stone.position.copy(p);stone.rotation.y=.12*Math.sin(i*2.4);S.scene.add(stone);
+    if(i===list.length-1&&n===4)S.lastGold=stone;stone.position.copy(p);stone.rotation.y=.12*Math.sin(i*2.4);S.scene.add(stone);
     if(n===4){
       stone.add(new T.Mesh(petals,paint));
       const halo=new T.SpriteMaterial({map:S.G.glowO,blending:T.AdditiveBlending,transparent:true,opacity:.58,depthWrite:false});
@@ -745,11 +745,254 @@ function setuStep(S,H,x,z,step,dz){
   return true;
 }
 
+function makeTroupe(S){
+ const troupe=[];
+ const sphere=new T.SphereGeometry(1,12,9),materials=new Map();
+ function part(parent,c,x,y,z,w,h,d){
+   if(!materials.has(c))materials.set(c,new T.MeshStandardMaterial({color:c}));
+   const m=new T.Mesh(sphere,materials.get(c));m.position.set(x,y,z);m.scale.set(w,h,d);parent.add(m);return m
+ }
+ for(let i=0;i<5;i++){
+   const a=(i-2)*.69,x=4.7+Math.sin(a)*2.2,z=11.5+Math.cos(a)*1.65;
+   const body=new T.Group(),fur=[0x874427,0xc57136,0x7c3b27,0xa05227,0x934926][i],cream=0xffcc8c;
+   part(body,fur,0,.47,0,.235,.32,.21);part(body,cream,0,.46,.113,.18,.24,.125);
+   part(body,fur,0,.93,0,.37,.344,.322);
+   const arms=[];
+   for(const side of [-1,1]){
+     part(body,fur,side*.34,.94,.01,.146,.161,.077);
+     part(body,0xf59376,side*.37,.94,.056,.09,.105,.046);
+     part(body,cream,side*.118,.96,.222,.167,.18,.112);
+     part(body,0x281714,side*.114,.956,.332,.045,.061,.034);
+     part(body,0xffffff,side*.114+.012,.979,.359,.016,.018,.012);
+     part(body,fur,side*.132,.203,0,.09,.185,.087);
+     part(body,cream,side*.135,.072,.05,.104,.065,.139);
+     const arm=new T.Group();arm.position.set(side*.189,.615,0);body.add(arm);
+     part(arm,fur,0,-.16,0,.068,.198,.075);part(arm,cream,0,-.338,0,.085,.088,.081);
+     arms.push(arm)
+   }
+   part(body,cream,0,.813,.294,.2,.114,.104);
+   part(body,0x5b281e,0,.866,.395,.043,.026,.02);
+   part(body,0x6b2624,0,.788,.397,.064,.034,.013);
+   part(body,[0xed6f24,0x158f8c,0xdd4137,0xfab530,0x4396c2][i],0,.67,0,.26,.066,.245);
+   const tail=new T.CatmullRomCurve3([[0,.32,-.1],[.3,.25,-.32],[.54,.38,-.36],[.56,.7,-.28],[.45,.67,-.2]].map(p=>new T.Vector3(...p)));
+   body.add(new T.Mesh(new T.TubeGeometry(tail,18,.035,6),materials.get(fur)));
+   body.position.set(x,0,z);body.scale.setScalar(.82+i%3*.12);S.scene.add(body);
+   troupe.push({body,arms,y:S.island.height(x,z)})
+ }
+ return troupe
+}
+function flightCape(H){
+ const geo=new T.PlaneGeometry(1,1,16,28),mat=new T.MeshStandardMaterial({side:T.DoubleSide,vertexColors:true,roughness:.78});
+ const rgb=[];
+ for(let j=0;j<=28;j++)for(let i=0;i<=16;i++){
+   const edge=i===1||i===15||j===27;
+   rgb.push(...new T.Color(edge?0xffc55b:0xc02126).toArray())
+ }
+ geo.setAttribute('color',new T.Float32BufferAttribute(rgb,3));
+ H.cape=new T.Mesh(geo,mat);H.cape.frustumCulled=false;H.g.add(H.cape)
+}
+function waveCape(H,t){
+ const geo=H.cape.geometry,p=geo.attributes.position;
+ for(let j=0;j<=28;j++)for(let i=0;i<=16;i++){
+   const v=j/28,u=i/8-1,wave=Math.sin(9*v-5*t+u*.86);
+   p.setXYZ(j*17+i,u*(.275+v*.37)+.19*v*v*Math.sin(t*2.4-v*5),
+     .83-v*(H.walking?.36:.7)+v*(.16*wave+.046*Math.cos(9*u+v*3-t*3)),
+     -.19-v*(H.walking?2.21:1.37)+.065*v*Math.sin(9*u+2*t))
+ }
+ p.needsUpdate=true;geo.computeVertexNormals()
+}
+function islandPlay(S){
+ const a=S.opts.play,flags=a.flags,I=S.island;
+ I.resetDaisies(a.moves);
+ const game=S.play={flight:flags.flight&&!a.mission,alt:6,troupe:flags.monkeys?makeTroupe(S):[],carry:null,phase:a.mission?.phase};
+ if(flags.stones){
+   const pile=game.pile=new T.Group();pile.position.set(-4,0,6.6);S.scene.add(pile);
+   for(let i=0;i<6;i++){
+     const n=[1,3,2,2,1,4][i],type=setuRock(n,[0,46,58,72,86][n]*.015);
+     S.disp.push(type.tex);
+     const stone=new T.Mesh(type.geo,type.mat);
+     stone.position.set(...[[-.75,.37,0],[0,.42,-.23],[.91,.35,0],[.48,.37,.67],[-.37,.39,.65],[0,.91,.13]][i]);
+     stone.rotation.y=.42*Math.sin(i);pile.add(stone);
+     if(i===5){game.prize=stone;type.mat.emissiveIntensity=.08}
+   }
+ }
+ if(game.phase&&S.lastGold){
+   S.lastGold.visible=false;game.goal=S.setu.pop();
+   game.phase='pick';
+   Object.assign(R.orb,{th:0,tTh:0,ph:1.04,tPh:1.04,r:10,tR:10});
+ }
+}
+function plantable(I,x,z){return I.shore(x,z)>10&&I.height(x,z)>-.62&&I.lake(x,z)>1.07&&Math.hypot(x+26,z+29)>9.2&&Math.hypot(x,z)>1}
+function outingHUD(S,H,host){
+ const g=S.play,a=S.opts.play;
+ const hud=document.createElement('div');hud.className='trailUI';
+ hud.innerHTML='<div class="talk" role="status"></div><div class="task"></div><div class="altitude" hidden></div>';
+ host.appendChild(hud);g.hud=hud;g.task=hud.querySelector('.task');g.talk=hud.querySelector('.talk');g.controls=hud.querySelector('.altitude');g.last='';
+ const button=(parent,label,fn,aria=label)=>{
+  const b=document.createElement('button');b.textContent=label;b.setAttribute('aria-label',aria);
+  b.onclick=e=>{e.stopPropagation();fn()};parent.appendChild(b)
+ };
+ for(const sign of [1,-1])button(g.controls,sign>0?'+':'−',()=>{g.alt=clamp(g.alt+sign*1.5,1.5,15)},sign>0?'Fly higher':'Fly lower');
+ button(g.controls,'Land',()=>{
+   const p=H.g.position,I=S.island;
+   if(!plantable(I,p.x,p.z)||I.trees.some(([x,z,r])=>Math.hypot(x-p.x,z-p.z)<r+.8)){a.notify('Fly over open ground to land.');return}
+   H.walking=false;g.flight=false;a.land()
+ });
+ g.buttons=(key,items)=>{
+   if(g.last===key)return;g.last=key;g.task.replaceChildren();
+   for(const [label,fn] of items)button(g.task,label,fn)
+ };
+}
+function handleStone(S,H,action){
+ const g=S.play,a=S.opts.play,p=H.g.position;
+ H.walking=false;H.sleeping=false;H.j=-1;
+ if(action==='pick'){
+   g.phase='carry';a.mission.phase='carry';H.g.add(g.prize);
+   g.prize.position.set(0,2.53,0);g.prize.scale.setScalar(.69);
+   spawnSparks(S,p.clone().add(new T.Vector3(0,1,0)),0xffbf42,20)
+ }else if(action==='carry'){
+   g.phase='journey';
+   g.trip={from:p.clone(),end:S.setu.length-1,age:0};
+   R.orb.tTh=0;R.orb.tPh=1.04;R.orb.tR=11;
+ }else{
+   if(action==='place'){
+     g.fall={from:g.prize.getWorldPosition(new T.Vector3()),age:0};
+     S.scene.attach(g.prize);
+   }else{g.prize.visible=false;S.lastGold.visible=true}
+   S.setu.push(g.goal);
+   g.phase=null;g.goal=null;a.mission=null;
+   if(action==='place'||H.crossing){
+     g.returning=true
+   }
+   a.delivered()
+ }
+}
+function pickWhite(S,H,id){
+ const g=S.play,site=S.island.daisySites[id];
+ if(g.carry!==null||!site||site.hidden)return;
+ H.walking=false;g.carry=id;S.island.moveDaisy(id,site.x,site.z,true);
+ if(!g.bloom){
+  g.bloom=new T.Mesh(meadowBloom(0xfffefa,.4,.145,true),new T.MeshLambertMaterial({vertexColors:true}));
+  H.g.add(g.bloom);g.bloom.position.set(.34,.37,.23);g.bloom.rotation.z=-.55
+ }
+ g.bloom.visible=true;S.opts.play.notify('Tap a spot on the ground to plant the daisy.')
+}
+function plantWhite(S,H,x,z){
+ const g=S.play,I=S.island;
+ if(!plantable(I,x,z)){S.opts.play.notify('Choose dry ground on the island.');return}
+ I.moveDaisy(g.carry,x,z);S.opts.play.plant(g.carry,x,z);
+ g.carry=null;g.bloom.visible=false;H.walking=false;
+ spawnSparks(S,new T.Vector3(x,I.height(x,z)+.3,z),0xffec8f,12)
+}
+function outingTap(S,ray){
+ const g=S.play,H=S.G.hanu,I=S.island;
+ if(!g||!H||g.flight||H.sleeping||H.crossing)return false;
+ if(g.phase==='pick'&&ray.intersectObject(g.pile,true).length){handleStone(S,H,'pick');return true}
+ if(g.phase||!S.opts.play.flags.daisies)return false;
+ const r=ray.ray,p=H.g.position;
+ if(g.carry!==null){
+   const pt=new T.Vector3();
+   for(let d=.2;d<120;d+=.09){
+     r.at(d,pt);
+     if(pt.y<=I.height(pt.x,pt.z)){
+       plantWhite(S,H,pt.x,pt.z);return true
+     }
+   }
+   return true
+ }
+ let best=.27,id=-1;
+ for(let i=0;i<I.daisySites.length;i++){
+   const f=I.daisySites[i];if(Math.abs(f.x-p.x)>7||Math.abs(f.z-p.z)>7)continue;
+   const dist=r.distanceToPoint(new T.Vector3(f.x,I.height(f.x,f.z)+.32,f.z));
+   if(dist<best){id=i;best=dist}
+ }
+ if(id<0)return false;pickWhite(S,H,id);return true
+}
+function adventureFrame(S,H,t,dt,host){
+ const g=S.play,a=S.opts.play,p=H.g.position,I=S.island;
+ if(g.trip){
+   const trip=g.trip, u=Math.min(1,(trip.age+=dt)/5.5),q=.5-.5*Math.cos(Math.PI*u);
+   const dest=S.setu[trip.end];
+   p.lerpVectors(trip.from,dest,q);
+   p.y+=Math.sin(Math.PI*q)*18+3*Math.sin(Math.PI*u);
+   H.deck=p.y;H.g.rotation.y=Math.PI*Math.min(1,u*4);
+   if(u===1){
+     g.trip=null;g.phase='place';H.deck=dest.y;
+     H.crossing={i:trip.end,to:trip.end,t:0};H.setuHop=0;
+     R.orb.tTh=0;R.orb.tPh=.88;R.orb.tR=8
+   }
+ }
+ if(g.fall){
+   const f=g.fall,k=Math.min(1,(f.age+=dt)/.86);
+   g.prize.position.lerpVectors(f.from,S.lastGold.position,k);
+   g.prize.position.y+=1.1*Math.sin(k*Math.PI);
+   g.prize.rotation.y=2*Math.PI*k;g.prize.scale.setScalar(.69+1.21*k);
+   if(k===1){
+     g.prize.visible=false;S.lastGold.visible=true;g.fall=null;
+     spawnSparks(S,S.lastGold.position.clone(),0xffcf48,40)
+   }
+ }
+ if(g.hud?.parentNode!==host)outingHUD(S,H,host);
+ g.controls.hidden=!g.flight;
+ if(g.flight||H.lift>.05){
+  if(!H.cape)flightCape(H);
+  H.cape.visible=true;waveCape(H,t);
+  H.g.rotation.x=H.walking?.37:.04;
+  H.g.rotation.z=.13*Math.sin(t*2);H.g.position.y+=H.lift+.075*Math.sin(t*2.8);
+ }else if(H.cape)H.cape.visible=false;
+ let near=false;
+ for(const [i,m] of g.troupe.entries()){
+   const b=m.body,dx=p.x-b.position.x,dz=p.z-b.position.z;
+   const jump=Math.max(0,Math.sin(4.2*t+i*1.43));
+   if(Math.hypot(dx,dz)<4.8&&H.lift<2)near=true;
+   b.position.y=m.y+.55*jump*jump;b.rotation.y=Math.atan2(dx,dz);
+   b.rotation.z=.17*Math.sin(t*4.2+i);
+   m.arms.forEach((arm,k)=>arm.rotation.z=(k?1:-1)*(1.32+Math.sin(t*5+i+k*.9)))
+ }
+ if(near&&!g.near&&!g.phase&&!g.flight){
+  R.orb.tTh=Math.atan2(p.x-4.7,p.z-12.6);R.orb.tPh=1.18;R.orb.tR=12;
+  a.quiet();g.greeting=t;H.walking=false
+ }
+ g.near=near;
+ let message='';
+ if(near&&g.greeting){
+   message=['Moti · Hanu! Come dance with us!','Hanu · Ready? One, two, jump!','Chiku · Double-tap Hanu to join in!'][Math.floor((t-g.greeting)/3)]||'';
+   if(H.j>=0&&!g.cheered){g.cheered=t;spawnSparks(S,p.clone(),0xffbd42,24)}
+   if(g.cheered)message=t-g.cheered<3?'Moti · What a leap! Jai Shri Ram!':''
+ }else g.cheered=0;
+ if(g.phase){
+   g.prize.material.emissiveIntensity=.8+.48*Math.sin(t*4);
+   if(g.phase==='pick'){
+     g.prize.position.y=1.04+.09*Math.sin(t*3);
+     message='Your golden stone is glowing by the tree.'
+   }
+   const stage=g.phase;
+   const labels={pick:'Pick up stone',carry:'Go to Ram Setu',place:'Place stone'};
+   if(g.trip){message='Across the sea to Ram Setu…';g.buttons(stage,[])}
+   else g.buttons(stage,[[labels[stage],()=>handleStone(S,H,stage)],['Auto',()=>handleStone(S,H,'auto')]])
+ }else if(g.returning){
+   g.buttons('return',[['Back to the tree',()=>{
+     H.crossing=null;H.deck=null;H.setuHop=0;H.walking=false;g.returning=false;p.set(2.1,0,2.5);
+     Object.assign(R.orb,{th:.7,tTh:.7,ph:1.29,tPh:1.29,r:13,tR:13})
+   }]])
+ }else if(g.carry!==null){
+   g.buttons('plant',[['Plant here',()=>plantWhite(S,H,p.x+Math.sin(H.yaw),p.z+Math.cos(H.yaw))]])
+ }else if(a.flags.daisies&&!g.flight&&!H.sleeping&&!H.walking&&!near){
+   let min=1.6,id=-1;
+   if(!g.checked||t-g.checked>.35||g.last==='plant'){
+    g.checked=t;
+    I.daisySites.forEach((site,i)=>{const d=(site.x-p.x)**2+(site.z-p.z)**2;if(d<min){min=d;id=i}});
+    g.buttons('flower'+id,id<0?[]:[['Pick daisy',()=>pickWhite(S,H,id)]])
+   }
+ }else{g.checked=0;g.buttons('none',[])}
+ if(g.talk.textContent!==message)g.talk.textContent=message
+}
+
 function gameify(S){
   addChests(S);
   const sc=S.scene,r=rng(77),h=S.h,G={blooms:[],fx:[],pollen:null,flock:[],hanu:null,diyas:[],bgTrees:[]};S.G=G;
   const glowW=glowTex(255,250,225),glowO=glowTex(255,190,90);S.disp.push(glowW,glowO);G.glowW=glowW;G.glowO=glowO;
-  focusGarden(S);buildSetu(S);
+  focusGarden(S);buildSetu(S);islandPlay(S);
   const hT=heartTex();S.disp.push(hT);G.heartT=hT;
   // sun disc and halo low in the sky, behind the tree from the opening view
   const sunM=new T.SpriteMaterial({map:glowW,color:0xFFF3D6,transparent:true,depthWrite:false,fog:false,blending:T.AdditiveBlending});
@@ -772,7 +1015,9 @@ function gameify(S){
   S.disp.push(...G.bloomG,G.stemG,G.bloomM,G.stemM);
   // models
   const k=S.key;
-  const placeHanu=(g,extra)=>{if(S.opts.shorePreview&&S.setu)g.position.set(5,0,-86);else g.position.set(2.1,0,2.5);sc.add(g);G.hanu=Object.assign({g,j:-1,hop:3+Math.random()*4,yaw:0,path:[]},extra);
+  const placeHanu=(g,extra)=>{if(S.opts.shorePreview&&S.setu)g.position.set(5,0,-86);else if(S.play.phase)g.position.set(-2.98,0,8.6);
+    else if(S.play.flight){g.position.set(4.5,0,6.7);Object.assign(R.orb,{th:Math.PI,tTh:Math.PI,ph:1.17,tPh:1.17})}
+    else g.position.set(2.1,0,2.5);sc.add(g);G.hanu=Object.assign({g,j:-1,hop:3+Math.random()*4,yaw:0,path:[]},extra);
     const sh=new T.Mesh(new T.PlaneGeometry(1.1,.8),S.shM);sh.rotation.x=-Math.PI/2;sh.position.set(2.7,.03,3.1);sc.add(sh);G.hanu.sh=sh;
     const label=document.createElement('canvas');label.width=160;label.height=96;
     const ctx=label.getContext('2d');ctx.font='bold 56px sans-serif';ctx.lineWidth=7;ctx.strokeStyle='#38526b';ctx.fillStyle='white';
@@ -950,17 +1195,22 @@ function gameStep(S,dt,now,cam){
     const fl=Math.sin(now*14+i)*.8*(Math.sin(now*.9+i)>-.2?1:.15);f.g.userData.wings[0].rotation.z=fl;f.g.userData.wings[1].rotation.z=-fl});
   const H=G.hanu;if(H){
     const pos=H.g.position;
+    const flying=S.play.flight;
+    H.lift=lerp(H.lift||0,flying?S.play.alt:0,Math.min(1,dt*4));
     let walking=H.walking&&!H.sleeping,face=R.orb.th;
+    if(flying&&!walking)face+=Math.PI;
     if(walking||H.crossing&&H.crossing.i!==H.crossing.to){
-      const dx=-Math.sin(face),dz=-Math.cos(face),step=dt*3.3;
+      const dx=-Math.sin(face),dz=-Math.cos(face),step=dt*(flying?7:3.3);
       face+=Math.PI;
       const I=S.island,x=pos.x+dx*step,z=pos.z+dz*step;
-      if(setuStep(S,H,x,z,step,dz)){walking=H.walking}
+      if(flying){
+        if(I.shore(x,z)>1){pos.x=x;pos.z=z}else walking=H.walking=false
+      }else if(setuStep(S,H,x,z,step,dz)){walking=H.walking}
       else if((I.shore(x,z)>3.7&&I.lake(x,z)>1.07&&I.height(x,z)>-.65)||
               (S.setu&&Math.abs(x-5)<3.5&&z>=-89&&z< -65)){
         pos.x=x;pos.z=z;
       }else walking=H.walking=false;
-      for(const [tx,tz,radius] of I.trees){
+      if(!flying)for(const [tx,tz,radius] of I.trees){
         const vx=pos.x-tx,vz=pos.z-tz,dist=Math.hypot(vx,vz);
         if(dist<radius+1.05 && vx*dx+vz*dz<0){
           H.away=Math.atan2(-vx,-vz);
@@ -970,11 +1220,11 @@ function gameStep(S,dt,now,cam){
         }
       }
     }
-    const ground=(H.deck??S.island.height(pos.x,pos.z))+(H.setuHop||0);
-    H.sh.position.set(pos.x,ground+.14,pos.z);
-    if(H.sleeping)face=H.away+Math.PI;
+    const ground=(H.deck??(flying?Math.max(-.4,S.island.height(pos.x,pos.z)):S.island.height(pos.x,pos.z)))+(H.setuHop||0);
+    H.sh.position.set(pos.x,ground+.14,pos.z);H.sh.visible=!S.play.trip&&H.lift<.3;
+    if(H.sleeping)face=H.away+Math.PI;else if(S.play.near&&!walking)face=Math.atan2(4.7-pos.x,12.6-pos.z);
     H.rest=clamp((H.rest||0)+dt*(H.sleeping&&H.j<0?1.65:-3),0,1);
-    if(H.act){H.act.timeScale+=((walking?1.725:0)-H.act.timeScale)*Math.min(1,dt*8);if(!walking&&H.act.timeScale<.05){H.act.timeScale=0;H.act.time+=(0-H.act.time)*Math.min(1,dt*6)}H.mixer.update(dt)}
+    if(H.act){H.act.timeScale+=((walking&&!flying?1.725:0)-H.act.timeScale)*Math.min(1,dt*8);if(!walking&&H.act.timeScale<.05){H.act.timeScale=0;H.act.time+=(0-H.act.time)*Math.min(1,dt*6)}H.mixer.update(dt)}
     let d=face-H.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));H.yaw+=d*Math.min(1,dt*(walking?7:2.2));
     let y=0,sx=1,sy=1,spin=0;
     if(H.j>=0){H.j+=dt;const p=H.j/1.05;
@@ -998,6 +1248,7 @@ function gameStep(S,dt,now,cam){
     H.g.rotation.x=-rest*1.49;
     if(H.zz){H.zz.visible=!!H.sleeping&&rest>.5;H.zz.position.copy(pos);H.zz.position.y+=.98+.085*Math.sin(now*2.4)}
     H.g.rotation.y=H.yaw+spin;if(!H.em||H.em.k!=='wiggle')H.g.rotation.z=0;H.g.scale.set(sx,sy,sx);if(H.sh)H.sh.scale.setScalar(1-Math.min(.5,y*.4))}
+  if(H)adventureFrame(S,H,now,dt,R.canvas.parentElement);
   // diya flame breathes
   G.diyas.forEach(D=>{D.flare*=Math.pow(.15,dt);const f=1+Math.sin(now*9+D.ph)*.06+Math.sin(now*23+D.ph)*.04+D.flare*1.2;D.gl.scale.setScalar(1.05*f);D.gl.material.opacity=.75+Math.sin(now*13+D.ph)*.1});
   if(G.hero){G.hero.updateMatrixWorld(true);
@@ -1026,6 +1277,15 @@ function hanuNear(R,e){const H=R.S&&R.S.G&&R.S.G.hanu;if(!H||!H.g.visible)return
   const f=sp(-.25),h=sp(H.sleeping?.85:1.65);if(f[2]>1)return false;const ht=Math.max(40,f[1]-h[1]),hw=Math.max(46,ht*.5);
   return Math.abs(e.clientX-(f[0]+h[0])/2)<hw&&e.clientY>h[1]-Math.max(34,ht*.3)&&e.clientY<f[1]+Math.max(24,ht*.15)}
 function hanuTap(R){const S=R.S,G=S.G;const H=G.hanu;
+  if(S.play?.phase)return;
+  if(S.play?.near&&H){
+    H.walking=false;
+    const now=performance.now();
+    if(now-(H.tapTime??-1000)<420){H.j=0;H.tapTime=-1000}
+    else H.tapTime=now;
+    return
+  }
+  if(S.play?.flight&&H){H.walking=!H.walking;return}
   if(H.sleeping){
     H.sleeping=false;H.walking=true;
     const o=R.orb;o.tTh=o.th=H.away;o.vt=0;
@@ -1039,6 +1299,7 @@ function gameTap(R,e){
   const S=R.S,G=S.G;const rc=R.canvas.getBoundingClientRect();ndc.set((e.clientX-rc.left)/rc.width*2-1,-(e.clientY-rc.top)/rc.height*2+1);ray.setFromCamera(ndc,R.cam);
   const hit=(objs)=>{const x=ray.intersectObjects(objs.filter(Boolean),true);return x[0]||null};
   if(G.hanu&&(hanuNear(R,e)||hit([G.hanu.g]))){hanuTap(R);return}
+  if(outingTap(S,ray))return;
   if(G.diyas.length){const dh=hit(G.diyas.map(d=>d.g));if(dh){const D=G.diyas.find(d=>{let o=dh.object;while(o){if(o===d.g)return true;o=o.parent}return false});if(D){D.flare=1;spawnSparks(S,D.g.position.clone().add(new T.Vector3(0,.5,0)),0xFFB54A,18)}return}}
   const bh=hit(S.birds.filter(b=>b.g.visible).map(b=>b.g));
   if(bh){const b=S.birds.find(x=>{let o=bh.object;while(o){if(o===x.g)return true;o=o.parent}return false});if(b&&b.state==='sit')b.t=b.sit+1;return}
@@ -1107,8 +1368,8 @@ function bindInput(R){
     const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;p.lt=performance.now();R.moved+=Math.abs(dx)+Math.abs(dy);o.idle=0;
     if(R.ptr.size===1){
       const H=R.S?.G?.hanu;
-      if(H&&R.moved>=8&&!H.sleeping&&!R.pinchGesture&&!H.walking){
-        H.walking=true;H.em=null;R.S.opts.onWalk?.()
+      if(H&&!R.S.play?.phase&&R.moved>=8&&!H.sleeping&&!R.pinchGesture&&!H.walking){
+        H.walking=true;H.em=null;if(!R.S.play?.flight&&!R.S.play?.near)R.S.opts.onWalk?.()
       }
       o.tTh-=dx*.0085;o.vt=R.S?.G?0:-dx*.0085;o.tPh=clamp(o.tPh-dy*.006,.42,1.42)}
     else if(R.ptr.size===2){const [a,b]=[...R.ptr.values()];const d=Math.hypot(a.x-b.x,a.y-b.y);if(R.pinch){o.tR=clamp(o.tR*R.pinch/d,6.5,R.S&&R.S.G?72:17)}R.pinch=d}});
@@ -1133,7 +1394,7 @@ const ray=new T.Raycaster(),ndc=new T.Vector2();ray.params.Line.threshold=.01;ra
 function pick(R,e){if(!R.S)return null;const rc=R.canvas.getBoundingClientRect();ndc.set((e.clientX-rc.left)/rc.width*2-1,-(e.clientY-rc.top)/rc.height*2+1);
   ray.setFromCamera(ndc,R.cam);const hit=ray.intersectObjects(R.S.sprites,false)[0];return hit?hit.object:null}
 function hover(R,e){if(e.pointerType!=='mouse')return;const h=pick(R,e);R.canvas.style.cursor=h?'pointer':'grab';R.hov=h}
-function tap(R,e){const h=pick(R,e);if(h){h.scale.multiplyScalar(1.25);setTimeout(()=>h.scale.set(.72,.84,1),180);R.S.opts.onDay&&R.S.opts.onDay(h.userData.k);return}
+function tap(R,e){const h=pick(R,e);if(R.S?.play?.phase){outingTap(R.S,ray);return}if(h){h.scale.multiplyScalar(1.25);setTimeout(()=>h.scale.set(.72,.84,1),180);R.S.opts.onDay&&R.S.opts.onDay(h.userData.k);return}
   if(R.S&&R.S.G){gameTap(R,e);return}
   // tapping the tree shakes it a little; birds don't mind
   if(R.S){R.S.shake=1}}
@@ -1156,7 +1417,7 @@ function frame(ts){
   else{o.th+=(o.tTh-o.th)*Math.min(1,dt*7);o.ph+=(o.tPh-o.ph)*Math.min(1,dt*7);o.r+=(o.tR-o.r)*Math.min(1,dt*6)}
   const actor=S.G?.hanu;
   const tgt=actor?actor.g.position.clone():new T.Vector3(0,2.5,0);
-  if(actor)tgt.y=(actor.deck??S.island.height(tgt.x,tgt.z))+.83-.34*(actor.rest||0);
+  if(actor)tgt.y=(actor.deck??S.island.height(tgt.x,tgt.z))+(actor.lift||0)+.83-.34*(actor.rest||0);
   const old=tgt.clone();
   r.cam.position.set(tgt.x+o.r*Math.sin(o.ph)*Math.sin(o.th),tgt.y+o.r*Math.cos(o.ph),tgt.z+o.r*Math.sin(o.ph)*Math.cos(o.th));
   CAMU.value.copy(r.cam.position);
@@ -1176,7 +1437,7 @@ function frame(ts){
   if(S.G){S.scene.fog.near=o.r+3+Math.max(0,o.r-15)*.4;S.scene.fog.far=Math.min(o.r*2.6+12,o.r+44+Math.max(0,o.r-34)*.8)}
   gameStep(S,dt,now,r.cam);
   if(actor){
-    tgt.copy(actor.g.position);tgt.y=(actor.deck??S.island.height(tgt.x,tgt.z))+.83-.34*actor.rest;
+    tgt.copy(actor.g.position);tgt.y=(actor.deck??S.island.height(tgt.x,tgt.z))+(actor.lift||0)+.83-.34*actor.rest;
     if(actor.rest)tgt.addScaledVector(new T.Vector3(Math.sin(actor.away),0,Math.cos(actor.away)),.68*actor.rest);
     r.cam.position.add(tgt.clone().sub(old));
     r.cam.position.y=Math.max(r.cam.position.y,S.island.height(r.cam.position.x,r.cam.position.z)+.65);

@@ -112,6 +112,9 @@ vec2 base=instanceMatrix[3].xz-cameraPosition.xz;
 float along=dot(base,sight)/max(.001,dot(sight,sight));
 A=(along>-.1 && along<1.)?.95*(1.-smoothstep(1.,2.4,length(base-sight*along))):0.;
 if(K.g>K.r)p.x-=.18*wind(p.xz);`,`
+vec3 viewRay=stone+vec3(0.,1.,0.)-cameraPosition;
+float kFly=clamp(dot(P-cameraPosition,viewRay)/max(.01,dot(viewRay,viewRay)),0.,1.);
+if(length(P-cameraPosition-kFly*viewRay)<1.52)discard;
 if(A>.01 && fract(sin(dot(floor(gl_FragCoord.xy),vec2(12.9898,78.233)))*43758.5453)<A)discard;
 float a=fb(P.xy*9.+vec2(P.z*4.,-P.z*6.));float b=dot(normalize(N),light)+.85*(a-.5);
 if(K.g>K.r){if(a<.45)discard;col=K*vec3(1.17,.9,.68)*(.62+.25*smoothstep(-.28,-.15,b)+.32*smoothstep(.24,.35,b)+a*.15)+vec3(.088,.045,-.028)*smoothstep(.45,.6,b);}
@@ -425,6 +428,30 @@ let flowerSeed=seed
 const stemWhite=new T.CylinderGeometry(1,1,1,5,4),petalWhite=new T.IcosahedronGeometry(1,1),buttonWhite=new T.IcosahedronGeometry(1,0)
 let blossoms=new Map([[stemWhite,[]],[petalWhite,[]],[buttonWhite,[]]])
 function daisy(g,c,q,x,y,z,rot){blossoms.get(g).push(petalRoot.x,petalRoot.y,petalRoot.z);batch(g,c,q,x,y,z,rot)}
+// Each stem, six petals and pollen button share a stable planting index.
+const daisyParts=[],daisySites=[];
+function moveDaisy(id,x,z,hide=false){
+ const pos=daisySites[id];if(!pos)return;
+ const target=new V(x,H(x,z),z);
+ for(const [mesh,count,matrices] of daisyParts){
+   const root=mesh.geometry.attributes.root;
+   for(let k=id*count;k<(id+1)*count;k++){
+     const m=matrices[k].clone(),off=target.clone().sub(pos.home);
+     m.elements[12]+=off.x;m.elements[13]+=off.y;m.elements[14]+=off.z;
+     if(hide)m.elements[13]-=60;
+     mesh.setMatrixAt(k,m);root.setXYZ(k,x,target.y,z)
+   }
+   mesh.instanceMatrix.needsUpdate=true;root.needsUpdate=true;
+ }
+ pos.x=x;pos.z=z;pos.hidden=hide
+}
+function resetDaisies(moves){
+ daisySites.forEach((site,id)=>{
+   const [x,z]=moves[id]||[site.home.x,site.home.z];
+   if(site.hidden||x!==site.x||z!==site.z)moveDaisy(id,x,z)
+ })
+}
+
 let petalRoot
 for(let i=0;i<5670;i++){
 let p=i<2650?beachPoint(r()*tau,11.4+r()*10):road(r()*tau,(r()>.5?1:-1)*(2.4+r()*12))
@@ -436,14 +463,14 @@ if(i>=5170){
   if(hash[i+3100]>fade)continue;
   h*=.65+.35*fade;w*=.62+.38*fade;
 }
-daisy(stemWhite,0x759138,p.clone().addScaledVector(up,h*.5),.006,h,.006)
+daisySites.push({home:p.clone(),x:p.x,z:p.z});daisy(stemWhite,0x759138,p.clone().addScaledVector(up,h*.5),.006,h,.006)
 for(let j=0;j<6;j++){
 let a=j*tau/6+i
 daisy(petalWhite,0xfffefa,p.clone().add(new V(.61*w*sin(a),h,.61*w*cos(a))),w*.31,.018,w*.75,new T.Quaternion().setFromEuler(new T.Euler(-.47,a,0,'YXZ')))}
 daisy(buttonWhite,0xffcf46,p.clone().addScaledVector(up,h),.028,.027,.028)}
 seed=flowerSeed
 for(let {g,c,m} of batches.values()){let inst=new T.InstancedMesh(g,new T.MeshStandardMaterial({color:c,side:T.DoubleSide}),m.length);if(g===leaf)inst.material=leafPaint;
-if(blossoms.has(g)){
+if(blossoms.has(g)){daisyParts.push([inst,g===petalWhite?6:1,m]);inst.frustumCulled=false;
 g.setAttribute('root',new T.InstancedBufferAttribute(new Float32Array(blossoms.get(g)),3))
 inst.material.onBeforeCompile=shader=>{
 shader.uniforms.time=uni.time
@@ -582,4 +609,4 @@ function update(dt,camera,hanu){
 
   wildlife(elapsed,hanu||camera.position,dt)
 }
-return cached={scene:S,update,uni,beds,islandBird,trees:[[0,0,.94],...trees],height:H,shore,lake,oak:()=>{const material=wood.clone();material.uniforms=uni;return new T.InstancedMesh(geo("Oak"),material,1)}}}})();
+return cached={daisySites,resetDaisies,moveDaisy,scene:S,update,uni,beds,islandBird,trees:[[0,0,.94],...trees],height:H,shore,lake,oak:()=>{const material=wood.clone();material.uniforms=uni;return new T.InstancedMesh(geo("Oak"),material,1)}}}})();
