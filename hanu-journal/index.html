@@ -858,6 +858,10 @@ input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;bac
 #phone.observing :is(.immtop,.hbr,#tabs,.trailUI,.hdlg,.hemo,.chestHint),#phone.observing :is(.immtop,.hbr,#tabs,.trailUI,.hdlg,.hemo,.chestHint) *{pointer-events:none!important}
 .trailUI .task{position:absolute;bottom:max(16%,112px);left:50%;transform:translateX(-50%);display:flex;gap:6px;white-space:nowrap}
 .trailUI .talk{position:absolute;top:34%;left:50%;transform:translateX(-50%);width:max-content;max-width:78%;padding:12px 16px;background:#fffaeb;color:#57381c;font-size:14px;line-height:1.4;font-weight:700;border-radius:20px;box-shadow:0 3px 10px #25372433}
+.trailUI .talk.troupe{padding-left:64px;min-height:60px;display:flex;align-items:center}
+.trailUI .talk.troupe:before{content:"";position:absolute;left:8px;top:50%;transform:translateY(-50%);width:48px;height:48px;border-radius:50%;background:center/cover url(img/monkey-pair.webp)}
+#phone.islandMap :is(.immtop,.trailUI,.hbr){visibility:hidden}
+.islandTip{font-size:12px;line-height:1.5;color:var(--sub);margin-top:12px}
 .trailUI .talk:empty,.trailUI [hidden]{display:none}
 </style>
 </head>
@@ -907,7 +911,10 @@ function meadowSettings(){
  const flags=prefs();
  return (urgeOn()? `<div class="card" style="margin-bottom:12px"><b>Meadow lighting</b>
  <div class="fsimr">${Object.entries({auto:'Auto',...skyNames}).map(([k,v])=>`<button data-act="skyset" data-sky="${k}" aria-pressed="${lightingMode()===k}" class="${lightingMode()===k?'on':''}">${v}</button>`).join('')}</div></div>`:'')+
- `<div class="card outings"><b>Explore the island</b><div class="fsimr"><button data-act="visitSpot" data-spot="temple">Hilltop temple</button><button data-act="visitSpot" data-spot="falls">Waterfall</button><button data-act="visitSpot" data-spot="peacock">Peacock</button></div></div><div class="card outings"><b>Island adventures</b>${optionsList.map(([k,label,desc])=>`<div class="mrow"><div><b>${label}</b><span>${desc}</span></div><button class="sw ${flags[k]?'on':''}" data-act="outing" data-option="${k}" role="switch" aria-checked="${flags[k]}" aria-label="${label}"><i></i></button></div>`).join('')}</div>`
+ `<div class="card outings"><b>Explore the island</b><div class="fsimr"><button data-act="visitSpot" data-spot="temple">Hilltop temple</button><button data-act="visitSpot" data-spot="falls">Waterfall</button><button data-act="visitSpot" data-spot="peacock">Peacock</button></div>
+ <div class="fsimr"><button data-act="visitSpot" data-spot="pond">Fish pond</button><button data-act="visitSpot" data-spot="mango">Mango tree</button><button data-act="visitSpot" data-spot="swing">Swing</button></div>
+ <div class="fsimr">${flags.monkeys?'<button data-act="visitSpot" data-spot="monkeys">Baby monkeys</button>':''}${Math.max(best(),streak())>=7?'<button data-act="visitSpot" data-spot="cow">Gauri</button>':'<button disabled>Gauri · 7-day streak</button>'}</div>
+ <div class="islandTip">${S.mangoes||0} mangoes collected · Pinch to see the whole island. Tap to return.</div></div><div class="card outings"><b>Island adventures</b>${optionsList.map(([k,label,desc])=>`<div class="mrow"><div><b>${label}</b><span>${desc}</span></div><button class="sw ${flags[k]?'on':''}" data-act="outing" data-option="${k}" role="switch" aria-checked="${flags[k]}" aria-label="${label}"><i></i></button></div>`).join('')}</div>`
 }
 function showMeadow(){
  if(!S.immersive){S.immersive=true;save()}
@@ -950,7 +957,9 @@ function offerDelivery(){
 }
 function adventureOptions(){
  const owner=S;
- return {flags:prefs(),moves:S.flowerMoves||{},mission:delivery,
+ return {gauri:Math.max(best(),streak())>=7,mangoes:S.mangoes||0,
+  harvest(){if(owner===S){S.mangoes=(S.mangoes||0)+6;save()}return owner.mangoes||0},
+  flags:prefs(),moves:S.flowerMoves||{},mission:delivery,
   notify:toast,quiet:closeHanuDialog,
   plant(id,x,z){if(owner!==S)return;S.flowerMoves={...S.flowerMoves,[id]:[+x.toFixed(3),+z.toFixed(3)]};save()},
   land(){if(owner!==S)return;S.explore={...prefs(),flight:false};save()},
@@ -1545,8 +1554,8 @@ function loadSceneScript(src){
 async function loadTree3D(){
   const style=paintedMeadow;
   if(!window.THREE)await loadSceneScript('vendor/three.min.js');
-  await loadSceneScript(style?'painted-island.js?v=sacred3':'island.js?v=sacred3');
-  if(!window.Tree3D)await loadSceneScript('tree3d.js?v=observe3');
+  await loadSceneScript(style?'painted-island.js?v=life5':'island.js?v=life5');
+  if(!window.Tree3D)await loadSceneScript('tree3d.js?v=life5');
 }
 /* Immersive home: the month's 3D meadow fills the screen behind the Home cards */
 /* focus flowers for the 3D meadow: this month's finished sessions, or a preview of N days (never saved) */
@@ -1610,7 +1619,7 @@ function mountHome3D(){const el=$('#h3d');if(!el)return;
   loadTree3D().then(()=>{if(!el.isConnected)return;
     const visit=visitSpot;visitSpot='';
     const setu=stones().map(({n},i)=>({n,width:stoneW(n),offset:setuOffset(i)}));
-    try{if(window.Tree3D.mount(el,{visit,play:adventureOptions(),sky:skyChoice,painted:paintedMeadow,setu,key:visit+(window.HB?.user?.()?.id||'demo')+JSON.stringify(prefs())+(delivery?.day||'')+(paintedMeadow?'painted:':'original:')+setu.map(s=>s.n).join('')+'g'+skyChoice+y+'-'+m+':'+days.map(d=>d.k+'x'+d.n).join(',')+':'+hanu+':f'+(FSIM===null?'':'s'+FSIM)+':c'+c+fl.map(f=>f.mins).join('.')+':d'+dyN,count:c,streak:dyN,days,flowers:fl,onFlower:f=>toast(f.sim?`Preview: a ${f.mins}-minute focus flower`:`${f.mins}-minute focus on ${parse(f.date).getDate()} ${MON[parse(f.date).getMonth()].slice(0,3)}. Shabash, mitra!`),month:m,hanu,game:true,hanu3d:true,noteSrc:IMG('note_folded'),shiftY:.20,camR:13,onDay:k=>{if(FSIM!==null)toast('Preview note: your real entries are unchanged');else openDay(k)},onHanu:hanuTapped,onWalk:hanuWalked,found:S.islandFinds||{},onChest:claimChest}))el.classList.add('on');if(!visit&&!delivery&&!prefs().flight&&!sessionStorage.getItem('hanuHi')){sessionStorage.setItem('hanuHi','1');setTimeout(()=>{if(el.isConnected&&!HD&&!el.querySelector(".talk:not(:empty)"))hanuDialog(hanuLines())},3800)}}catch(e){console.warn('3D off',e)}
+    try{if(window.Tree3D.mount(el,{visit,play:adventureOptions(),sky:skyChoice,painted:paintedMeadow,setu,key:visit+(Math.max(best(),streak())>=7?'cow':'')+(window.HB?.user?.()?.id||'demo')+JSON.stringify(prefs())+(delivery?.day||'')+(paintedMeadow?'painted:':'original:')+setu.map(s=>s.n).join('')+'g'+skyChoice+y+'-'+m+':'+days.map(d=>d.k+'x'+d.n).join(',')+':'+hanu+':f'+(FSIM===null?'':'s'+FSIM)+':c'+c+fl.map(f=>f.mins).join('.')+':d'+dyN,count:c,streak:dyN,days,flowers:fl,onFlower:f=>toast(f.sim?`Preview: a ${f.mins}-minute focus flower`:`${f.mins}-minute focus on ${parse(f.date).getDate()} ${MON[parse(f.date).getMonth()].slice(0,3)}. Shabash, mitra!`),month:m,hanu,game:true,hanu3d:true,noteSrc:IMG('note_folded'),shiftY:.20,camR:13,onDay:k=>{if(FSIM!==null)toast('Preview note: your real entries are unchanged');else openDay(k)},onHanu:hanuTapped,onWalk:hanuWalked,found:S.islandFinds||{},onChest:claimChest}))el.classList.add('on');if(!visit&&!delivery&&!prefs().flight&&!sessionStorage.getItem('hanuHi')){sessionStorage.setItem('hanuHi','1');setTimeout(()=>{if(el.isConnected&&!HD&&!el.querySelector(".talk:not(:empty)"))hanuDialog(hanuLines())},3800)}}catch(e){console.warn('3D off',e)}
   }).catch(()=>{toast('The 3D meadow could not load on this device')})}
 /* immersive Home: same-size frosted glass widgets for the top carousel */
 function immWidgets(){
