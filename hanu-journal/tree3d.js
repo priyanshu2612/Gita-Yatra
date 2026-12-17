@@ -1382,7 +1382,179 @@ function landmarkFrame(S,H,t,dt){
  }else l.arrived=false;
 }
 
+// [approach x, approach z, camera azimuth, elevation from vertical, radius]
+const arrivals={
+ lotus:[-26,-18.8,0,.94,12],jetty:[0,83,Math.PI,1.12,15],
+ cottage:[16,22,0,1.36,16],bridge:[-31,46,0,1.09,16],
+ breathe:[-19,8,.19,1.25,9],library:[-16,25,0,1.35,16],
+ stars:[31,30,0,1.22,14],bamboo:[-31,23.5,0,1.04,14],
+ ghat:[-67,3,0,1.02,14],shells:[-82,0,Math.PI/2,.96,11]
+};
+const readings=[
+ ['2.47','कर्मण्येवाधिकारस्ते मा फलेषु कदाचन','Give your attention to the work. Its outcome is never entirely yours to command.'],
+ ['2.48','समत्वं योग उच्यते','Yoga means keeping your balance in success and disappointment alike.'],
+ ['6.26','यतो यतो निश्चरति मनश्चञ्चलमस्थिरम्','Whenever the restless mind wanders, gently bring it back.'],
+ ['9.26','पत्रं पुष्पं फलं तोयं','Even a leaf, a flower, a fruit or water can be an offering when given with devotion.']
+];
+function discover(S){
+ const a=S.opts.play,I=S.island,group=new T.Group();S.scene.add(group);
+ const D=S.discover={group,lotuses:[],shells:[],bamboo:[],lamps:[],ready:false,mode:'',index:0,age:0};
+ const data=a.discovery;
+ gltfL().then(()=>new T.GLTFLoader().load('models/places.glb?v=3',file=>{
+  if(S.dead){file.scene.traverse(o=>{o.geometry?.dispose();o.material?.dispose()});return}
+  function put(name,x,z,y=I.height(x,z),angle=0){
+   const o=file.scene.getObjectByName(name).clone();o.position.set(x,y,z);o.rotation.y=angle;group.add(o);return o
+  }
+  put('Cottage',16,18);put('Library',-16,21);
+  put('Observatory',31,27);put('Bridge',-31,38,1.52);
+  put('Ghat',-67,2.79,.84,Math.PI);put('Jetty',0,87,-1.19);
+  D.boat=put('Boat',2.15,90,-2.26);
+  put('Sanctum',-19,8,1).scale.setScalar(.63);
+  const r=rng(415);
+  for(let j=0;j<22;j++){
+   const x=-31+(j%2?1:-1)*(1.81+r()*1.46),z=13+j*.72;
+   const b=put('Bamboo',x,z,I.height(x,z)-.19,r()*TAU);
+   b.material.side=T.DoubleSide;b.scale.setScalar(.72+r()*.52);D.bamboo.push(b)
+  }
+  for(let i=0;i<9;i++){
+   const x=-26+3.9*Math.sin(i*2.4),z=-23.3+1.55*Math.cos(i*2.4);
+   const flower=put('Lotus',x,z,.49,i);flower.scale.setScalar(.79);
+   D.lotuses.push(flower)
+  }
+  D.offering=put('Lotus',-26,-20.37,.85);D.offering.visible=false;
+  for(let i=0;i<5;i++){
+   const z=(i-2)*3.2,x=-81.6+Math.sin(i)*1.15;
+   const shell=put('Shell',x,z,I.height(x,z)+.14,i*2);
+   shell.material=shell.material.clone();shell.material.emissive.setHex(0x783910);
+   shell.visible=!((data.shells||0)&(1<<i));D.shells.push(shell)
+  }
+  const badges=a.badges;
+  const loader=new T.TextureLoader();
+  D.hang=()=>{
+   if(D.art){D.art.visible=false;D.art=null}
+   const badge=badges.find(b=>b[0]===data.art);
+   if(!badge)return;
+   D.gallery??=new Map();
+   if(!D.gallery.has(badge[0])){
+    const map=loader.load(badge[2]);map.encoding=T.sRGBEncoding;S.disp.push(map);
+    const art=new T.Mesh(new T.PlaneGeometry(1.12,1.12),new T.MeshBasicMaterial({map,transparent:true,depthWrite:false}));
+    art.position.set(16,I.height(16,18)+3.76,20.55);group.add(art);D.gallery.set(badge[0],art)
+   }
+   D.art=D.gallery.get(badge[0]);D.art.visible=true
+  };
+  D.hang();D.ready=true
+ },undefined,()=>{if(!S.dead)a.notify('Island scenery could not load. Reopen this destination to retry.')}));
+}
+function floatLamp(S){
+ const d=S.discover,g=new T.Group();d.group.add(g);
+ const bowl=new T.Mesh(new T.CylinderGeometry(.22,.1,.115,20),new T.MeshStandardMaterial({color:0xd55c23}));
+ const flame=new T.Mesh(new T.SphereGeometry(.083,10,8),new T.MeshBasicMaterial({color:0xffe98a}));
+ flame.scale.y=2;flame.position.y=.185;
+ if(!d.glow){d.glow=glowTex(255,162,40);S.disp.push(d.glow)}
+ const halo=new T.Sprite(new T.SpriteMaterial({map:d.glow,blending:T.AdditiveBlending,transparent:true,depthWrite:false}));
+ halo.position.y=.22;halo.scale.setScalar(1.55);g.add(bowl,flame,halo);
+ d.lamps.push({g,t:0,x:Math.random()*3-1.5})
+}
+function placeFrame(S,H,t,dt){
+ const D=S.discover,g=S.play,a=S.opts.play,data=a.discovery,p=H.g.position,o=R.orb;
+ if(!D.ready)return false;
+ D.message="";
+ const dist=(x,z)=>Math.hypot(p.x-x,p.z-z);
+ for(const f of D.lotuses)if(!f.visible&&t>f.userData.regrow)f.visible=true;
+ if(D.offering.visible){D.offering.position.z=-20.37-(t-D.offer)*.57;D.offering.position.y=.59;if(t-D.offer>6){D.offering.visible=false;D.offering.position.z=-20.37}}
+ D.bamboo.forEach((b,i)=>{
+  b.visible=dist(b.position.x,b.position.z)<47||!!S.observe||R.orb.r>30;
+  if(b.visible)b.rotation.z=.047*Math.sin(t*1.22+b.position.z*.22)+.029*Math.sin(t*.64+i)
+ });
+ D.lotuses.forEach((f,i)=>f.position.y=.49+.027*Math.sin(t*1.84+i));
+ D.shells.forEach((f,i)=>f.material.emissiveIntensity=.6+.48*Math.sin(i+t*2));
+ for(const lamp of D.lamps){
+  const u=lamp.t+=dt;
+  lamp.g.position.set(-67+lamp.x+.39*Math.sin(u*.73),.145+.023*Math.sin(t*3+u),-.92-u*.33);
+  if(u>33){
+   D.group.remove(lamp.g);lamp.g.children.forEach(m=>{if(!m.isSprite)m.geometry.dispose();m.material.dispose()})
+  }
+ }
+ D.lamps=D.lamps.filter(l=>l.t<=33);
+ D.boat.rotation.z=.035*Math.sin(t*1.76);D.boat.position.y=-2.21+.055*Math.sin(t*1.47);
+ if(g.phase||g.flight||g.returning||g.carry!==null||H.crossing||H.sleeping||S.life.riding)return false;
+ const ui=(key,items,text='')=>{g.buttons('place-'+key,items);D.message=text;return true};
+ const stop=()=>{D.mode='';D.age=0;D.message='';H.walking=false;g.last='';g.hud.classList.remove('skywatch');if(D.chart){D.chart.remove();D.chart=null}};
+ const begin=mode=>{D.age=0;D.mode=mode;H.walking=false;S.opts.play.quiet()};
+ const save=()=>a.persistDiscovery(data);
+ D.message='';
+ if(D.mode){
+  D.age+=dt;H.walking=false;
+  if(D.mode==='boat'){
+   const u=D.age,angle=Math.max(0,u-2)*.095;
+   const r=90+15*Math.min(1,u/2);
+   const b=D.boat;b.position.x=2.15+r*Math.sin(angle);b.position.z=r*Math.cos(angle);
+   b.rotation.y=angle+Math.PI/2;
+   p.copy(b.position);p.y+=.15;H.g.rotation.y=b.rotation.y;H.sh.visible=false;
+   o.tTh=angle+.64;
+   return ui('sailing',[['Return to jetty',()=>{
+    b.position.set(2.15,-2.21,90);b.rotation.y=0;p.set(0,-1.12,83);o.tTh=Math.PI;stop()
+   }]],'Island cruise · '+Math.floor(angle/TAU*100)%100+'%')
+  }
+  if(D.mode==='breath'){
+   if(D.age>=40){stop();a.notify('Four peaceful breaths. Jai Shri Ram!');return false}
+   const u=D.age%10;
+   H.g.scale.multiplyScalar(1+.064*(u<4?u/4:(10-u)/6));
+   return ui('breathing',[['Finish',stop]],(u<4?'Breathe in · '+Math.ceil(4-u):'Breathe out · '+Math.ceil(10-u))+'   ·   '+(1+Math.floor(D.age/10))+'/4')
+  }
+  if(D.mode==='read'){
+   const [n,line,meaning]=readings[D.index];
+   return ui('reading',[['Next verse',()=>D.index=(D.index+1)%readings.length],['Close',stop]],'Bhagavad Gita '+n+'\n'+line+'\n'+meaning)
+  }
+  if(D.mode==='stars'){
+   if(!D.chart){
+    D.chart=document.createElement('div');D.chart.className='starChart';g.hud.prepend(D.chart);
+    const dots=Array.from({length:170},(_,i)=>'<circle cx="'+(i*73.9%360)+'" cy="'+(i*i*9.37%620)+'" r="'+(.3+i%5*.16)+'" fill="#c6e2ff"/>').join('');
+    D.backdrop=dots
+   }
+   if(D.chart.dataset.map!==String(D.sky)){
+    D.chart.dataset.map=D.sky;
+    const points=['49,199 88,175 124,195 159,243 241,233 258,309 181,317 159,243','98,148 146,231 181,222 211,209 245,138 98,148 146,231 119,355 248,369 211,209','44,194 108,287 169,217 222,279 300,156'][D.sky];
+    D.chart.innerHTML='<svg viewBox="0 0 360 620">'+D.backdrop+'<polyline points="'+points+'" stroke="#90dcff" fill="none" pathLength="1"/>'+points.split(' ').map(pair=>{const [x,y]=pair.split(',');return '<circle cx="'+x+'" cy="'+y+'" r="3.5" fill="#fff4c9"/>'}).join('')+'</svg>'
+   }
+   g.hud.classList.add('skywatch');
+   return ui('watching',[['Next constellation',()=>{D.sky=(D.sky+1)%3;D.age=0}],['Return',stop]],['Ursa Major · Big Dipper','Orion','Cassiopeia'][D.sky])
+  }
+ }
+ if(dist(-26,-19.6)<4.5){
+  return ui('lotus'+(data.flowers||0),[['Pick lotus',()=>{
+   const available=D.lotuses.find(f=>f.visible);
+   if(!available){a.notify('Let the lotuses bloom again.');return}
+   available.visible=false;available.userData.regrow=t+16;data.flowers=(data.flowers||0)+1;save()
+  }],['Offer lotus',()=>{
+   if(!data.flowers){a.notify('Pick a lotus first.');return}
+   data.flowers--;data.offerings=(data.offerings||0)+1;save();D.offering.visible=true;D.offer=t;
+   spawnHearts(S,D.offering.position.clone())
+  }]],(data.flowers||0)+' held · '+(data.offerings||0)+' offered')
+ }
+ if(dist(0,84)<5)return ui('boat',[['Set sail',()=>{begin('boat');o.tR=14;o.tPh=1.15}]]);
+ if(dist(16,21)<4.7){
+  const badges=a.badges,idx=badges.findIndex(b=>b[0]===data.art);
+  return ui('decorate'+idx,[['Hang sticker',()=>{if(!badges.length)return;data.art=badges[(idx+1)%badges.length][0];D.hang();save()}],['Remove',()=>{data.art=null;D.hang();save()}]],badges[idx]?.[1]||'Decorate with your earned stickers')
+ }
+ if(dist(-16,24)<4.7)return ui('library',[['Read a verse',()=>begin('read')]]);
+ if(dist(-19,8)<1.97&&p.z<9.65)return ui('breath',[['Guided breathing',()=>begin('breath')]]);
+ if(dist(31,27)<5)return ui('stars',[['Stargaze',()=>{D.sky=0;begin('stars')}]]);
+ if(dist(-67,2)<4.9)return ui('ghat',[['Float diya',()=>{if(D.lamps.length<14)floatLamp(S)}]]);
+ if(dist(-82,0)<10){
+  const f=D.shells.filter(f=>f.visible).sort((a,b)=>a.position.distanceTo(p)-b.position.distanceTo(p))[0];
+  const count=D.shells.filter(f=>!f.visible).length;
+  return ui('shell'+count,f?[['Collect shell',()=>{
+   if(f.position.distanceTo(p)>4){a.notify('Walk closer to the glowing shell.');return}
+   data.shells=(data.shells||0)|(1<<D.shells.indexOf(f));f.visible=false;save();spawnHearts(S,f.position.clone())
+  }]]:[],count===5?'All five shells collected!':count+' / 5 shells · '+Math.ceil(f.position.distanceTo(p))+' m to the next')
+ }
+ if(Math.abs(p.x+31)<2.7&&Math.abs(p.z-38)<9)return ui('bridge',[['Cross bridge',()=>{D.cross=p.z>38?-1:1;p.x=-31;H.walking=true;o.tTh=D.cross<0?0:Math.PI}]]);
+ return false
+}
+
 function islandPlay(S){
+ discover(S);
  sacredPlaces(S);
  const a=S.opts.play,flags=a.flags,I=S.island;
  I.resetDaisies(a.moves);
@@ -1468,7 +1640,7 @@ function plantWhite(S,H,x,z){
 }
 function outingTap(S,ray){
  const g=S.play,H=S.G.hanu,I=S.island;
- if(!g||!H||S.life.riding||g.flight||H.sleeping||H.crossing)return false;
+ if(!g||!H||S.discover?.mode||S.life.riding||g.flight||H.sleeping||H.crossing)return false;
  if(!g.phase&&Math.hypot(H.g.position.x+6,H.g.position.z-3)<8&&ray.intersectObject(S.landmarks.peacock,true).length){S.landmarks.display();return true}
  if(!g.phase&&Math.hypot(H.g.position.x+19,H.g.position.z-11)<5&&ray.intersectObject(S.landmarks.falls,true).length&&!S.landmarks.inside){
    R.orb.th=R.orb.tTh=Math.atan2(H.g.position.x+19,H.g.position.z-5.7);H.walking=true;return true
@@ -1626,7 +1798,9 @@ function adventureFrame(S,H,t,dt,host){
    if(H.j>=0&&!g.cheered){g.cheered=t;spawnSparks(S,p.clone(),0xffbd42,24)}
    if(g.cheered)message=t-g.cheered<3?'Moti · What a leap! Jai Shri Ram!':''
  }else g.cheered=0;
- const active=islandLife(S,H,t,dt);
+ const familiar=islandLife(S,H,t,dt);
+ const active=placeFrame(S,H,t,dt)||familiar;
+ if(S.discover.message)message=S.discover.message;
  if(g.phase){
    g.prize.material.emissiveIntensity=.8+.48*Math.sin(t*4);
    if(g.phase==='pick'){
@@ -1687,7 +1861,9 @@ function gameify(S){
   S.disp.push(...G.bloomG,G.stemG,G.bloomM,G.stemM);
   // models
   const k=S.key;
-  const placeHanu=(g,extra)=>{if(S.opts.visit==='temple')g.position.set(20,9,-8.1);
+  const placeHanu=(g,extra)=>{if(arrivals[S.opts.visit]){
+     const [x,z]=arrivals[S.opts.visit];g.position.set(x,S.island.height(x,z),z)
+    }else if(S.opts.visit==='temple')g.position.set(20,9,-8.1);
     else if(S.opts.visit==='pond')g.position.set(-56,S.island.height(-56,-11),-11);
     else if(S.opts.visit==='mango')g.position.set(9.45,S.island.height(9.45,7),7);
     else if(S.opts.visit==='swing')g.position.set(-11,S.island.height(-11,-.9),-.9);
@@ -1877,18 +2053,24 @@ function gameStep(S,dt,now,cam){
     const pos=H.g.position;
     const flying=S.play.flight;
     H.lift=lerp(H.lift||0,flying?S.play.alt:0,Math.min(1,dt*4));
-    let walking=H.walking&&!H.sleeping,face=S.observe?.heading??R.orb.th;
+    const visit=S.discover;
+    if(visit.mode)H.walking=false;
+    if(visit.cross&&H.sleeping)visit.cross=0;
+    if(visit.cross&&(!H.walking||Math.abs(pos.z-38)>8.4)){visit.cross=0;H.walking=false}
+    let walking=H.walking&&!H.sleeping,face=visit.cross?(visit.cross<0?0:Math.PI):S.observe?.heading??R.orb.th;
     if(flying&&!walking)face+=Math.PI;
     if(walking||H.crossing&&H.crossing.i!==H.crossing.to){
       const dx=-Math.sin(face),dz=-Math.cos(face),step=dt*(S.observe?1.15:flying?7:3.3);
       face+=Math.PI;
       const I=S.island,x=pos.x+dx*step,z=pos.z+dz*step;
-      if(!flying&&((Math.abs(x+19)<7&&z>2&&z<9.45&&(Math.abs(x+19)>2.55||z<3.75))||(Math.abs(x-20)<3.1&&Math.abs(z+17.2)<.4))){
+      if(!flying&&((Math.abs(x+31)<13&&Math.abs(z-38)<6.8&&Math.abs(x+31)>1.04)||
+        (Math.abs(x+19)<7&&z>2&&z<9.45&&(Math.abs(x+19)>2.55||z<3.75))||(Math.abs(x-20)<3.1&&Math.abs(z+17.2)<.4))){
         H.walking=walking=false;
       }else if(flying){
         if(I.shore(x,z)>1){pos.x=x;pos.z=z}else walking=H.walking=false
       }else if(setuStep(S,H,x,z,step,dz)){walking=H.walking}
-      else if((I.shore(x,z)>3.7&&I.lake(x,z)>1.07&&I.height(x,z)>-.65)||
+      else if(Math.abs(x+31)<1.01&&Math.abs(z-38)<8.3){pos.x=x;pos.z=z}
+      else if((I.shore(x,z)>3.7&&I.lake(x,z)>1.07&&(I.height(x,z)>-.65||I.shore(x,z)<16||Math.abs(x+31)<1.5))||
               (S.setu&&Math.abs(x-5)<3.5&&z>=-89&&z< -65)){
         pos.x=x;pos.z=z;
       }else walking=H.walking=false;
@@ -1902,7 +2084,12 @@ function gameStep(S,dt,now,cam){
         }
       }
     }
-    const ground=(H.deck??(flying?Math.max(-.4,S.island.height(pos.x,pos.z)):S.island.height(pos.x,pos.z)))+(H.setuHop||0);
+    const onBridge=Math.abs(pos.x+31)<1.15&&Math.abs(pos.z-38)<7.1;
+    const deck=onBridge&&!flying?1.59-.92*Math.cos((pos.z-38)*Math.PI/14):null;
+    H.bridge=deck;
+    const floor=visit.mode==='boat'?null:Math.abs(pos.x+19)<1.06&&Math.abs(pos.z-8)<1.06?1.187:
+     Math.abs(pos.x)<1.15&&pos.z>82.9&&pos.z<91.15?-1.08:null;
+    const ground=(deck??floor??H.deck??(flying?Math.max(-.4,S.island.height(pos.x,pos.z)):S.island.height(pos.x,pos.z)))+(H.setuHop||0);
     H.sh.position.set(pos.x,ground+.14,pos.z);H.sh.visible=!S.play.trip&&H.lift<.3;
     if(H.sleeping)face=H.away+Math.PI;else if(S.play.near&&!walking)face=Math.atan2(4.7-pos.x,12.6-pos.z);
     H.rest=clamp((H.rest||0)+dt*(H.sleeping&&H.j<0?1.65:-3),0,1);
@@ -2050,7 +2237,7 @@ function bindInput(R){
     const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;p.lt=performance.now();R.moved+=Math.abs(dx)+Math.abs(dy);o.idle=0;
     if(R.ptr.size===1){
       const H=R.S?.G?.hanu;
-      if(H&&!R.S.life?.riding&&o.tR<27&&!R.S.play?.phase&&R.moved>=8&&!H.sleeping&&!R.pinchGesture&&!H.walking){
+      if(H&&!R.S.discover?.mode&&!R.S.life?.riding&&o.tR<27&&!R.S.play?.phase&&R.moved>=8&&!H.sleeping&&!R.pinchGesture&&!H.walking){
         H.walking=true;H.em=null;if(!R.S.play?.flight&&!R.S.play?.near)R.S.opts.onWalk?.()
       }
       o.tTh-=dx*.0085;o.vt=R.S?.G?0:-dx*.0085;o.tPh=clamp(o.tPh-dy*.006,.42,1.42)}
@@ -2058,7 +2245,7 @@ function bindInput(R){
   const up=e=>{const p=R.ptr.get(e.pointerId);R.ptr.delete(e.pointerId);if(R.ptr.size<2)R.pinch=0;if(!R.ptr.size&&R.S&&e.pointerType!=='mouse')R.S.touching=0;
     if(p&&performance.now()-(p.lt||0)>90)o.vt=0;
     if(p&&o.tR>26&&R.moved<8&&!R.pinchGesture){o.tR=16;return}
-    if(p&&!R.S?.life?.riding&&e.pointerId!==wakePointer&&!R.pinchGesture&&R.moved<8&&R.ptr.size===0){R.tapOK=1;
+    if(p&&!R.S?.discover?.mode&&!R.S?.life?.riding&&e.pointerId!==wakePointer&&!R.pinchGesture&&R.moved<8&&R.ptr.size===0){R.tapOK=1;
       // Hanu opens no sheet, so answer him at once on pointerup: iOS can delay or drop the click of a quick second tap
       if(R.S?.near){
         const rect=c.getBoundingClientRect();
@@ -2101,7 +2288,7 @@ for(const type of ['pointerdown','pointerup','pointercancel','wheel','keydown','
 window.addEventListener('blur',takeControl);
 function observeIsland(r,S,dt){
  const H=S.G?.hanu,g=S.play;
- if(!H||!g||S.life.riding||r.orb.tR>26||!S.opts.play.flags.observe||r.ptr.size||H.sleeping||H.crossing||g.phase||g.flight||g.trip||g.returning||g.carry!==null||S.landmarks.inside){
+ if(!H||!g||S.discover?.mode||S.discover?.cross||S.life.riding||r.orb.tR>26||!S.opts.play.flags.observe||r.ptr.size||H.sleeping||H.crossing||g.phase||g.flight||g.trip||g.returning||g.carry!==null||S.landmarks.inside){
   takeControl();return
  }
  if(performance.now()-lastInput<15000)return;
@@ -2192,6 +2379,10 @@ function drawIsland(r,S,lens){
 function islandLens(r,S,H){
  const o=r.orb,L=S.life,a=S.observe,view=r.view||(r.view=r.cam.clone());
  if(!H||!L)return r.cam;
+ if(S.discover?.mode==='boat'){
+  view.copy(r.cam);const target=H.g.position.clone();target.y+=.36;
+  view.position.setFromSphericalCoords(14,1.15,o.th).add(target);view.lookAt(target);return view
+ }
  if(a){
   const elapsed=(performance.now()-a.start)/1000,u=elapsed%5;
   const shots=[
@@ -2247,7 +2438,7 @@ function frame(ts){
   else{o.th+=(o.tTh-o.th)*Math.min(1,dt*7);o.ph+=(o.tPh-o.ph)*Math.min(1,dt*7);o.r+=(o.tR-o.r)*Math.min(1,dt*6)}
   const actor=S.G?.hanu;
   const tgt=actor?actor.g.position.clone():new T.Vector3(0,2.5,0);
-  if(actor)tgt.y=(actor.deck??S.island.height(tgt.x,tgt.z))+(actor.lift||0)+.83-.34*(actor.rest||0);
+  if(actor)tgt.y=(actor.bridge??actor.deck??S.island.height(tgt.x,tgt.z))+(actor.lift||0)+.83-.34*(actor.rest||0);
   const old=tgt.clone();
   r.cam.position.set(tgt.x+o.r*Math.sin(o.ph)*Math.sin(o.th),tgt.y+o.r*Math.cos(o.ph),tgt.z+o.r*Math.sin(o.ph)*Math.cos(o.th));
   CAMU.value.copy(r.cam.position);
@@ -2267,7 +2458,7 @@ function frame(ts){
   if(S.G){S.scene.fog.near=o.r+3+Math.max(0,o.r-15)*.4;S.scene.fog.far=Math.min(o.r*2.6+12,o.r+44+Math.max(0,o.r-34)*.8)}
   gameStep(S,dt,now,r.cam);
   if(actor){
-    tgt.copy(actor.g.position);tgt.y=(actor.deck??S.island.height(tgt.x,tgt.z))+(actor.lift||0)+.83-.34*actor.rest;
+    tgt.copy(actor.g.position);tgt.y=(actor.bridge??actor.deck??S.island.height(tgt.x,tgt.z))+(actor.lift||0)+.83-.34*actor.rest;
     if(actor.rest)tgt.addScaledVector(new T.Vector3(Math.sin(actor.away),0,Math.cos(actor.away)),.68*actor.rest);
     r.cam.position.add(tgt.clone().sub(old));
     r.cam.position.y=Math.max(r.cam.position.y,S.island.height(r.cam.position.x,r.cam.position.z)+.65);
@@ -2302,7 +2493,7 @@ window.Tree3D={
     if(opts.camR&&!r.camSet){r.camSet=1;Object.assign(r.orb,{r:opts.camR,tR:opts.camR})}
     if(opts.game&&!r.introDone){r.introDone=1;Object.assign(r.orb,opts.shorePreview&&r.S.setu?{th:0,tTh:0,ph:.96,tPh:.96,r:12,tR:12}:{th:.70,tTh:.70,ph:1.15,tPh:1.15,r:16,tR:16})}
     if(opts.visit){
-     const [th,ph,dist]=({monkeys:[Math.PI,1.18,15],pond:[Math.PI/2,.8,13],mango:[0,1.31,15],swing:[.24,1.32,13],cow:[.12,1.28,13],falls:[.105,1.46,24],temple:[-.14,1.48,23]})[opts.visit]||[0,1.46,16];
+     const [th,ph,dist]=arrivals[opts.visit]?.slice(2)||({monkeys:[Math.PI,1.18,15],pond:[Math.PI/2,.8,13],mango:[0,1.31,15],swing:[.24,1.32,13],cow:[.12,1.28,13],falls:[.105,1.46,24],temple:[-.14,1.48,23]})[opts.visit]||[0,1.46,16];
      Object.assign(r.orb,{th,tTh:th,ph,tPh:ph,r:dist,tR:dist})
     }
     el.appendChild(r.canvas);soundscape.mount(r.S);
