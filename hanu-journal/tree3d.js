@@ -903,15 +903,16 @@ function sacredPlaces(S){
  shape(fallback,rock,0x394441,0,5,-3.9,6,6,2);
  shape(fallback,rock,0x57605c,0,6.6,0,6,1.9,3.6);
  // Use the same light sources as the characters. Surface grain follows the stone.
- gltfL().then(()=>new T.GLTFLoader().load('models/highlands.glb?v=2',asset=>{
+ gltfL().then(()=>new T.GLTFLoader().load('models/highlands.glb?v=craft2',asset=>{
   if(S.dead){asset.scene.traverse(m=>{m.geometry?.dispose();m.material?.dispose()});return}
   for(const mesh of [...asset.scene.children]){
-   const ravine=mesh.name==='Ravine',peak=mesh.name==='Crest',carved=mesh.name==='Sandstone';
-   const parent=peak?root:mesh.name==='Ravine'?cave:temple;
+   const ravine=mesh.name==='Ravine',peak=['Crest','Summits'].includes(mesh.name),carved=mesh.name==='Sandstone';
+   if(mesh.name==='Banks')mesh.position.set(-31,1.52,38);
+   const parent=peak||mesh.name==='Banks'?root:mesh.name==='Ravine'?cave:temple;
    parent.add(mesh);
    const mat=mesh.material;
    mat.side=T.DoubleSide;
-   if(peak){mat.fog=false;mat.emissive.setHex(S.opts.sky==='night'?0x070d19:0x354d61)}
+   if(peak){mat.fog=false;mat.emissive.setHex(S.opts.sky==='night'?0x070d19:mesh.name==='Summits'?0x68849e:0x354d61)}
    mat.customProgramCacheKey=()=>mesh.name;
    mat.onBeforeCompile=shader=>{
     shader.vertexShader='varying vec3 rockP;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nrockP=position;');
@@ -1202,6 +1203,24 @@ function sacredPlaces(S){
   oval(life.tail,ink,.04,-.777,-.193,.069,.142,.076);
   [life.tail,cow,muzzle].forEach(bake)
  }
+ // Use each animated joint as the pivot for its authored replacement.
+ const joints={Ganesha:ganesh,GaneshaHead:face,Blessing:palm,Nandi:bull,NandiHead:head,Peacock:peacock,PeacockHead:neck,Fan:train};
+ gltfL().then(()=>new T.GLTFLoader().load('models/companions.glb?v=craft2',file=>{
+  if(S.dead){file.scene.traverse(o=>{o.geometry?.dispose();o.material?.dispose()});return}
+  const pivots=new Set(Object.values(joints)),removed=new Set();
+  for(const [name,parent] of Object.entries(joints)){
+   const model=file.scene.getObjectByName(name);if(!model)continue;
+   for(const part of [...parent.children]){
+    if(pivots.has(part))continue;
+    parent.remove(part);part.traverse(o=>{if(o.geometry)removed.add(o.geometry)})
+   }
+   model.material.roughness=.68;model.material.metalness=.025;
+   if(name==='Fan')model.material.side=T.DoubleSide;
+   parent.add(model)
+  }
+  // Shared primitive buffers still serve the other animals and props.
+  root.traverse(o=>removed.delete(o.geometry));removed.forEach(g=>g.dispose())
+ },undefined,e=>console.warn('Companion art unavailable',e)));
  S.landmarks={ganesh,face,palm,peacock,train,neck,display,bless,dance:0,blessing:0,falls,bull,head,bell,flag,smoke,water,spray,ring:0};
 }
 // Island soundscape. One context for the page, unlocked by a user gesture.
@@ -1331,7 +1350,7 @@ const soundscape=(()=>{
   }else step=0;
   if(!last)last=p.clone();else last.copy(p)
  }
- return {mix,pause,bell,mount(S){pause();scene=S;if(ctx)resume()}}
+ return {mix,pause,bell,channels(sounds,music){if(!scene?.opts.play)return;pause();Object.assign(scene.opts.play.flags,{sounds,music});resume()},mount(S){pause();scene=S;if(ctx)resume()}}
 })();
 function chimeTemple(S){
  S.landmarks.ring=1;
@@ -1385,7 +1404,7 @@ function landmarkFrame(S,H,t,dt){
 // [approach x, approach z, camera azimuth, elevation from vertical, radius]
 const arrivals={
  lotus:[-26,-18.8,0,.94,12],jetty:[0,83,Math.PI,1.12,15],
- cottage:[16,22,0,1.36,16],bridge:[-31,46,0,1.09,16],
+ cottage:[16,22,0,1.36,16],bridge:[-31,46,.11,1.19,13],
  breathe:[-19,8,.19,1.25,9],library:[-16,25,0,1.35,16],
  stars:[31,30,0,1.22,14],bamboo:[-31,23.5,0,1.04,14],
  ghat:[-67,3,0,1.02,14],shells:[-82,0,Math.PI/2,.96,11]
@@ -1400,8 +1419,25 @@ function discover(S){
  const a=S.opts.play,I=S.island,group=new T.Group();S.scene.add(group);
  const D=S.discover={group,lotuses:[],shells:[],bamboo:[],lamps:[],ready:false,mode:'',index:0,age:0};
  const data=a.discovery;
- gltfL().then(()=>new T.GLTFLoader().load('models/places.glb?v=3',file=>{
+ gltfL().then(()=>new T.GLTFLoader().load('models/places.glb?v=craft2',file=>{
   if(S.dead){file.scene.traverse(o=>{o.geometry?.dispose();o.material?.dispose()});return}
+  // Grain follows each plank, including the underside seen from the ravine.
+  for(const m of file.scene.children){
+   const mat=m.material;
+   mat.roughness=.88;
+   mat.customProgramCacheKey=()=> 'island-grain-'+m.name;
+   mat.onBeforeCompile=shader=>{
+    shader.vertexShader='varying vec3 localP;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nlocalP=position;');
+    shader.fragmentShader='varying vec3 localP;\n'+shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+     vec3 p=localP;
+     float knot=sin(3.8*p.x+sin(7.*p.z))+sin(p.y*14.+p.z*8.);
+     float ring=sin(119.*p.z+82.*p.y+2.4*knot+1.4*sin(p.x*5.+p.z*21.));
+     float stipple=fract(sin(dot(floor(p*97.),vec3(12.99,3.24,7.23)))*4237.);
+     float patina=sin(p.y*6.+knot)*sin(3.5*p.x+p.z*6.5);
+     diffuseColor.rgb*=.97+.12*patina+.14*(stipple-.5)+${['Jetty','Bridge','Boat'].includes(m.name)?'.115':'.046'}*ring;
+    `)
+   }
+  }
   function put(name,x,z,y=I.height(x,z),angle=0){
    const o=file.scene.getObjectByName(name).clone();o.position.set(x,y,z);o.rotation.y=angle;group.add(o);return o
   }
@@ -1869,7 +1905,7 @@ function gameify(S){
     else if(S.opts.visit==='swing')g.position.set(-11,S.island.height(-11,-.9),-.9);
     else if(S.opts.visit==='cow'&&S.life.cow)g.position.set(3.72,0,-4.65);
     else if(S.opts.visit==='monkeys')g.position.set(4.7,0,9);
-    else if(S.opts.visit==='peacock')g.position.set(-7.48,0,5.35);
+    else if(S.opts.visit==='peacock')g.position.set(-7.06,0,5.55);
     else if(S.opts.visit==='falls')g.position.set(-19,1,13);
     else if(S.opts.shorePreview&&S.setu)g.position.set(5,0,-86);else if(S.play.phase)g.position.set(-2.98,0,8.6);
     else if(S.play.flight){g.position.set(4.5,0,6.7);Object.assign(R.orb,{th:Math.PI,tTh:Math.PI,ph:1.17,tPh:1.17})}
@@ -2646,6 +2682,7 @@ function resize(){const r=R;if(!r||!r.canvas.parentNode)return;const el=r.canvas
   r.renderer.setSize(w,h,false);r.cam.aspect=w/h;const sy=(r.S&&r.S.opts.shiftY)||0;if(sy)r.cam.setViewOffset(w,h,0,-h*sy,w,h);else r.cam.clearViewOffset();r.cam.updateProjectionMatrix()}
 
 window.Tree3D={
+  channels:soundscape.channels,
   mount(el,opts){
     takeControl();
     const r=ensure();if(!r)return false;
@@ -2654,7 +2691,7 @@ window.Tree3D={
     if(opts.camR&&!r.camSet){r.camSet=1;Object.assign(r.orb,{r:opts.camR,tR:opts.camR})}
     if(opts.game&&!r.introDone){r.introDone=1;Object.assign(r.orb,opts.shorePreview&&r.S.setu?{th:0,tTh:0,ph:.96,tPh:.96,r:12,tR:12}:{th:.70,tTh:.70,ph:1.15,tPh:1.15,r:16,tR:16})}
     if(opts.visit){
-     const [th,ph,dist]=arrivals[opts.visit]?.slice(2)||({monkeys:[Math.PI,1.18,15],pond:[Math.PI/2,.8,13],mango:[0,1.31,15],swing:[.24,1.32,13],cow:[.12,1.28,13],falls:[.105,1.46,24],temple:[-.14,1.48,23]})[opts.visit]||[0,1.46,16];
+     const [th,ph,dist]=arrivals[opts.visit]?.slice(2)||({monkeys:[Math.PI,1.18,15],pond:[Math.PI/2,.8,13],mango:[0,1.31,15],swing:[.24,1.32,13],cow:[.12,1.28,13],falls:[-.4,1.34,16],temple:[-.07,1.35,18],peacock:[.05,1.32,12]})[opts.visit]||[0,1.46,16];
      Object.assign(r.orb,{th,tTh:th,ph,tPh:ph,r:dist,tR:dist})
     }
     el.appendChild(r.canvas);soundscape.mount(r.S);

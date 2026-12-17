@@ -849,7 +849,7 @@ input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;bac
 .outings .mrow span{display:block;font-size:12px;color:var(--sub);line-height:1.45;margin-top:3px}
 .trailUI{position:absolute;inset:0;z-index:3;pointer-events:none}
 /* Island controls share Hanu's dialogue outline and raised golden trim. */
-.trailUI button,.chestHint{
+.trailUI button,.chestHint,.volumeKey{
   background:linear-gradient(#ffe992,#ffce4e 45%,#ffad32);
   color:#43280f;border:3px solid #5b3a1e;border-radius:14px;
   box-shadow:inset 0 2px 0 #fff5be,inset 0 -3px 0 #eb8a24,0 4px 0 #5b3a1e,0 7px 10px #351a0838;
@@ -857,11 +857,15 @@ input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;bac
   transition:translate .09s,box-shadow .09s;
 }
 .trailUI button{pointer-events:auto;font:inherit;font-size:13px;line-height:1.15;font-weight:850;padding:9px 14px 11px;min-height:44px;min-width:44px}
-.trailUI button:active,.chestHint:enabled:active{
+.trailUI button:active,.chestHint:enabled:active,.volumeKey:active{
   translate:0 3px;box-shadow:inset 0 2px 3px #d47a21,0 1px 0 #5b3a1e;
 }
 .trailUI button:focus-visible,.chestHint:focus-visible{outline:3px solid #fff8ea;outline-offset:4px}
 .chestHint{display:grid;place-items:center;padding:0}
+.volumeKey{display:grid;place-items:center;width:36px;height:36px;border-radius:12px;padding:0;margin-bottom:3px}
+.volumeKey svg{pointer-events:none}
+.immtop .hdr .r{flex-shrink:0}
+@media(max-width:365px){.immtop .hdr{padding-inline:12px;gap:5px}.immtop .hdr .r{gap:5px}.immtop .hdr h2.homeSalute{font-size:17px}}
 .chestHint[hidden]{display:none}
 .chestHint svg path{fill:#fff8ea;stroke:#5b3a1e}
 .trailUI .altitude{position:absolute;top:44%;right:12px;display:grid;gap:11px;justify-items:center}
@@ -885,6 +889,145 @@ input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;bac
 .trailUI.skywatch .talk{top:65%;border:0;background:none;color:white;font-size:18px;box-shadow:none}
 .islandTip{font-size:12px;line-height:1.5;color:var(--sub);margin-top:12px}
 .trailUI .talk:empty,.trailUI [hidden]{display:none}
+/* Shared reading and spacing scale for the journal, tools and account. */
+.screen[data-k]:not([data-k="home"]),.sheet{
+ --gutter:20px;--pad:16px;--gap:12px;--curve:20px;--sub:#637084;
+ font-size:15px;line-height:1.42;
+}
+.screen[data-k]:not([data-k="home"]){background:#f3f5f8}
+:is(.screen[data-k]:not([data-k="home"]),.sheet) .hdr{
+ padding:14px var(--gutter) 16px;min-height:70px;background:white;
+}
+:is(.screen[data-k]:not([data-k="home"]),.sheet) :is(.hdr h2,.fhdr h2){
+ font-size:22px!important;line-height:1.22;font-weight:800;letter-spacing:-.4px;
+}
+:is(.screen[data-k]:not([data-k="home"]),.sheet) .sh{gap:8px;margin-bottom:14px;align-items:center;flex-wrap:wrap}
+:is(.screen[data-k]:not([data-k="home"]),.sheet) .sh h3{
+ font-size:18px!important;font-weight:800;letter-spacing:-.25px;line-height:1.28;
+}
+.screen[data-k]:not([data-k="home"])>.sec{
+ background:transparent;margin:0;padding:26px var(--gutter) 0;
+}
+:is(.screen[data-k]:not([data-k="home"]),.sheet) :is(.card,.gnote,.mgraph,.f30,.fwk,.uweek,.ucat,.teaser,.moodstage,.hero){
+ border-radius:var(--curve);
+}
+.screen[data-k]:not([data-k="home"]) :is(.card,.gnote,.mgraph,.f30,.fwk,.uweek,.ucat,.teaser,.tile,.ustats div){
+ box-shadow:0 2px 6px #24385506,0 0 0 1px #24385508;
+}
+.screen[data-k]:not([data-k="home"]) .card{padding:var(--pad)}
+.screen[data-k]:not([data-k="home"]) :is(.ent,.gnote){
+ padding:14px var(--pad);gap:12px;align-items:center;line-height:1.4;margin:0;
+}
+.screen[data-k] :is(.ent+.ent,.gnote+.gnote){margin-top:var(--gap)}
+.screen[data-k] :is(.gnote>div,.ent .t,.mlog>div,.ulog>div,.mrow>div){min-width:0;overflow-wrap:anywhere}
+.screen[data-k] :is(.gnote,.ent .t,.mlog b,.ulog b){font-size:15px}
+.screen[data-k] :is(.gnote small,.ent small,.ent .d span,.archiveCaption,.mnote,.outings .mrow span,.fcta p small){font-size:13px;line-height:1.45}
+.screen[data-k] .archiveCaption{font-size:15px;font-weight:600;margin-top:16px}
+.screen[data-k] .archiveTop>.sec{padding:0 var(--gutter) 4px}
+.screen[data-k] .archiveTop .hero{padding:18px;background:linear-gradient(135deg,#497fb6,#386ea7)}
+.screen[data-k] .archiveTop .hero .say small{font-size:14px;line-height:1.42;opacity:1}
+.screen[data-k] .hero .btns{margin-top:16px}
+.screen[data-k] .hero .btns button{min-width:0;min-height:46px;height:auto;padding:10px 6px;color:#285f98}
+.screen[data-k] .potbig{max-width:100%;height:auto;aspect-ratio:1}
+.screen[data-k] .gnote.new{box-shadow:0 0 0 2px #f2b262}
+.screen[data-k="mood"] .moodstage{margin:0 var(--gutter);padding:20px var(--pad)}
+.screen[data-k="mood"]>.hdr{background:transparent}
+.screen[data-k="mood"] .moodstage img{display:block;margin:12px auto 6px}
+.screen[data-k] :is(.mlog,.ulog,.urank,.uempty,.ucat){background:white;padding:14px var(--pad);margin:0;border:0;border-radius:16px}
+.screen[data-k] :is(.mlog,.ulog,.urank):has(+ :is(.mlog,.ulog,.urank)){border-radius:16px 16px 0 0;border-bottom:1px solid #edf0f4}
+.screen[data-k] :is(.mlog+.mlog,.ulog+.ulog,.urank+.urank){border-top-left-radius:0;border-top-right-radius:0}
+.screen[data-k] :is(.mlog p,.ulog p){font-size:14px;line-height:1.45;margin-top:6px}
+.screen[data-k] .mnote{margin:12px 4px 0;color:var(--sub)}
+.screen[data-k="focus"] .fimm{border-radius:0 0 24px 24px;padding-bottom:20px}
+.screen[data-k="focus"] .fimm .sec{padding:0 var(--gutter)}
+.screen[data-k="focus"] .glasscard{background:#fffffff2}
+.screen[data-k="focus"] .mins{gap:6px;margin:16px 0}
+.screen[data-k="focus"] .mins button{min-width:0;padding:4px 0}
+.screen[data-k="focus"] .mins small{font-size:11px}
+.screen[data-k="focus"]>.sec>.card,.screen[data-k="urge"] .ucat{background:white!important}
+.screen[data-k="focus"] .fwk{background:white;gap:3px;grid-template-columns:repeat(7,minmax(0,1fr));padding:14px 8px}
+.screen[data-k="focus"] .fwk img{max-width:100%;object-fit:contain}
+.screen[data-k="focus"] .f30g button span{font-size:11px}
+.screen[data-k="focus"] .f30l{flex-wrap:wrap;gap:8px}
+.screen[data-k="focus"]>.sec:has(.teaser){margin-top:12px}
+.screen[data-k="urge"] .ustats{gap:10px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.screen[data-k="urge"] .ustats div{padding:16px 6px;overflow-wrap:anywhere}
+.screen[data-k="urge"] .ustats span{font-size:12px;line-height:1.3}
+.screen[data-k="urge"] .uweek{margin-top:16px}
+.screen[data-k="urge"] .ulegend{margin-top:12px;flex-wrap:wrap}
+.screen[data-k="urge"] .ucat+.ucat{margin-top:12px}
+.screen[data-k="profile"] .profileOverview{background:white;border-radius:0 0 24px 24px;padding:4px 0 20px}
+.screen[data-k="profile"] .profileOverview .sec{padding:16px var(--gutter) 0}
+.screen[data-k="profile"] .sh{margin-top:26px}
+.screen[data-k="profile"] .tiles{gap:10px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.screen[data-k="profile"] .tile{padding:14px 6px;background:white}
+.screen[data-k="profile"] .tile span{font-size:12px;line-height:1.32}
+.screen[data-k="profile"] .card{background:white;margin-bottom:12px}
+.screen[data-k="profile"] .card>b{display:block;font-size:16px;line-height:1.3}
+.screen[data-k="profile"] .fsimr button,.screen[data-k="profile"] .islandPlaces button{
+ font-family:inherit;font-weight:700;font-size:13px;line-height:1.25;padding:9px 4px;border-radius:13px;min-height:44px;min-width:0;
+}
+.screen[data-k="profile"] .destinations,.screen[data-k="profile"] .islandPlaces>div{
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px
+}
+.screen[data-k="profile"] .destinations .fsimr{display:contents}
+.screen[data-k="profile"] .destinations{margin-top:14px}
+.screen[data-k="profile"] .islandPlaces summary{padding-block:10px}
+.screen[data-k="profile"] .islandPlaces{margin:10px 0}
+.screen[data-k="profile"] .islandTip{border-top:1px solid #e6eaf0;padding-top:12px;font-size:13px}
+.screen[data-k="profile"] .outings .mrow{margin:14px 0 0;padding:14px 0 0;gap:12px}
+.screen[data-k="profile"] .sw{flex-shrink:0}
+.screen[data-k="streaks"] :is(.cal,.sgrid){background:white;border-radius:20px;padding:12px}
+.screen[data-k="streaks"]>.hero{margin-inline:var(--gutter)}
+.sheet .sec{padding:20px var(--gutter)}
+.sheet .fld{font-size:16px;line-height:1.4}
+.sheet .card{padding:var(--pad)}
+@media(max-width:359px){
+ .screen[data-k]:not([data-k="home"]),.sheet{--gutter:14px;--pad:12px}
+ .screen[data-k] .archiveTop .hero{margin-inline:var(--gutter)!important;padding:14px}
+ .screen[data-k] .archiveTop .hero .face{width:68px;height:68px}
+ .screen[data-k] .archiveTop .hero .say{font-size:16px}
+ .screen[data-k] .f30g,.screen[data-k] .f30h{gap:3px}
+}
+.screen[data-k="mood"]>.hdr{background:#f3f5f8}
+.screen[data-k="streaks"] .setuw{margin:20px var(--gutter) 0;border-radius:var(--curve)}
+.screen[data-k="streaks"] .hbub{line-height:1.45;font-size:14px}
+.sheet>.bar{padding:12px var(--gutter);min-height:64px;gap:10px}
+.sheet>.bar :is(h2,h3,b){font-size:18px;line-height:1.3}
+.sheet textarea,.ovl .box :is(input[type=text],textarea){font-size:16px;line-height:1.5}
+.sheet .ent{padding:14px 16px;align-items:center;background:#f5f7f9}
+.sheet .ent small{font-size:12px}
+.sheet .pb,.ovl .box .pb{min-height:44px}
+.ovl .box:not(.udet){padding:20px 20px calc(24px + var(--sb));border-radius:24px 24px 0 0}
+.ovl .box h3{font-size:18px;line-height:1.3}
+.ovl .box .mrow{padding:14px;gap:12px;border-radius:16px}
+.ovl .box .mrow span{font-size:13px;line-height:1.4}
+.screen[data-k="profile"] .fsimr:has([data-act="fsim"]){display:grid;grid-template-columns:repeat(3,1fr)}
+.screen[data-k="profile"] .fsimr [data-act="fsim"]:first-child{grid-column:1/-1}
+.screen[data-k="profile"] .fsimr:has([data-act="fsim"]){grid-template-columns:repeat(4,minmax(0,1fr))}
+.screen[data-k="streaks"] .seg{margin:12px var(--gutter) 0}
+.screen[data-k="streaks"] .cal{grid-template-columns:repeat(7,minmax(0,1fr));row-gap:10px;padding:16px 12px 20px}
+.screen[data-k="streaks"] .cal div i{font-size:11px;bottom:-6px}
+.screen[data-k="streaks"] .coll button{background:white;border-radius:20px;min-width:0}
+.screen[data-k="streaks"] .coll .pk img{max-width:32%;height:auto;object-fit:contain}
+.screen[data-k="profile"] .sgrid{grid-template-columns:repeat(4,minmax(0,1fr));row-gap:16px}
+.screen[data-k="profile"] .sgrid img{max-width:100%}
+.screen[data-k="profile"] .sgrid span{font-size:12px}
+.login .slide h2,.ob h2{font-size:23px;line-height:1.25;letter-spacing:-.35px}
+.login .slide p,.ob p.sub{font-size:15px;line-height:1.45;color:#637084}
+.login .auth small{font-size:12px;line-height:1.45}
+.ob .opts{gap:12px}
+.ob .opt{padding:14px 16px;border-radius:16px;font-size:15px;line-height:1.35}
+.frun .panel{left:20px;right:20px;border-radius:20px;padding:16px}
+@media(max-height:700px){
+ .frun .tm{top:calc(var(--st) + 14px);font-size:44px}
+ .frun .ring{top:calc(var(--st) + 107px);width:200px;height:200px}
+ .frun .pot{top:calc(var(--st) + 122px);width:170px;height:170px}
+ .frun .panel{max-height:41%;overflow:auto}
+ .login .slide h2{font-size:21px;margin-top:14px}
+ .login .slide p{font-size:14px;min-height:62px}
+}
+
 </style>
 </head>
 <body>
@@ -935,10 +1078,10 @@ function meadowSettings(){
  const flags=prefs();
  return (urgeOn()? `<div class="card" style="margin-bottom:12px"><b>Meadow lighting</b>
  <div class="fsimr">${Object.entries({auto:'Auto',...skyNames}).map(([k,v])=>`<button data-act="skyset" data-sky="${k}" aria-pressed="${lightingMode()===k}" class="${lightingMode()===k?'on':''}">${v}</button>`).join('')}</div></div>`:'')+
- `<div class="card outings"><b>Explore the island</b><div class="fsimr"><button data-act="visitSpot" data-spot="temple">Hilltop temple</button><button data-act="visitSpot" data-spot="falls">Waterfall</button><button data-act="visitSpot" data-spot="peacock">Peacock</button></div>
+ `<div class="card outings"><b>Explore the island</b><div class="destinations"><div class="fsimr"><button data-act="visitSpot" data-spot="temple">Hilltop temple</button><button data-act="visitSpot" data-spot="falls">Waterfall</button><button data-act="visitSpot" data-spot="peacock">Peacock</button></div>
  <div class="fsimr"><button data-act="visitSpot" data-spot="pond">Fish pond</button><button data-act="visitSpot" data-spot="mango">Mango tree</button><button data-act="visitSpot" data-spot="swing">Swing</button></div>
  <div class="fsimr">${flags.monkeys?'<button data-act="visitSpot" data-spot="monkeys">Baby monkeys</button>':''}${Math.max(best(),streak())>=7?'<button data-act="visitSpot" data-spot="cow">Gauri</button>':'<button disabled>Gauri · 7-day streak</button>'}</div>
- <details class="islandPlaces"><summary>More places to discover</summary><div>${Object.entries({lotus:'Lotus garden',jetty:'Boat jetty',cottage:'Hanu’s cottage',bridge:'Hanging bridge',breathe:'Meditation cave',library:'Ancient library',stars:'Stargazing hill',bamboo:'Bamboo forest',ghat:'Prayer ghat',shells:'Seashell beach'}).map(([id,name])=>`<button data-act="visitSpot" data-spot="${id}">${name}</button>`).join('')}</div></details>
+ </div><details class="islandPlaces"><summary>More places to discover</summary><div>${Object.entries({lotus:'Lotus garden',jetty:'Boat jetty',cottage:'Hanu’s cottage',bridge:'Hanging bridge',breathe:'Meditation cave',library:'Ancient library',stars:'Stargazing hill',bamboo:'Bamboo forest',ghat:'Prayer ghat',shells:'Seashell beach'}).map(([id,name])=>`<button data-act="visitSpot" data-spot="${id}">${name}</button>`).join('')}</div></details>
  <div class="islandTip">${S.mangoes||0} mangoes collected · Pinch to see the whole island. Tap to return.<br><a href="audio/credits.txt" target="_blank" rel="noopener">Music and sound credits</a></div></div><div class="card outings"><b>Island adventures</b>${optionsList.map(([k,label,desc])=>`<div class="mrow"><div><b>${label}</b><span>${desc}</span></div><button class="sw ${flags[k]?'on':''}" data-act="outing" data-option="${k}" role="switch" aria-checked="${flags[k]}" aria-label="${label}"><i></i></button></div>`).join('')}</div>`
 }
 function showMeadow(){
@@ -1581,8 +1724,8 @@ function loadSceneScript(src){
 async function loadTree3D(){
   const style=paintedMeadow;
   if(!window.THREE)await loadSceneScript('vendor/three.min.js');
-  await loadSceneScript(style?'painted-island.js?v=smooth1':'island.js?v=smooth1');
-  if(!window.Tree3D)await loadSceneScript('tree3d.js?v=smooth1');
+  await loadSceneScript(style?'painted-island.js?v=craft2':'island.js?v=craft2');
+  if(!window.Tree3D)await loadSceneScript('tree3d.js?v=craft2');
 }
 /* Immersive home: the month's 3D meadow fills the screen behind the Home cards */
 /* focus flowers for the 3D meadow: this month's finished sessions, or a preview of N days (never saved) */
@@ -1684,10 +1827,15 @@ function immHud(){const tk=dkey(TODAY),a=actsOf(tk),t=actN(tk),L=stones(),n=L.le
   const ring=p=>`<svg class="hring" viewBox="0 0 36 36"><circle cx="18" cy="18" r="16"/><circle cx="18" cy="18" r="16" style="stroke-dasharray:${Math.round(p*100.5)} 101"/></svg>`;
   const br=`<div class="hbr">${nr?rb('data-act="streaks"',nr.img,`${nr.at-cur} day${nr.at-cur>1?'s':''}`,ring(cur/nr.at)):rb('data-act="outsheet"','hanu_cheer','Outfits')}</div>`;
   return {tl,bl,br}}
+function islandVolume(){
+ const {sounds,music}=prefs(),on=sounds||music;
+ return `<button class="volumeKey" data-act="islandVolume" aria-label="${on?'Mute island':'Unmute island'}"><svg width="21" height="21" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true"><path fill="currentColor" d="M2 9H6L12 4V20L6 15H2Z"/>${on?'<path d="M16 8Q20 12 16 16M19 5Q25 12 19 19"/>':'<path d="M16 9L22 15M22 9L16 15"/>'}</svg></button>`
+}
 function homeImm(html){
   const t=document.createElement('template');t.innerHTML=html;const kids=[...t.content.children];
   const hdr=kids.find(e=>e.classList.contains('hdr'));
   const H=immHud();
+  hdr?.querySelector(".r")?.insertAdjacentHTML("afterbegin",islandVolume());
   return `<div class="h3d" id="h3d">${FSIM!==null?`<button class="fsimp" data-act="fsim" data-n="">Preview: ${FSIM} days of focus <b>✕</b></button>`:""}</div>
   <div class="immtop ${skyChoice}">${hdr?hdr.outerHTML:''}${(()=>{const sl=immWidgets();return `<div class="icar" id="icar">${sl.map(e=>`<div class="islide">${e}</div>`).join('')}</div>`})()}</div>${H.br}`}
 const HMB='<svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>';
@@ -1988,7 +2136,7 @@ function vMood(){
    <input type="range" min="0" max="4" step="1" value="${mv}" id="mr" aria-label="Mood">
    <div class="mlab"><span>Low</span><span>Okay</span><span>Great</span></div>
    <button class="pb" style="margin-top:14px" data-act="mlog">Tell Hanu</button></div>
-  <div class="sec"><div class="sh"><h3>${isT?'Today':'Day view'}</h3><div class="dnav"><button class="x" data-act="dprev" aria-label="Previous day">${ICO.l}</button><b>${isT?'Today':sel.getDate()+' '+MON[sel.getMonth()].slice(0,3)}</b><button class="x" data-act="dnext" aria-label="Next day" ${isT?'disabled style="opacity:.25"':''}>${ICO.r}</button></div></div>
+  <div class="sec"><div class="sh"><h3>Check-ins</h3><div class="dnav"><button class="x" data-act="dprev" aria-label="Previous day">${ICO.l}</button><b>${isT?'Today':sel.getDate()+' '+MON[sel.getMonth()].slice(0,3)}</b><button class="x" data-act="dnext" aria-label="Next day" ${isT?'disabled style="opacity:.25"':''}>${ICO.r}</button></div></div>
    ${logs.length?logs.map((x,i)=>`<div class="mlog" style="animation:fadeup .3s ${i*.05}s backwards"><img src="${IMG('mood_'+(x.v+1))}" alt=""><div style="flex:1"><b>${MOODS[x.v][0]}</b> <span>· ${x.time}${x.tags&&x.tags.length?' · '+x.tags.map(esc).join(', '):''}</span>${x.why?`<p>${esc(x.why)}</p>`:''}</div>${x.sticker?`<img src="${IMG('st_'+x.sticker)}" style="width:34px;height:34px" alt="">`:''}</div>`).join(''):`<p class="more">No check-ins on this day.</p>`}</div>
   <div class="sec g"><div class="sh"><h3>This week</h3><span class="more">Daily average</span></div>
    ${moodGraph(weekDays(),d=>DOW[d.getDay()])}
@@ -2099,12 +2247,12 @@ function vProfile(){
   const src=stMode==='month'?monthEntries(TODAY.getFullYear(),TODAY.getMonth()):S.entries;
   const c={};src.forEach(e=>c[e.sticker]=(c[e.sticker]||0)+1);
   const rank=Object.entries(c).sort((a,b)=>b[1]-a[1]);const top=rank[0];const nm=k=>[...STICKERS,...islandPrizes].find(s=>s[0]===k)?.[1]||k;
-  return backHdr('Profile')+`
+  return backHdr('Profile')+`<div class="profileOverview">
   <div style="text-align:center;padding:0 20px"><div class="big" style="justify-content:center;font-size:56px">${diya(true)}<span class="cu" data-n="${st}">${st}</span></div><div style="font-weight:700;color:var(--sub)">day streak</div></div>
   <div style="display:flex;gap:10px;align-items:center;margin:14px 20px 0;background:var(--sky);border-radius:22px;padding:8px 14px 8px 6px"><img src="${hImg('hanu_point')}" style="width:76px;height:76px;object-fit:contain" alt=""><div class="bubble" style="flex:1">${st} days in a row! Thank you for writing with me.</div></div>
   <div class="week" style="margin:12px 20px 0;width:auto;border:1px solid var(--line)">${weekDays().map(d=>{const k=dkey(d);return `<div class="${k===dkey(TODAY)?'today':''}">${DOW[d.getDay()]}${diya(days.has(k),'',k)}</div>`}).join('')}</div>
   ${(()=>{const L=stones(),n=L.length;return `<div class="sec" style="padding-bottom:6px"><button class="setut tap" data-act="streaks" data-m="setu"><div class="row">${L.slice(-5).map(x=>`<img src="${stoneImg(x.n)}" alt="">`).join('')}<img class="hn" src="${IMG(actN(dkey(TODAY))?'hanu_carry_stone':'hanu_wait_shore')}" alt=""></div><div class="tx"><b>Akshar Setu</b><span>${n} of ${SETU_GOAL} stones laid · ${SETU_GOAL-n} to Lanka</span><div class="pg"><i style="width:${n/SETU_GOAL*100}%"></i></div></div><i class="go">${ICO.r}</i></button></div>`})()}
-  <div class="sec g"><div class="tiles">
+  </div><div class="sec g"><div class="tiles">
    <div class="tile"><img src="${IMG('ic_calendar')}" alt=""><b class="cu" data-n="${monthEntries(TODAY.getFullYear(),TODAY.getMonth()).length}">0</b><span>Entries this month</span></div>
    <div class="tile"><img src="${IMG('ic_journal')}" alt=""><b class="cu" data-n="${S.entries.length}">0</b><span>All entries</span></div>
    <div class="tile"><img src="${IMG('ic_flame')}" alt=""><b>${best()} days</b><span>Best streak</span></div></div>
@@ -2392,6 +2540,16 @@ document.addEventListener('click',ev=>{
     paintedMeadow=t.dataset.style==='painted';
     localStorage.setItem('hanuMeadowStyle',paintedMeadow?'painted':'original');
     showMeadow()
+  },
+  islandVolume(){
+    const settings=prefs();
+    if(settings.music||settings.sounds){
+      S.lastChannels={sounds:settings.sounds,music:settings.music};
+      settings.sounds=settings.music=false
+    }else Object.assign(settings,S.lastChannels||{sounds:true,music:true});
+    S.explore=settings;save();
+    window.Tree3D?.channels(settings.sounds,settings.music);
+    t.outerHTML=islandVolume()
   },
   visitSpot(){visitSpot=t.dataset.spot;showMeadow()},
   outing(){
