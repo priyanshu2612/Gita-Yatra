@@ -8,12 +8,12 @@ function lake(x,z){return hypot((x+67)/9.3,(z+11)/12.8)}
 function radius(a){return 87+3*cos(4*a)+2*sin(7*a)+1.3*cos(11*a)}
 function shore(x,z){return radius(M.atan2(x,-z))-hypot(x,z)}
 function H(x,z){const y=islandH(x,z)*smooth(max(0,min(1,(hypot(x,z)-9.6)/7)));
- const hill=smooth(max(0,min(1,(17-hypot(x-20,z+15))/10)));
+ const hill=smooth(max(0,min(1,(18.5-hypot(x-20,z+15)+1.55*sin(.43*x+.23*z)+.84*sin(.62*z)-.45*cos(x*.86))/11)));
  const basin=smooth(max(0,min(1,(11-hypot(x+19,z-6))/4)));
  let h=mix(mix(y,9,hill),1,basin)
  const plateau=(x0,z0,r,height)=>{h=mix(h,height,smooth(max(0,min(1,(r+3-hypot(x-x0,z-z0))/3))))}
  plateau(16,18,4.7,1.1);plateau(-16,21,4.6,1.1)
- plateau(31,27,4,5)
+ plateau(31,27,4+.62*sin(x*.87+z*.38),5)
  const ravine=smooth(max(0,min(1,(14-abs(x+31))/6)));
  h=mix(h,1.5,ravine*smooth(max(0,min(1,(11-abs(z-38))/3))))
  h-=ravine*5*smooth(max(0,min(1,(7-abs(z-38))/4)))
@@ -120,8 +120,39 @@ let map=document.createElement('canvas');map.width=map.height=1024;let ctx=map.g
 function shadow(x,z,w,h){ctx.save();ctx.translate(x,z);ctx.rotate(-.55);ctx.scale(w,h);let g=ctx.createRadialGradient(0,0,0,0,0,1);g.addColorStop(0,'#000e');g.addColorStop(.65,'#0009');g.addColorStop(1,'#0000');ctx.fillStyle=g;ctx.fillRect(-1,-1,2,2);ctx.restore()}
 function geo(name){let [v,f,c]=models[name],g=new T.BufferGeometry;g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.setIndex(f);g.computeVertexNormals();g.setAttribute('color',new T.Float32BufferAttribute(c.flatMap(h=>[h>>16,h>>8&255,h&255].map(i=>i/255)),3));return g}
 let trees=[],groups=Array.from({length:5},()=>[])
+// World-space trail map shared by soil, grass, saplings and wildflowers.
+const lanes=[
+ [[3,1],[8,2],[13,1],[18,-3],[20,-8],[20,-12]],
+ [[-1,12],[-7,13],[-12,15],[-17,14],[-19,11],[-19,8]],
+ [[-12,15],[-10,21],[-12,25],[-16,25],[-16,23]],
+ [[-17,14],[-24,14],[-29,17],[-31,22],[-31,31]],
+ [[-31,45],[-31,49],[-27,53],[-19,54],[-9,51],[3,51]],
+ [[-16,25],[-22,26],[-28,24],[-31,24]],
+ [[-2,20],[6,22],[11,24],[15,24],[16,21]],
+ [[15,24],[21,27],[24,31],[28,32],[31,30],[31,27]],
+ [[3,51],[2,59],[-3,66],[-2,74],[0,83]],
+ [[-31,22],[-39,18],[-47,11],[-54,4],[-62,4],[-67,3]]
+]
+const route=document.createElement('canvas');route.width=route.height=1024
+const brush=route.getContext('2d');brush.translate(512,512);brush.scale(5,5)
+brush.strokeStyle='#fff';brush.lineCap='round';brush.lineJoin='round'
+for(const pts of lanes){
+ brush.beginPath();brush.moveTo(...pts[0])
+ for(let i=1;i<pts.length-1;i++){
+  const [x,z]=pts[i],[u,v]=pts[i+1];brush.quadraticCurveTo(x,z,(x+u)/2,(z+v)/2)
+ }
+ brush.lineTo(...pts[pts.length-1])
+ for(let i=10;i>0;i--){brush.lineWidth=1.59+.19*i;brush.globalAlpha=1/i;brush.stroke()}
+}
+const routePixels=brush.getImageData(0,0,1024,1024).data
+const trailMap=new T.CanvasTexture(route);trailMap.flipY=false;uni.trailMap={value:trailMap}
+function pathAt(x,z){return routePixels[4*(floor(512+x*5)+1024*floor(512+z*5))+3]>40}
+// Ground contact and soft canopy shadows on the walking surface.
+for(const [x,z,w,h] of [[20,-15,6,4],[18,-11,2,1.45],[16,18,5,3.9],[-16,21,5,3.9],[-19,6,10,7],[-6,3,1.4,.85],[-31,38,3,8],[31,27,4,3]]){
+ shadow(x,z,w,h);shadow(x+.42*w,z-.35*h,w*1.08,h*.94)
+}
 function trailX(z){return .55-3*sin((z-6)*.118)}
-function onTrail(x,z,width=2){return z>4&&z<59&&abs(x-trailX(z))<width}
+function onTrail(x,z,width=2){return pathAt(x,z)||z>4&&z<59&&abs(x-trailX(z))<width}
 function plant(i,x,z,s){if((abs(x-16)<5&&z>=20&&z<40)||(abs(x+26)<5&&z>-21&&z< -9)||hypot(x-16,z-18)<7||hypot(x+16,z-21)<7||hypot(x-31,z-27)<7||abs(x+31)<5&&z>14&&z<49||hypot(x+67,z-3)<6||hypot(x,z-84)<6||hypot(x+82,z)<10){r();return}if(hypot(x+57,z+11)<7||hypot(x-11,z-4)<6||hypot(x+11,z+3)<6){r();return}if(hypot(x-20,z+15)<10||hypot(x+19,z-6)<10||abs(x+19)<5&&z>10&&z<34){r();return}if((z<0&&abs(x-5)<2.3)||onTrail(x,z,3.4)||abs(x)<9&&z>15&&z<33){r();return}groups[i].push(new T.Matrix4().makeRotationY(r()*6.28).scale(new V(s,s,s)).setPosition(x,H(x,z),z));if(i!=4){trees.push([x,z,s*.34]);shadow(x+2*s,z-1.4*s,4.9*s,2.6*s);shadow(x,z,s,s)}else shadow(x,z,s*1.6,s)}
 const tau=M.PI*2,rad=a=>51+5*cos(4*a)+3*sin(3*a),road=(a,d=0)=>{let x=-(rad(a)+d)*cos(a),z=-(rad(a)+d)*sin(a);return new V(x,H(x,z),z)}
 for(let i=0;i<210;i++){let a=r()*tau,d=(r()<.6?-1:1)*(10+r()*29),p=road(a,d);if(shore(p.x,p.z)<17||lake(p.x,p.z)<1.12||hypot(p.x+26,p.z+29)<10||abs(p.x)<21&&abs(p.z)<21||abs(p.z)<19&&p.x<-35)continue;plant(i%4,p.x,p.z,.55+r()*.7)}
@@ -156,10 +187,12 @@ if(K.g>K.r){
 `+fog,{vertexColors:true})
 const clearingMask=`
 float fb(vec2 v);
+uniform sampler2D trailMap;
 float trail(vec2 p){
   float x=.55-3.*sin((p.y-6.)*.118);
   float side=abs(p.x-x)+.19*sin(p.y*.91)+.35*(fb(p*1.6)-.5);
-  return smoothstep(3.,5.,p.y)*(1.-smoothstep(59.,60.,p.y))*(1.-smoothstep(.95,1.97,side));
+  float lane=texture2D(trailMap,.5+p/204.8).a;
+  return max(smoothstep(.06,.94,lane+.21*(fb(p*1.7)-.5)),smoothstep(3.,5.,p.y)*(1.-smoothstep(59.,60.,p.y))*(1.-smoothstep(.95,1.97,side)));
 }
 float grassCover(vec2 p){
   if(dot(p,p)>144.)return 1.;
