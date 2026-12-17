@@ -2093,8 +2093,8 @@ function gameStep(S,dt,now,cam){
     H.sh.position.set(pos.x,ground+.14,pos.z);H.sh.visible=!S.play.trip&&H.lift<.3;
     if(H.sleeping)face=H.away+Math.PI;else if(S.play.near&&!walking)face=Math.atan2(4.7-pos.x,12.6-pos.z);
     H.rest=clamp((H.rest||0)+dt*(H.sleeping&&H.j<0?1.65:-3),0,1);
-    if(H.act){H.act.timeScale+=((walking&&!flying?(S.observe ? .85 : 1.725):0)-H.act.timeScale)*Math.min(1,dt*8);if(!walking&&H.act.timeScale<.05){H.act.timeScale=0;H.act.time+=(0-H.act.time)*Math.min(1,dt*6)}H.mixer.update(dt)}
-    let d=face-H.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));H.yaw+=d*Math.min(1,dt*(walking?7:2.2));
+    if(H.act){H.act.timeScale+=((walking&&!flying?(S.observe ? .85 : 1.725):0)-H.act.timeScale)*Math.min(1,dt*8);if(!walking&&H.act.timeScale<.05){H.act.timeScale=0;H.act.time+=(0-H.act.time)*(-Math.expm1(-dt*6.32))}H.mixer.update(dt)}
+    let d=face-H.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));H.yaw-=d*Math.expm1(-dt*(walking?7.4:2.24));
     let y=0,sx=1,sy=1,spin=0;
     if(H.j>=0){H.j+=dt;const p=H.j/1.05;
       if(p<.15){const q=p/.15;sy=1-.22*Math.sin(q*Math.PI/2);sx=1+.12*Math.sin(q*Math.PI/2)}
@@ -2356,6 +2356,7 @@ function drawIsland(r,S,lens){
      float distanceZ=planes.x*planes.y/mix(planes.y,planes.x,z);
      float radius=2.2*smoothstep(.19,.74,abs(1.-focus/distanceZ));
      vec3 color=texture2D(sceneColor,v).rgb*2.;
+     if(radius==0.){gl_FragColor=vec4(color*.5,1.);return;}
      for(int i=0;i<10;i++){
       float a=float(i)*2.39996;
       color+=texture2D(sceneColor,v+pixel*radius*sqrt((float(i)+1.)*.1)*vec2(cos(a),sin(a))).rgb;
@@ -2422,20 +2423,179 @@ function islandLens(r,S,H){
  view.lookAt(center);view.updateProjectionMatrix();
  return view
 }
+// The island is cached across mounts. Build its spatial index just once.
+// All bounds are in world space (the island root stays at the origin).
+function islandVisibility(scene){
+  const view=new T.Frustum(),vp=new T.Matrix4(),updates=[];
+  const key=(x,z,size)=>Math.floor(x/size)*65536+Math.floor(z/size);
+  function shared(g){
+    const part=new T.BufferGeometry();
+    for(const name in g.attributes)part.setAttribute(name,g.attributes[name]);
+    return part
+  }
+  // Reorder triangle indices once, sharing the original vertex buffers.
+  // Each tile draws a contiguous range. Include vertices across tile edges.
+  function terrain(mesh){
+    const g=mesh.geometry,p=g.attributes.position,idx=g.index?.array;
+    const size=g.parameters?.width===790?100:24,tiles=new Map();
+    const n=idx?idx.length:p.count,sorted=new Uint32Array(n),point=new T.Vector3();
+    function tileAt(i){
+      const a=idx?idx[i]:i;
+      return key(p.getX(a),p.getZ(a),size)
+    }
+    for(let i=0;i<n;i+=3){
+      const k=tileAt(i);
+      let tile=tiles.get(k);
+      if(!tile)tiles.set(k,tile={count:0,box:new T.Box3()});
+      tile.count+=3;
+    }
+    let start=0;
+    for(const tile of tiles.values()){tile.cursor=start;start+=tile.count}
+    for(let i=0;i<n;i+=3){
+      const tile=tiles.get(tileAt(i));
+      for(let j=i;j<i+3;j++){
+        const a=idx?idx[j]:j;
+        sorted[tile.cursor++]=a;
+        tile.box.expandByPoint(point.fromBufferAttribute(p,a));
+      }
+    }
+    const index=new T.BufferAttribute(sorted,1);
+    for(const {box,count,cursor} of tiles.values()){
+      const part=shared(g);
+      part.setIndex(index);part.setDrawRange(cursor-count,count);
+      box.expandByScalar(size===100?5:1);
+      part.boundingSphere=box.getBoundingSphere(new T.Sphere());
+      const patch=new T.Mesh(part,mesh.material);
+      patch.renderOrder=mesh.renderOrder;patch.frustumCulled=false;
+      scene.add(patch);
+      updates.push(()=>{patch.visible=view.intersectsBox(box)})
+    }
+    scene.remove(mesh)
+  }
+  // Preserve the source matrices for picking and replanting. Compact visible
+  // tiles into a single draw per batch, including the wind anchors.
+  function instances(src){
+    const g=src.geometry,part=shared(g),tiles=new Map();
+    part.setIndex(g.index);
+    const out=new T.InstancedMesh(part,src.material,src.count);
+    out.frustumCulled=false;
+    const streams=[[src.instanceMatrix,out.instanceMatrix]];
+    for(const a in g.attributes){
+      const attr=g.attributes[a];
+      if(attr.isInstancedBufferAttribute){
+        part.setAttribute(a,attr.clone());streams.push([attr,part.attributes[a]])
+      }
+    }
+    if(src.instanceColor){out.instanceColor=src.instanceColor.clone();streams.push([src.instanceColor,out.instanceColor])}
+    for(const [,dest] of streams)dest.setUsage(T.DynamicDrawUsage);
+    if(!g.boundingSphere)g.computeBoundingSphere();
+    const bounds=new T.Box3(),matrix=new T.Matrix4(),sphere=new T.Sphere();
+    let version=-1;
+    scene.add(out);scene.remove(src);
+    updates.push(()=>{
+      let dirty=version!==src.instanceMatrix.version;
+      if(dirty){
+        version=src.instanceMatrix.version;tiles.clear();
+        for(let i=0;i<src.count;i++){
+          src.getMatrixAt(i,matrix);
+          sphere.copy(g.boundingSphere).applyMatrix4(matrix);
+          const k=key(sphere.center.x,sphere.center.z,8);
+          let tile=tiles.get(k);
+          if(!tile)tiles.set(k,tile={ids:[],box:new T.Box3()});
+          tile.ids.push(i);tile.box.union(sphere.getBoundingBox(bounds))
+        }
+        for(const tile of tiles.values())tile.box.expandByScalar(1.5)
+      }
+      for(const tile of tiles.values()){
+        const show=view.intersectsBox(tile.box);
+        if(tile.show!==show){dirty=true;tile.show=show}
+      }
+      if(!dirty)return;
+      for(const [source,dest] of streams){
+        const stride=source.itemSize,a=source.array,b=dest.array;
+        let cursor=0;
+        for(const tile of tiles.values())if(tile.show){
+          for(const id of tile.ids){
+            const first=id*stride;
+            for(let j=0;j<stride;j++)b[cursor++]=a[first+j]
+          }
+        }
+        out.count=cursor/stride;
+        if(cursor){dest.updateRange.count=cursor;dest.needsUpdate=true}
+      }
+      out.visible=out.count>0
+    })
+  }
+  for(const obj of [...scene.children]){
+    if(obj.isInstancedMesh&&obj.count>8)instances(obj);
+    else if(obj.isMesh&&!obj.isInstancedMesh&&!obj.geometry.isInstancedBufferGeometry&&
+      obj.geometry.attributes.position.count>50000)terrain(obj)
+  }
+  // Keep articulated rigs for animation. Submit visible parts together by
+  // shape, with per-instance color instead of a material per feather.
+  const rigs=[],shapes=new Map(),extent=new T.Sphere();
+  for(const root of [...scene.children]){
+    if(!root.userData.islandWildlife)continue;
+    const parts=[];
+    root.traverse(node=>{
+      if(!node.isMesh)return;
+      let shape=shapes.get(node.geometry);
+      if(!shape)shapes.set(node.geometry,shape={capacity:0});
+      shape.capacity++;
+      node.updateMatrix();node.matrixAutoUpdate=false;
+      parts.push({node,shape})
+    });
+    rigs.push({root,parts});scene.remove(root)
+  }
+  const material=new T.MeshStandardMaterial({side:T.DoubleSide});
+  for(const [geometry,shape] of shapes){
+    const mesh=shape.mesh=new T.InstancedMesh(geometry,material,shape.capacity);
+    mesh.frustumCulled=false;mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);
+    mesh.instanceColor=new T.InstancedBufferAttribute(new Float32Array(shape.capacity*3),3);
+    mesh.instanceColor.setUsage(T.DynamicDrawUsage);
+    scene.add(mesh)
+  }
+  updates.push(()=>{
+    for(const {mesh} of shapes.values())mesh.count=0;
+    for(const {root,parts} of rigs){
+      extent.center.copy(root.position);extent.radius=root.scale.x*1.4;
+      if(!root.visible||!view.intersectsSphere(extent))continue;
+      root.updateMatrixWorld(true);
+      for(const {node,shape} of parts){
+        const mesh=shape.mesh;
+        mesh.setMatrixAt(mesh.count,node.matrixWorld);
+        mesh.setColorAt(mesh.count++,node.material.color)
+      }
+    }
+    for(const {mesh} of shapes.values()){
+      mesh.visible=mesh.count>0;
+      if(!mesh.visible)continue;
+      mesh.instanceMatrix.updateRange.count=mesh.count*16;
+      mesh.instanceColor.updateRange.count=mesh.count*3;
+      mesh.instanceMatrix.needsUpdate=mesh.instanceColor.needsUpdate=true
+    }
+  })
+  return camera=>{
+    camera.updateMatrixWorld();
+    view.setFromProjectionMatrix(vp.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
+    for(const update of updates)update()
+  }
+}
+
 function frame(ts){
   const r=R;if(!r)return;
-  if(!r.canvas.isConnected||document.hidden){soundscape.pause();document.getElementById("phone")?.classList.remove("islandMap");takeControl();r.raf=0;return}
+  if(!r.canvas.isConnected||document.hidden){soundscape.pause();document.getElementById("phone")?.classList.remove("islandMap");takeControl();r.last=0;r.raf=0;return}
   r.raf=requestAnimationFrame(frame);
   const open=!!document.querySelector('#layer>:not(.toast),#gold,#game,#fconf'); // hide under sheets/pop-ups (not toasts) so iOS taps reach them
-  r.canvas.style.visibility=open?'hidden':'';if(open||!r.visible){soundscape.pause();takeControl();return}
-  const dt=Math.min(.05,r.last?(ts-r.last)/1000:.016);r.last=ts;const now=ts/1000;const S=r.S;if(!S)return;
+  r.canvas.style.visibility=open?'hidden':'';if(open||!r.visible){r.last=0;soundscape.pause();takeControl();return}
+  const dt=Math.min(.067,r.last?(ts-r.last)/1000:.016);r.last=ts;const now=ts/1000;const S=r.S;if(!S)return;
   observeIsland(r,S,dt);
   const o=r.orb;o.idle+=dt;if(!S.G&&o.idle>3.5&&r.ptr.size===0)o.tTh+=dt*.09;
   // a fling keeps turning and slows down, like a game camera
   if(r.ptr.size===0&&o.vt){o.tTh+=o.vt*dt*60;o.vt*=Math.pow(.04,dt);if(Math.abs(o.vt)<1e-4)o.vt=0}
   if(r.intro){const I=r.intro;I.t+=dt;const p=Math.min(1,I.t/2.8),e=p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2;
     o.th=lerp(I.th,o.tTh,e);o.ph=lerp(I.ph,o.tPh,e);o.r=lerp(I.r,o.tR,e);if(p>=1)r.intro=null}
-  else{o.th+=(o.tTh-o.th)*Math.min(1,dt*7);o.ph+=(o.tPh-o.ph)*Math.min(1,dt*7);o.r+=(o.tR-o.r)*Math.min(1,dt*6)}
+  else{o.th+=(o.tTh-o.th)*(-Math.expm1(-dt*7.4));o.ph+=(o.tPh-o.ph)*(-Math.expm1(-dt*7.4));o.r+=(o.tR-o.r)*(-Math.expm1(-dt*6.32))}
   const actor=S.G?.hanu;
   const tgt=actor?actor.g.position.clone():new T.Vector3(0,2.5,0);
   if(actor)tgt.y=(actor.bridge??actor.deck??S.island.height(tgt.x,tgt.z))+(actor.lift||0)+.83-.34*(actor.rest||0);
@@ -2476,6 +2636,7 @@ function frame(ts){
    for(const tag of S.tags)tag.visible=!overhead&&!S.observe&&!(S.life.cow&&actor&&actor.g.position.distanceTo(S.life.cow.position)<4);
   }
   if(S.island)S.island.update(dt,lens,S.G?.hanu?.g.position);
+  if(S.island){S.island.cull??=islandVisibility(S.island.scene);S.island.cull(lens)}
   if(S.chests)chestStep(S,r,actor,dt);
   soundscape.mix(S,lens);
   drawIsland(r,S,lens);
