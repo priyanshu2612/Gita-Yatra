@@ -900,13 +900,15 @@ const lightingMode=()=>urgeOn()&&Object.hasOwn(skyNames,S.meadowLight)?S.meadowL
 const currentSky=()=>lightingMode()==='auto'?autoLight():lightingMode();
 let visitSpot='';
 const optionsList=[
+ ['sounds','Island sounds','Water, birds, footsteps, wind and bells.'],
+ ['music','Flute music','A gentle melody while you explore.'],
  ['observe','Observation mode','After 15 idle seconds, Hanu explores nearby. Tap to take control.'],
  ['monkeys','Monkey dance','Meet the troupe beside the flower trail.'],
  ['daisies','Move white flowers','Pick a nearby daisy and plant it elsewhere.'],
  ['stones','Place my golden stone','Carry it to Ram Setu after all four activities.'],
  ['flight','Fly with a cape','Drag to steer. Tap Hanu to hover. Use + and − for height.']
 ];
-function prefs(){return {observe:true,monkeys:true,daisies:true,stones:true,flight:false,...S.explore}}
+function prefs(){return {sounds:true,music:true,observe:true,monkeys:true,daisies:true,stones:true,flight:false,...S.explore}}
 function meadowSettings(){
  const flags=prefs();
  return (urgeOn()? `<div class="card" style="margin-bottom:12px"><b>Meadow lighting</b>
@@ -914,7 +916,7 @@ function meadowSettings(){
  `<div class="card outings"><b>Explore the island</b><div class="fsimr"><button data-act="visitSpot" data-spot="temple">Hilltop temple</button><button data-act="visitSpot" data-spot="falls">Waterfall</button><button data-act="visitSpot" data-spot="peacock">Peacock</button></div>
  <div class="fsimr"><button data-act="visitSpot" data-spot="pond">Fish pond</button><button data-act="visitSpot" data-spot="mango">Mango tree</button><button data-act="visitSpot" data-spot="swing">Swing</button></div>
  <div class="fsimr">${flags.monkeys?'<button data-act="visitSpot" data-spot="monkeys">Baby monkeys</button>':''}${Math.max(best(),streak())>=7?'<button data-act="visitSpot" data-spot="cow">Gauri</button>':'<button disabled>Gauri · 7-day streak</button>'}</div>
- <div class="islandTip">${S.mangoes||0} mangoes collected · Pinch to see the whole island. Tap to return.</div></div><div class="card outings"><b>Island adventures</b>${optionsList.map(([k,label,desc])=>`<div class="mrow"><div><b>${label}</b><span>${desc}</span></div><button class="sw ${flags[k]?'on':''}" data-act="outing" data-option="${k}" role="switch" aria-checked="${flags[k]}" aria-label="${label}"><i></i></button></div>`).join('')}</div>`
+ <div class="islandTip">${S.mangoes||0} mangoes collected · Pinch to see the whole island. Tap to return.<br><a href="audio/credits.txt" target="_blank" rel="noopener">Music and sound credits</a></div></div><div class="card outings"><b>Island adventures</b>${optionsList.map(([k,label,desc])=>`<div class="mrow"><div><b>${label}</b><span>${desc}</span></div><button class="sw ${flags[k]?'on':''}" data-act="outing" data-option="${k}" role="switch" aria-checked="${flags[k]}" aria-label="${label}"><i></i></button></div>`).join('')}</div>`
 }
 function showMeadow(){
  if(!S.immersive){S.immersive=true;save()}
@@ -1555,7 +1557,7 @@ async function loadTree3D(){
   const style=paintedMeadow;
   if(!window.THREE)await loadSceneScript('vendor/three.min.js');
   await loadSceneScript(style?'painted-island.js?v=life5':'island.js?v=life5');
-  if(!window.Tree3D)await loadSceneScript('tree3d.js?v=ridge2');
+  if(!window.Tree3D)await loadSceneScript('tree3d.js?v=audio1');
 }
 /* Immersive home: the month's 3D meadow fills the screen behind the Home cards */
 /* focus flowers for the 3D meadow: this month's finished sessions, or a preview of N days (never saved) */
