@@ -276,15 +276,17 @@ p.xz+=layer*(.28*touch.w*exp(-distance(p.xz,touch.xz)*2.)*(p.xz-touch.xz)+.09*wa
 p.y=texture2D(heights,(p.xz+102.)/204.).r;
 p.y+=layer*(.142+.048*sin(p.x*2.1+p.z*1.4)+.017*g)-.014;
 p.x-=layer*layer*(.078*g+.023);p.z+=layer*layer*.034*g;`,`
+float range=length(K.xy-stone.xz);if(range>15.)discard;
+if(n(floor(K.xy*67.))<smoothstep(5.,15.,range))discard;
+float hair=n(K.xy*81.)*.67+.33*n(K.xy*19.);
+if(A>hair*1.15+.11)discard;
 float edge=abs(length(K.xy)-51.-5.*cos(4.*atan(-K.y,-K.x))-3.*sin(3.*atan(-K.y,-K.x)));
 float bank=beach(K.xy);
-float range=length(K.xy-stone.xz);if(range>15.||edge<2.32||bank<9.6||length((K.xy+vec2(67.,11.))/vec2(9.3,12.8))<1.02||length(K.xy+vec2(26.,29.))<9.12)discard;
+if(edge<2.32||bank<9.6||length((K.xy+vec2(67.,11.))/vec2(9.3,12.8))<1.02||length(K.xy+vec2(26.,29.))<9.12)discard;
 float cover=grassCover(K.xy)*(1.-trail(K.xy));
 float density=pow(cover,.68)*smoothstep(2.32,2.69,edge)*smoothstep(9.6,11.6,bank+2.*(fb(K.xy*.7)-.5));
-float hair=n(K.xy*81.)*.67+.33*n(K.xy*19.);
 if(A>density*(hair*1.15+.11))discard;
 if(cover<1. && n(floor(K.xy*43.)+vec2(67.,9.))>sqrt(cover))discard;
-if(n(floor(K.xy*67.))<smoothstep(5.,15.,range))discard;
 float a=fb(K.xy*vec2(.19,.29))+.08*sin(P.x*.48+time*.7+P.z*.75);
 float lit=smoothstep(.15,.83,a+.13*(hair-.5));
 col=mix(vec3(.15,.51,.275),vec3(.895,.955,.387),lit);
@@ -576,7 +578,7 @@ bird.scale.setScalar(skyBird?1.48:1.03)
 bird.userData.wings=wings.map(pair=>pair[0]);bird.userData.head=head;
 return {bird,head,wings,skyBird}}
 for(let i=0;i<29;i++){if(i>=6&&i<12)continue;
-const {bird,head,wings,skyBird}=islandBird(i);S.add(bird)
+const {bird,head,wings,skyBird}=islandBird(i);bird.userData.islandWildlife=true;S.add(bird)
 let a=i*2.4,land=i<6?new V((i%2?1:-1)*(1.2+i*.68),0,10+i*1.35):perches[[15,16,1,2,3,5][i-6]]||new V()
 if(i<6||i>=21){
 let n=i<6?i:i-15,[x,z]=feedingSpots[floor(n/2)]
@@ -585,7 +587,7 @@ land.y=H(land.x,land.z)+.23}
 aviary.push({bird,head,wings,land,skyBird,a,i})}
 let startled=false;
 for(let i=0;i<44;i++){
-let bug=new T.Group(),wings=[];S.add(bug)
+let bug=new T.Group(),wings=[];bug.userData.islandWildlife=true;S.add(bug)
 let color=[0xff941e,0x3acdff,0xffef72,0xff70ac,0xffffff][i%5]
 for(let j of [-1,1]){
 let wing=new T.Group();bug.add(wing);wings.push([wing,j])

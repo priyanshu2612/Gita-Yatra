@@ -848,16 +848,31 @@ input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;bac
 .outings .mrow>div{flex:1}
 .outings .mrow span{display:block;font-size:12px;color:var(--sub);line-height:1.45;margin-top:3px}
 .trailUI{position:absolute;inset:0;z-index:3;pointer-events:none}
-.trailUI button{pointer-events:auto;font:inherit;font-size:13px;font-weight:800;color:#453222;background:#fff9e9;border:2px solid #fff;border-radius:24px;box-shadow:0 3px 10px #26344138;padding:10px 15px;min-height:42px}
-.trailUI .altitude{position:absolute;top:44%;right:12px;display:grid;gap:8px;justify-items:center}
-.trailUI .altitude button{width:44px;height:44px;font-size:23px;padding:0}
-.trailUI .altitude button:last-child{font-size:12px;width:54px}
-#phone:has(.trailUI .task button:nth-child(4)) .hbr{bottom:calc(max(16%,112px) + 52px)}
-.trailUI .task button:first-child:nth-last-child(4),.trailUI .task button:first-child:nth-last-child(4)~button{padding:8px}
+/* Island controls share Hanu's dialogue outline and raised golden trim. */
+.trailUI button,.chestHint{
+  background:linear-gradient(#ffe992,#ffce4e 45%,#ffad32);
+  color:#43280f;border:3px solid #5b3a1e;border-radius:14px;
+  box-shadow:inset 0 2px 0 #fff5be,inset 0 -3px 0 #eb8a24,0 4px 0 #5b3a1e,0 7px 10px #351a0838;
+  text-shadow:0 1px 0 #fff1ad;touch-action:manipulation;
+  transition:translate .09s,box-shadow .09s;
+}
+.trailUI button{pointer-events:auto;font:inherit;font-size:13px;line-height:1.15;font-weight:850;padding:9px 14px 11px;min-height:44px;min-width:44px}
+.trailUI button:active,.chestHint:enabled:active{
+  translate:0 3px;box-shadow:inset 0 2px 3px #d47a21,0 1px 0 #5b3a1e;
+}
+.trailUI button:focus-visible,.chestHint:focus-visible{outline:3px solid #fff8ea;outline-offset:4px}
+.chestHint{display:grid;place-items:center;padding:0}
+.chestHint[hidden]{display:none}
+.chestHint svg path{fill:#fff8ea;stroke:#5b3a1e}
+.trailUI .altitude{position:absolute;top:44%;right:12px;display:grid;gap:11px;justify-items:center}
+.trailUI .altitude button{width:46px;height:46px;font-size:23px;padding:0 0 3px}
+.trailUI .altitude button:last-child{font-size:13px;width:56px}
+#phone:has(.trailUI .task button:nth-child(2)) .hbr{bottom:calc(max(16%,112px) + 60px)}
+.trailUI .task:has(button:nth-child(3)) button{padding-inline:clamp(5px,2vw,10px)}
 #phone.observing :is(.immtop,.hbr,#tabs,.trailUI,.hdlg,.hemo,.chestHint){opacity:0!important;visibility:hidden;transition:opacity .65s,visibility 0s .65s}
 #phone.observing :is(.immtop,.hbr,#tabs,.trailUI,.hdlg,.hemo,.chestHint),#phone.observing :is(.immtop,.hbr,#tabs,.trailUI,.hdlg,.hemo,.chestHint) *{pointer-events:none!important}
-.trailUI .task{position:absolute;bottom:max(16%,112px);left:50%;transform:translateX(-50%);display:flex;gap:6px;white-space:nowrap}
-.trailUI .talk{position:absolute;top:34%;left:50%;transform:translateX(-50%);width:max-content;max-width:78%;padding:12px 16px;background:#fffaeb;color:#57381c;font-size:14px;line-height:1.4;font-weight:700;border-radius:20px;box-shadow:0 3px 10px #25372433}
+.trailUI .task{position:absolute;bottom:max(16%,112px);left:50%;transform:translateX(-50%);display:flex;width:max-content;max-width:calc(100% - 20px);gap:8px;justify-content:center;flex-wrap:wrap;row-gap:12px}
+.trailUI .talk{position:absolute;top:34%;left:50%;transform:translateX(-50%);width:max-content;max-width:78%;padding:12px 16px;background:#fff8ea;color:#3a2614;font-size:14px;line-height:1.4;font-weight:700;border:3px solid #5b3a1e;border-radius:18px;box-shadow:0 4px 0 #5b3a1e,0 10px 18px #0002}
 .trailUI .talk.troupe{padding-left:64px;min-height:60px;display:flex;align-items:center}
 .trailUI .talk.troupe:before{content:"";position:absolute;left:8px;top:50%;transform:translateY(-50%);width:48px;height:48px;border-radius:50%;background:center/cover url(img/monkey-pair.webp)}
 #phone.islandMap :is(.immtop,.trailUI,.hbr){visibility:hidden}
@@ -867,7 +882,7 @@ input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;bac
 .starChart svg{width:100%}.starChart polyline{stroke-dasharray:1;animation:connectStars 3s ease-out}
 @keyframes connectStars{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
 #phone:has(.skywatch) .immtop,#phone:has(.skywatch) .hbr{visibility:hidden}
-.trailUI.skywatch .talk{top:65%;background:none;color:white;font-size:18px;box-shadow:none}
+.trailUI.skywatch .talk{top:65%;border:0;background:none;color:white;font-size:18px;box-shadow:none}
 .islandTip{font-size:12px;line-height:1.5;color:var(--sub);margin-top:12px}
 .trailUI .talk:empty,.trailUI [hidden]{display:none}
 </style>
@@ -1566,8 +1581,8 @@ function loadSceneScript(src){
 async function loadTree3D(){
   const style=paintedMeadow;
   if(!window.THREE)await loadSceneScript('vendor/three.min.js');
-  await loadSceneScript(style?'painted-island.js?v=places3':'island.js?v=places3');
-  if(!window.Tree3D)await loadSceneScript('tree3d.js?v=places4');
+  await loadSceneScript(style?'painted-island.js?v=smooth1':'island.js?v=smooth1');
+  if(!window.Tree3D)await loadSceneScript('tree3d.js?v=smooth1');
 }
 /* Immersive home: the month's 3D meadow fills the screen behind the Home cards */
 /* focus flowers for the 3D meadow: this month's finished sessions, or a preview of N days (never saved) */
