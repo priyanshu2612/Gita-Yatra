@@ -576,7 +576,7 @@ function addChests(S){
  S.chests=[[-6,-8],[3,27],[-50,-13],[34,-39],[57,31],[-19,5.7]].map(([x,z],id)=>{
    while(I.trees.some(([a,b,r])=>Math.hypot(x-a,z-b)<r+2.5))x+=1.2;
    const g=new T.Group(),lid=new T.Group();S.scene.add(g);
-   g.position.set(x,I.height(x,z)+.06,z);g.rotation.y=Math.atan2(-x,-z);
+   g.position.set(x,I.height(x,z)+.06,z);g.rotation.y=id===5?.22:Math.atan2(-x,-z);
    const gold=new T.MeshStandardMaterial({color:0xffbb38,emissive:0x774100,roughness:.42}),
    oak=new T.MeshStandardMaterial({color:0xb45626,emissive:0x411405}),dark=new T.MeshStandardMaterial({color:0x462135});
    function part(parent,m,w,h,d,x,y,z){
@@ -841,24 +841,27 @@ function sacredPlaces(S){
  function column(g,c,x,y,z,a,b,h,n=16){return shape(g,new T.CylinderGeometry(a,b,h,n),c,x,y,z)}
  const temple=group(root,20,9,-15);
  for(let j=0;j<3;j++)box(temple,j===1?stone:ivory,0,.09*j,0,7.2-j*.38,.18,6-j*.38);
+ const trim=group(temple,0,0,0);
  for(const x of [-2.7,2.7])for(const z of [-2,0,2]){
-  column(temple,stone,x,2,z,.215,.25,3.6,8);
-  for(const y of [.43,.8,3.18,3.62])column(temple,y===.8||y===3.18?gold:ivory,x,y,z,.36,.39,.18,8)
+  column(trim,stone,x,2,z,.215,.25,3.6,8);
+  for(const y of [.43,.8,3.18,3.62])column(trim,y===.8||y===3.18?gold:ivory,x,y,z,.36,.39,.18,8)
  }
  box(temple,rose,0,2,-2.2,5.4,3.5,.32);
  for(let i=0;i<4;i++)box(temple,[stone,ivory,rose,gold][i],0,3.78+i*.17,0,7.52-.37*i,.2,6.37-.33*i);
  for(let j=0;j<8;j++){
   const r=3.53-j*.36;
-  column(temple,j%2?0xf4b96b:0xd36032,0,4.62+j*.54,0,r-.64,r,.63,8);
-  column(temple,ivory,0,4.34+j*.54,0,r+.03,r+.04,.12,8)
+  column(trim,j%2?0xf4b96b:0xd36032,0,4.62+j*.54,0,r-.64,r,.63,8);
+  column(trim,ivory,0,4.34+j*.54,0,r+.03,r+.04,.12,8)
  }
- oval(temple,gold,0,9,0,.54,.63,.54);column(temple,gold,0,10,0,.035,.065,2.2);
+ oval(trim,gold,0,9,0,.54,.63,.54);column(temple,gold,0,10,0,.035,.065,2.2);
  const flag=shape(temple,new T.PlaneGeometry(2.1,1,14,2).translate(1.05,0,0),0xff6011,0,10.54,0);flag.material.side=T.DoubleSide;
  const bell=group(temple,0,3.72,2);
  column(bell,gold,0,-.38,0,.038,.038,.76);
  column(bell,gold,0,-1,0,.2,.46,.68);
  column(bell,gold,0,-1.34,0,.46,.55,.11);
  oval(bell,ink,0,-1.48,0,.1,.15,.1);
+ for(const y of [-1.32,-1.21,-.78])column(bell,0xc48524,0,y,0,y===-.78?.29:.488,y===-.78?.31:.51,.035);
+ column(bell,gold,0,-.64,0,.167,.274,.12);
  const smoke=[];
  for(const k of [-1,1]){
   column(temple,gold,k*1.8,.52,1.9,.22,.11,.5);
@@ -894,23 +897,102 @@ function sacredPlaces(S){
  column(bull,gold,0,.625,1.36,.066,.125,.18);
  const lamp=new T.PointLight(0xffb74b,1.55,8);lamp.position.set(0,2.42,1.6);temple.add(lamp);
  const cave=group(root,-19,1,6),random=rng(413);
- for(let i=0;i<=14;i++){
-  const a=i*Math.PI/14,x=5.3*Math.cos(a),y=6.8*Math.sin(a);
-  for(let j=0;j<3;j++){
-   const m=shape(cave,rock,[0x465565,0x697c83,0x546472][j],x,y,-2+j*2,2.4+random(),2.51,2.1);
-   m.rotation.set(random(),random(),random());
-   if(y>4)oval(cave,0x558343,x,y+1.71,-2+j*2,2.25,.69,1.9)
+ const pearlLight=new T.PointLight(0x78cbef,2.4,5.8);pearlLight.position.set(0,2,1);cave.add(pearlLight);
+ const fallback=group(cave,0,0,0);
+ for(const k of [-1,1])shape(fallback,rock,0x565856,k*5,3,0,3,6.8,4);
+ shape(fallback,rock,0x394441,0,5,-3.9,6,6,2);
+ shape(fallback,rock,0x57605c,0,6.6,0,6,1.9,3.6);
+ // Use the same light sources as the characters. Surface grain follows the stone.
+ gltfL().then(()=>new T.GLTFLoader().load('models/highlands.glb?v=2',asset=>{
+  if(S.dead){asset.scene.traverse(m=>{m.geometry?.dispose();m.material?.dispose()});return}
+  for(const mesh of [...asset.scene.children]){
+   const ravine=mesh.name==='Ravine',peak=mesh.name==='Crest',carved=mesh.name==='Sandstone';
+   const parent=peak?root:mesh.name==='Ravine'?cave:temple;
+   parent.add(mesh);
+   const mat=mesh.material;
+   mat.side=T.DoubleSide;
+   if(peak){mat.fog=false;mat.emissive.setHex(S.opts.sky==='night'?0x070d19:0x354d61)}
+   mat.customProgramCacheKey=()=>mesh.name;
+   mat.onBeforeCompile=shader=>{
+    shader.vertexShader='varying vec3 rockP;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nrockP=position;');
+    shader.fragmentShader='varying vec3 rockP;\n'+grain+shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+     ${ravine?`float wet=1.-smoothstep(2.4,4.3,abs(rockP.x));
+     float interior=(1.-smoothstep(.55,4.5,rockP.z))*(1.-smoothstep(5.2,7.2,rockP.y));
+     diffuseColor.rgb*=mix(vec3(1.),vec3(.32,.56,.64),wet*.82+interior*.18);
+     diffuseColor.rgb*=1.-.55*interior;`:''}
+     vec2 q=vec2(rockP.x+.68*rockP.z,rockP.y+.139*rockP.x-.065*rockP.z);
+     float broad=grainAt(q*1.72);
+     float bands=grainAt(q*vec2(3.1,23.)+broad*2.8);
+     float vein=1.-smoothstep(.012,.049,abs(bands-.53));
+     float grit=grainAt(q*95.);
+     diffuseColor.rgb*=1.+${carved?'.35':'1.'}*(.44*(broad-.5)+.29*(bands-.5)+.33*(grit-.5)+vein*.095);
+    `)
+   }
   }
+  fallback.visible=false;trim.visible=false
+ },undefined,e=>console.warn('Highlands unavailable',e)));
+ const grain=`
+ float fleck(vec2 p){vec3 p3=fract(p.xyx*.1031);p3+=dot(p3,p3.yzx+33.33);return fract((p3.x+p3.y)*p3.z);}
+ float grainAt(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(fleck(i),fleck(i+vec2(1,0)),f.x),mix(fleck(i+vec2(0,1)),fleck(i+1.),f.x),f.y);}
+ `;
+ const flow={t:{value:0},light:{value:S.opts.sky==='night'?new T.Vector3(.45,.63,.81):new T.Vector3(1,1,1)}};
+ const water=new T.ShaderMaterial({uniforms:flow,transparent:true,side:T.DoubleSide,depthWrite:false,
+ vertexShader:`varying vec2 v;uniform float t;
+ void main(){
+  v=uv;float u=1.-uv.y;
+  vec3 p=position;
+  p.y=8.25*(1.-u*u)-.03;
+  p.z=2.35+1.5*(1.-exp(-u*6.))+.85*u+.23*sin(p.x*5.)+.052*sin(7.*p.x+t*1.4-u*6.);
+  p.x*=.91+.17*u*u;
+  gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);
+ }`,
+ fragmentShader:grain+`uniform float t;uniform vec3 light;varying vec2 v;
+ void main(){
+  float u=1.-v.y,x=v.x;
+  float drift=x+.007*sin(29.*x-4.*u+t)+.018*u*grainAt(vec2(31.*x,u*9.-t*6.));
+  float veil=grainAt(vec2(11.*x,t*.42));
+  float thread=grainAt(vec2(102.*drift,u*5.-t*4.7));
+  float spray=grainAt(vec2(223.*drift,u*22.-t*16.));
+  float crest=grainAt(vec2(39.*drift,u*15.-t*11.));
+  float edge=smoothstep(.02,.13,min(x,1.-x)+.045*(crest-.5));
+  float mass=veil*.39+thread*.33+.17*spray+.22*crest;
+  float foam=smoothstep(.86,1.,u)+.34*(1.-smoothstep(0.,.19,u));
+  float splits=smoothstep(.008,.062,abs(drift-.34))*.8+.2;
+  splits*=.28+.72*smoothstep(.008,.043,abs(drift-.764));
+  float alpha=edge*clamp(splits*smoothstep(.15,.72,mass)+foam,0.,.98);
+  vec3 c=mix(vec3(.205,.594,.643),vec3(.955,1.,1.),smoothstep(.22,.788,mass+foam*.24));
+  gl_FragColor=vec4(c*light,alpha);
+ }`});
+ const geo=new T.PlaneGeometry(6.5,1,84,38);
+ // Match the curved drop for CPU picking as well as rendering.
+ const xyz=geo.attributes.position;
+ for(let i=0;i<xyz.count;i++){
+  const u=1-geo.attributes.uv.getY(i);
+  xyz.setY(i,8.25*(1-u*u));xyz.setZ(i,2.35+1.5*(1-Math.exp(-u*6))+.85*u)
  }
- const pearlLight=new T.PointLight(0x7bf0fa,1.35,6);pearlLight.position.set(0,2,1);cave.add(pearlLight);
- shape(cave,rock,0x253040,0,2,-4,6,5,1.7);
- const water=new T.ShaderMaterial({uniforms:{t:{value:0}},transparent:true,side:T.DoubleSide,depthWrite:false,
- vertexShader:'varying vec2 v;uniform float t;void main(){v=uv;vec3 p=position;p.z+=.09*sin(p.x*6.+t*2.)+pow(v.y,5.)*.75;gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}',
- fragmentShader:'uniform float t;varying vec2 v;void main(){float x=v.x*47.+.51*sin(v.y*8.+t);float line=.5+.24*sin(x)+.18*sin(2.35*x+v.y*4.+t)+.11*sin(7.*x+v.y*15.+t*5.);line+=.15*sin(v.y*26.+t*5.+sin(x*.61)*3.)+.09*sin(v.y*62.+t*10.+x);float foam=smoothstep(.82,1.,v.y)+1.-smoothstep(.0,.19,v.y);gl_FragColor=vec4(mix(vec3(.17,.74,.83),vec3(.96,1.,1.),line+.35*foam),.39+.41*line+.21*foam);}'});
- const falls=new T.Mesh(new T.PlaneGeometry(6,9,50,10),water);falls.position.set(0,4.45,3.86);cave.add(falls);
- oval(cave,0x3999a5,0,-.02,4.12,4.1,.115,1.52);
+ const falls=new T.Mesh(geo,water);cave.add(falls);
+ const pool=new T.Mesh(new T.PlaneGeometry(10,5.6).rotateX(-Math.PI/2),new T.ShaderMaterial({
+  uniforms:flow,transparent:true,depthWrite:false,
+  vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+  fragmentShader:grain+`uniform float t;uniform vec3 light;varying vec2 v;
+  void main(){
+   vec2 p=v*2.-1.;float n=grainAt(p*8.+t*.39);float r=length(p)+.124*(n-.5);
+   float d=length(vec2(max(0.,abs(p.x)-.44),p.y-.1));
+   float w=grainAt(vec2(p.x*31.,p.y*42.+t*1.21));
+   float froth=1.-smoothstep(.04,.54,d+.27*(w-.5)+.19*(n-.5));
+   float ripple=pow(.5+.5*cos(d*64.-t*5.+n*6.),6.)*.33;
+   vec3 c=mix(vec3(.04,.365,.414),vec3(.34,.788,.706),n);
+   gl_FragColor=vec4(light*mix(c,vec3(.89,1.,.96),min(1.,froth+ripple+.17*w)),1.-smoothstep(.8,.99,r));
+  }`
+ }));
+ pool.position.set(0,.094,4.97);cave.add(pool);
+ const mist=glowTex(216,249,248);S.disp.push(mist);
  const spray=[];
- for(let i=0;i<42;i++)spray.push(oval(cave,0xbcf5ef,random()*6-3,.12,3.75+random()*.7,.23,.15,.25));
+ for(let i=0;i<26;i++){
+  const s=new T.Sprite(new T.SpriteMaterial({map:mist,transparent:true,depthWrite:false,opacity:.28}));
+  s.position.set(random()*5.67-2.84,.25,4.63+random()*.61);
+  s.scale.setScalar(1.2+random()*1.7);cave.add(s);spray.push(s)
+ }
  // Group rigid parts into a single draw per animated joint.
  const lacquer=new T.MeshStandardMaterial({vertexColors:true,roughness:.55});
  function bake(joint){
@@ -1152,9 +1234,13 @@ function landmarkFrame(S,H,t,dt){
  l.neck.rotation.x=.17*Math.cos(t*3.7);
  const inside=Math.abs(p.x+19)<2.65&&p.z<9.7&&p.z>3.5&&!g.flight;
  l.falls.visible=!inside;
- if(inside&&!l.inside){R.orb.tPh=1.13;R.orb.tR=10;R.orb.tTh=.42}
+ if(inside&&!l.inside){R.orb.tPh=1.23;R.orb.tR=9;R.orb.tTh=.22}
  l.inside=inside;
- l.spray.forEach((m,i)=>m.position.y=.12+.21*Math.abs(Math.sin(4*t+i*32)));
+ l.spray.forEach((m,i)=>{
+  const u=(t*.78+i*.618)%1;
+  m.position.y=.12+u*(.8+.55*Math.sin(i*4));
+  m.material.opacity=.36*Math.sin(Math.PI*u);
+ });
  l.ring=Math.max(0,l.ring-dt*.29);l.bell.rotation.z=.55*l.ring*Math.sin(8*t);
  l.smoke.forEach(({puff,k,j})=>{
   const u=(j/12+t*.28)%1;puff.position.set(k*1.8+u*.27*Math.sin(5*u+t),1.33+u*1.96,1.9+.22*u);
@@ -1170,7 +1256,7 @@ function landmarkFrame(S,H,t,dt){
   if(!l.arrived){H.walking=false;l.arrived=true}
   g.buttons('temple',[['Ring bell',()=>chimeTemple(S)],['Nandi',()=>{
     l.bow=1;spawnHearts(S,new T.Vector3(18,11,-11))
-  }],['Ganeshji',l.bless],['View',()=>{H.walking=false;l.lookout=!l.lookout;R.orb.tTh=l.lookout?-1.94:0;R.orb.tPh=l.lookout?1.33:1.46;R.orb.tR=l.lookout?12:18}]]);
+  }],['Ganeshji',l.bless],['View',()=>{H.walking=false;l.lookout=!l.lookout;R.orb.tTh=l.lookout?-1.94:-.14;R.orb.tPh=l.lookout?1.33:1.46;R.orb.tR=l.lookout?12:23}]]);
  }else l.arrived=false;
 }
 
@@ -1990,7 +2076,8 @@ function islandLens(r,S,H){
    ()=>[H.g.position,.87,7.8,o.th,1.24],
 
    ()=>[S.landmarks.peacock.position,1.23,12,0,1.4],
-   ()=>[new T.Vector3(20,9,-12),1.72,18,.12,1.29],
+   ()=>[new T.Vector3(20,9,-12),3.64,23,.12,1.36],
+   ()=>[new T.Vector3(-19,4.7,10),0,23,.145,1.47],
    ()=>[new T.Vector3(-62,0,-11),.1,12,1.51,.48],
    ()=>[L.mango.position,2.22,15,-.68,1.21]
   ];
@@ -2092,7 +2179,7 @@ window.Tree3D={
     if(opts.camR&&!r.camSet){r.camSet=1;Object.assign(r.orb,{r:opts.camR,tR:opts.camR})}
     if(opts.game&&!r.introDone){r.introDone=1;Object.assign(r.orb,opts.shorePreview&&r.S.setu?{th:0,tTh:0,ph:.96,tPh:.96,r:12,tR:12}:{th:.70,tTh:.70,ph:1.15,tPh:1.15,r:16,tR:16})}
     if(opts.visit){
-     const [th,ph,dist]=({monkeys:[Math.PI,1.18,15],pond:[Math.PI/2,.8,13],mango:[0,1.31,15],swing:[.24,1.32,13],cow:[.12,1.28,13],temple:[0,1.46,15]})[opts.visit]||[0,1.46,16];
+     const [th,ph,dist]=({monkeys:[Math.PI,1.18,15],pond:[Math.PI/2,.8,13],mango:[0,1.31,15],swing:[.24,1.32,13],cow:[.12,1.28,13],falls:[.105,1.46,24],temple:[-.14,1.48,23]})[opts.visit]||[0,1.46,16];
      Object.assign(r.orb,{th,tTh:th,ph,tPh:ph,r:dist,tR:dist})
     }
     el.appendChild(r.canvas);
