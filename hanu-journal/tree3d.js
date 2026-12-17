@@ -1204,16 +1204,138 @@ function sacredPlaces(S){
  }
  S.landmarks={ganesh,face,palm,peacock,train,neck,display,bless,dance:0,blessing:0,falls,bull,head,bell,flag,smoke,water,spray,ring:0};
 }
-function chimeTemple(S){
- const l=S.landmarks;l.ring=1;
- const Audio=window.AudioContext||window.webkitAudioContext;
- if(!Audio)return;
- const ctx=chimeTemple.ctx||(chimeTemple.ctx=new Audio());ctx.resume();
- for(const [hz,volume] of [[392,.1],[784,.045],[1053,.026],[1587,.018]]){
-  const o=ctx.createOscillator(),env=ctx.createGain();o.frequency.value=hz;
-  const now=ctx.currentTime;env.gain.setValueAtTime(.0001,now);env.gain.exponentialRampToValueAtTime(volume,now+.014);env.gain.exponentialRampToValueAtTime(.0001,now+4);
-  o.connect(env).connect(ctx.destination);o.start();o.stop(now+4.1)
+// Island soundscape. One context for the page, unlocked by a user gesture.
+const soundscape=(()=>{
+ let ctx,master,fx,music,noise,night,scene,last,step=0,nextBird=0,nextBell=0,nextChirp=0,lastMix=-1,paused=true;
+ const tracks={},clips={};
+ function bus(dest,gain=0){
+  const node=ctx.createGain();node.gain.value=gain;node.connect(dest);return node
  }
+ function channel(key){
+  const pan=ctx.createStereoPanner();pan.connect(fx);
+  return tracks[key]={pan,input:bus(pan)}
+ }
+ function move(key,x,z,volume){
+  const t=ctx.currentTime,c=tracks[key];
+  c.input.gain.setTargetAtTime(volume,t,.19);
+  c.pan.pan.setTargetAtTime(clamp(x/Math.max(1,Math.hypot(x,z)),-.93,.93),t,.12)
+ }
+ function hiss(dest,hz,q,rate=1){
+  const src=ctx.createBufferSource(),filter=ctx.createBiquadFilter();
+  src.buffer=noise;src.loop=true;src.playbackRate.value=rate;
+  filter.type='bandpass';filter.frequency.value=hz;filter.Q.value=q;
+  src.connect(filter).connect(dest);src.start(0,Math.random()*2);return src
+ }
+ function init(){
+  const Audio=window.AudioContext||window.webkitAudioContext;
+  if(!Audio)return;
+  ctx=new Audio();master=bus(ctx.destination);fx=bus(master);music=bus(master);
+  noise=ctx.createBuffer(1,ctx.sampleRate*4,ctx.sampleRate);
+  const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+  for(const [key,hz,q,rate] of [['falls',1150,.46,1],['sea',380,.65,.78],['surf',1700,.72,.86],['wind',820,.63,1.12],['leaves',3700,.85,1.24]])hiss(channel(key).input,hz,q,rate);
+  for(const key of ['bell','leftBird','rightBird','cricket'])channel(key);
+  nextBell=12;nextBird=1;
+ }
+ function load(key){
+  if(clips[key])return;
+  clips[key]=true;
+  fetch('audio/'+key+'.mp3').then(r=>{if(!r.ok)throw Error(r.status);return r.arrayBuffer()})
+   .then(data=>ctx.decodeAudioData(data)).then(buf=>{
+    clips[key]=buf;
+    if(key==='flute'){
+     const src=ctx.createBufferSource();src.buffer=buf;src.loop=true;src.connect(music);src.start()
+    }
+   }).catch(e=>{delete clips[key];console.warn('Island audio',key,e)})
+ }
+ function fade(g,v,seconds=.14){g.gain.setTargetAtTime(v,ctx.currentTime,seconds)}
+ function resume(){
+  const f=scene?.opts.play?.flags;
+  if(!f||document.hidden||!R?.canvas.isConnected||(!f.music&&!f.sounds))return;
+  if(!ctx)init();if(!ctx)return;
+  if(ctx.state!=='running')ctx.resume().catch(()=>{});
+  if(f.music)load('flute');
+  if(f.sounds)load('birds')
+ }
+ function pause(){
+  if(!ctx||paused)return;
+  paused=true;last=null;step=0;fade(master,0,.045);
+  setTimeout(()=>{if(paused&&ctx.state==='running')ctx.suspend().catch(()=>{})},280)
+ }
+ for(const name of ['pointerup','keydown','click'])document.addEventListener(name,resume,true);
+ document.addEventListener('visibilitychange',()=>document.hidden?pause():ctx&&resume());
+ function tone(out,hz,vol,start,length){
+  const osc=ctx.createOscillator(),env=bus(out);
+  osc.frequency.value=hz;env.gain.setValueAtTime(.00001,start);
+  env.gain.exponentialRampToValueAtTime(vol,start+.009);
+  env.gain.exponentialRampToValueAtTime(.00001,start+length);
+  osc.connect(env);osc.start(start);osc.stop(start+length+.02);osc.onended=()=>env.disconnect()
+ }
+ function bell(manual=false){
+  if(!ctx||!scene?.opts.play?.flags.sounds)return;
+  const t=ctx.currentTime;nextBell=t+42+Math.random()*36;
+  for(const [hz,v] of [[392,.086],[784,.034],[1053,.021],[1587,.016]])
+   tone(manual?fx:tracks.bell.input,hz,v,t,4.2)
+ }
+ function foot(x,z,I,H){
+  const edge=I.shore(x,z),r=Math.hypot(x,z);
+  const stone=H.crossing||H.deck!=null||Math.hypot(x-20,z+15)<5||Math.hypot(x+19,z-6)<4||z>1&&z<12&&Math.abs(x-.55+3*Math.sin((z-6)*.118))<1.3;
+  const sand=edge<14||Math.abs(r-51-5*Math.cos(4*Math.atan2(-z,-x))-3*Math.sin(3*Math.atan2(-z,-x)))<2.4;
+  const t=ctx.currentTime,env=bus(fx),dur=stone ? .081:sand ? .21:.14;
+  const src=hiss(env,stone?1150:sand?2450:4350,stone?1.7:.74,.87+Math.random()*.23);
+  env.gain.setValueAtTime(0,t);env.gain.linearRampToValueAtTime(stone ? .24:.118,t+.012);
+  env.gain.exponentialRampToValueAtTime(.0001,t+dur);src.stop(t+dur+.01);src.onended=()=>env.disconnect();
+  tone(fx,stone?178:95,stone ? .063:.034,t,.12)
+ }
+ function mix(S,cam){
+  if(!ctx||!S.play||!S.G?.hanu)return;
+  const f=S.opts.play.flags;
+  if(!f.sounds&&!f.music){pause();return}
+  if(paused){paused=false;fade(master,.8,.42);fade(fx,f.sounds?1:0);fade(music,f.music ? .225:0,.65);if(ctx.state==='suspended')ctx.resume().catch(()=>{})}
+  const t=ctx.currentTime;
+  if(!f.sounds||t-lastMix<.055)return;lastMix=t;
+  const H=S.G.hanu,p=H.g.position,I=S.island;
+  const listener=S.observe?S.observe.audioTarget:p;
+  const {x,z}=listener,y=S.observe?0:H.lift||0;
+  const m=cam.matrixWorld.elements,rightX=m[0],rightZ=m[2];
+  const at=(name,a,b,vol,range)=>{
+   const u=a-x,v=b-z;
+   move(name,u*rightX+v*rightZ,v*rightX-u*rightZ,vol/(1+(u*u+v*v+y*y)/(range*range)))
+  };
+  night=S.opts.sky==='night';
+  at('falls',-19,10,.32,6.8);
+  at('bell',20,-13,.76,19);
+  const shore=Math.max(0,I.shore(x,z)),amp=1/(1+(shore/10)**2+(y/9)**2),wave=.5+.5*Math.sin(t*.96+.36*Math.sin(t*1.4));
+  for(const [name,v] of [['sea',.29+.25*wave],['surf',.034+.113*wave*wave]])move(name,(x*rightX+z*rightZ)*.64,Math.hypot(x,z),amp*v);
+  let d=Infinity,tx=0,tz=0;
+  for(const [a,b] of I.trees){const dist=(a-x)**2+(b-z)**2;if(dist<d){d=dist;tx=a;tz=b}}
+  const breeze=.68+.21*Math.sin(t*.55)+.11*Math.sin(t*1.23);
+  move('wind',rightX*.35,1,.067*breeze);at('leaves',tx,tz,.056*breeze,6);
+  at('leftBird',-5,3,night?0:.71,21);at('rightBird',13,-8,night?0:.64,23);
+  if(!night&&t>nextBird&&clips.birds?.duration){
+   const s=ctx.createBufferSource(),env=bus(tracks[Math.random()<.5?'leftBird':'rightBird'].input);
+   s.buffer=clips.birds;s.playbackRate.value=.88+Math.random()*.21;
+   env.gain.linearRampToValueAtTime(1,t+.27);env.gain.setTargetAtTime(0,t+2.6,.23);
+   s.connect(env);s.start(t,Math.random()*9,4);s.onended=()=>env.disconnect();nextBird=t+6+Math.random()*6
+  }
+  if(night&&t>nextChirp){
+   move('cricket',Math.sin(t*.7),.7,1);
+   const hz=4090+Math.random()*450;
+   for(let i=0;i<4;i++)tone(tracks.cricket.input,hz,.011,t+i*.089,.082);
+   nextChirp=t+.8+Math.random()*1.6
+  }
+  if(t>nextBell)bell();
+  if(last&&!S.play.flight&&!S.life.riding&&H.j<0&&!H.sleeping&&(H.walking||H.crossing)){
+   const stride=Math.hypot(p.x-last.x,p.z-last.z);
+   if(stride<1.6)step+=stride;
+   if(step>.89){foot(p.x,p.z,I,H);step=0}
+  }else step=0;
+  if(!last)last=p.clone();else last.copy(p)
+ }
+ return {mix,pause,bell,mount(S){pause();scene=S;if(ctx)resume()}}
+})();
+function chimeTemple(S){
+ S.landmarks.ring=1;
+ soundscape.bell(true)
 }
 function landmarkFrame(S,H,t,dt){
  const l=S.landmarks,p=H.g.position,g=S.play;
@@ -2089,7 +2211,7 @@ function islandLens(r,S,H){
    a.shot=index;
    if(target===S.landmarks.peacock.position)S.landmarks.display()
   }
-  const look=target.clone();look.y+=h;
+  a.audioTarget=target;const look=target.clone();look.y+=h;
   const angle=theta+(u-2.5)*.069;
   view.clearViewOffset();view.fov=44;
   view.position.setFromSphericalCoords(d-.15*u,phi,angle).add(look);
@@ -2111,10 +2233,10 @@ function islandLens(r,S,H){
 }
 function frame(ts){
   const r=R;if(!r)return;
-  if(!r.canvas.isConnected||document.hidden){document.getElementById("phone")?.classList.remove("islandMap");takeControl();r.raf=0;return}
+  if(!r.canvas.isConnected||document.hidden){soundscape.pause();document.getElementById("phone")?.classList.remove("islandMap");takeControl();r.raf=0;return}
   r.raf=requestAnimationFrame(frame);
   const open=!!document.querySelector('#layer>:not(.toast),#gold,#game,#fconf'); // hide under sheets/pop-ups (not toasts) so iOS taps reach them
-  r.canvas.style.visibility=open?'hidden':'';if(open||!r.visible){takeControl();return}
+  r.canvas.style.visibility=open?'hidden':'';if(open||!r.visible){soundscape.pause();takeControl();return}
   const dt=Math.min(.05,r.last?(ts-r.last)/1000:.016);r.last=ts;const now=ts/1000;const S=r.S;if(!S)return;
   observeIsland(r,S,dt);
   const o=r.orb;o.idle+=dt;if(!S.G&&o.idle>3.5&&r.ptr.size===0)o.tTh+=dt*.09;
@@ -2164,6 +2286,7 @@ function frame(ts){
   }
   if(S.island)S.island.update(dt,lens,S.G?.hanu?.g.position);
   if(S.chests)chestStep(S,r,actor,dt);
+  soundscape.mix(S,lens);
   drawIsland(r,S,lens);
 }
 
@@ -2182,7 +2305,7 @@ window.Tree3D={
      const [th,ph,dist]=({monkeys:[Math.PI,1.18,15],pond:[Math.PI/2,.8,13],mango:[0,1.31,15],swing:[.24,1.32,13],cow:[.12,1.28,13],falls:[.105,1.46,24],temple:[-.14,1.48,23]})[opts.visit]||[0,1.46,16];
      Object.assign(r.orb,{th,tTh:th,ph,tPh:ph,r:dist,tR:dist})
     }
-    el.appendChild(r.canvas);
+    el.appendChild(r.canvas);soundscape.mount(r.S);
     if(opts.game&&!el.querySelector('.t3fx')){const fx=document.createElement('div');fx.className='t3fx';fx.innerHTML='<i></i><i></i><i></i><b></b>';el.appendChild(fx)}
     if(!r.ro){r.ro=new ResizeObserver(resize);}r.ro.disconnect();r.ro.observe(el);resize();
     if(r.io)r.io.disconnect();r.visible=true;
