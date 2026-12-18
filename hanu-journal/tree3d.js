@@ -829,6 +829,121 @@ function waveCape(H,t){
  }
  p.needsUpdate=true;geo.computeVertexNormals()
 }
+// Local coordinates are metres relative to a separate mountain excursion.
+function springVisit(S,el,r){
+ const origin=310, I=S.island, UI=document.createElement('div');
+ UI.className='springNav';
+ UI.textContent='Loading Sanjeevani…';
+ el.parentElement.appendChild(UI);
+ const route=[],island=Object.create(I);
+ let elevation=.58;
+ S.island=island;
+ const nearest=(x,z)=>{
+  let distance=Infinity,p;
+  for(const q of route){
+   if(Math.abs(q.y-elevation)>1.2)continue;
+   const d=(x-q.x)**2+(z-q.z)**2;
+   if(d<distance){distance=d;p=q}
+  }
+  return {p,d:Math.sqrt(distance)}
+ };
+ island.height=(x,z)=>{
+  if(x<99)return I.height(x,z);
+  const {p}=nearest(x,z);
+  if(!p)return .53;
+  let height=0,total=0;
+  for(const q of route){
+   if(Math.abs(q.y-p.y)>1.2)continue;
+   const w=Math.max(0,1-(q.x-p.x)**2-(q.z-p.z)**2);
+   height+=w*q.y;total+=w
+  }
+  return height/total
+ };
+ S.spring={step(pos,x,z){
+  const {p,d}=nearest(x,z);
+  if(!p||Math.abs(island.height(x,z)-island.height(pos.x,pos.z))>.42)return;
+  const k=Math.min(1,.76/(d||1));
+  pos.x=p.x+(x-p.x)*k;pos.z=p.z+(z-p.z)*k;elevation=p.y
+ }};
+ const button=(label,fn)=>{
+  const b=document.createElement('button');b.textContent=label;b.onclick=fn;UI.appendChild(b)
+ };
+ const exit=()=>button('Home',()=>document.querySelector('[data-tab="home"]').click());
+ async function load(){
+  const response=await fetch('models/spring.bin?v=1');
+  if(!response.ok)throw Error('Mountain download failed');
+  let buf=await response.arrayBuffer();
+  if(new Uint8Array(buf)[0]===31)buf=await new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+  if(S.dead)return;
+  const dv=new DataView(buf),len=dv.getUint32(0,true);
+  const [meshes,trees,paths]=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,4,len)));
+  let offset=4+len;
+  const group=new T.Group();group.position.x=origin;S.scene.add(group);
+  for(const [name,hex,n,f] of meshes){
+   const g=new T.BufferGeometry(),a=new Float32Array(n*3);
+   for(let i=0;i<a.length;i++,offset+=2)a[i]=dv.getInt16(offset,true)/400;
+   g.setAttribute('position',new T.BufferAttribute(a,3));
+   const idx=new Uint32Array(buf.slice(offset,offset+12*f));offset+=12*f;
+   g.setIndex(new T.BufferAttribute(idx,1));g.computeVertexNormals();
+   const flow=name==='foam'||name==='fall',pool=name==='pool';
+   const mat=new T.MeshLambertMaterial({color:parseInt(hex,16),side:T.DoubleSide});
+   if(['granite','shale','basalt','turf','trail','sand','cream','olive','fern'].includes(name)){
+    mat.customProgramCacheKey=()=>'springStone';
+    mat.onBeforeCompile=sh=>{
+     sh.vertexShader='varying vec3 slab;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nslab=position;');
+     sh.fragmentShader=`varying vec3 slab;
+      float grain(vec2 p){
+       vec3 v=fract(p.xyx*.1031);v+=dot(v,v.yzx+33.33);return fract((v.x+v.y)*v.z);
+      }
+      float rock(vec2 p){
+       vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+       return mix(mix(grain(i),grain(i+vec2(1,0)),f.x),mix(grain(i+vec2(0,1)),grain(i+1.),f.x),f.y);
+      }\n`+sh.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+       vec2 q=slab.xy+slab.z*vec2(.37,.83);
+       diffuseColor.rgb*=.52+.42*rock(q*2.)+.31*rock(q*13.)+.22*rock(q*83.);
+      `);
+    }
+   }
+   if(flow||pool){
+    mat.transparent=flow;mat.depthWrite=!flow;
+    mat.emissive.setHex(flow?0x567688:0x063b40);
+    mat.customProgramCacheKey=()=>flow?'springFlow':'springPool';
+    mat.onBeforeCompile=sh=>{
+     sh.uniforms.springTime=S.U.time;
+     sh.vertexShader='varying vec3 site;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nsite=position;');
+     sh.fragmentShader='varying vec3 site;uniform float springTime;\n'+sh.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n'+(flow?
+      'float v=sin(site.y*4.+springTime*10.+sin(site.x*17.)*4.);diffuseColor.a=.42+.23*v;diffuseColor.rgb*=1.+.2*v;':
+      'if(site.y<.2 && length((site.xz-vec2(4.,5.))/vec2(11.,11.))>1.)discard;float v=sin(site.x*6.+springTime*1.8+sin(site.z*9.+springTime))*sin(site.z*7.+springTime);diffuseColor.rgb*=.86+.2*v;diffuseColor.rgb+=.28*smoothstep(.8,1.,v);'))
+    }
+   }
+   if(name==='ice'||name==='glow')mat.emissive.copy(mat.color);
+   group.add(new T.Mesh(g,mat));
+   if(n>20000)await new Promise(requestAnimationFrame);
+   if(S.dead)return
+  }
+  for(const type of new Set(trees.map(t=>t[0]))){
+   const list=trees.filter(t=>t[0]===type),o=I.oak(type,list.length);
+   list.forEach(([,x,y,z,k,angle],i)=>o.setMatrixAt(i,new T.Matrix4().makeRotationY(angle).scale(new T.Vector3(k,k,k)).setPosition(x+origin,y,z)));
+   o.frustumCulled=false;S.scene.add(o)
+  }
+  const light=new T.PointLight(0xff9029,2,8);light.position.set(10,2,-6);group.add(light);
+  for(const path of paths)for(const [x,y,z] of path)route.push(new T.Vector3(origin+x,y,z));
+  function go(index,t,th,ph,dist){
+   const H=S.G.hanu;if(!H)return;
+   const p=paths[index][Math.round((paths[index].length-1)*t)];
+   elevation=p[1];H.g.position.set(origin+p[0],p[1],p[2]);H.walking=false;H.input=null;
+   Object.assign(r.orb,{th,tTh:th,ph,tPh:ph,r:dist,tR:dist,vt:0})
+  }
+  UI.replaceChildren();
+  button('Trail',()=>go(0,.045,-.26,1.24,15));
+  button('Falls',()=>go(2,.16,0,1.27,14));
+  button('Bridge',()=>go(0,.85,2.86,1,12));
+  button('Cave',()=>go(2,.76,.18,1.29,9));
+  button('Summit',()=>go(1,.94,2.26,.68,8));
+  exit()
+ }
+ load().catch(e=>{console.warn(e);if(!S.dead){UI.textContent='Mountain unavailable';exit()}})
+}
 function sacredPlaces(S){
  const root=new T.Group();S.scene.add(root);
  const mats=new Map(),ball=new T.SphereGeometry(1,16,12),cube=new T.BoxGeometry(1,1,1),rock=new T.DodecahedronGeometry(1,0);
@@ -1324,7 +1439,7 @@ const soundscape=(()=>{
    move(name,u*rightX+v*rightZ,v*rightX-u*rightZ,vol/(1+(u*u+v*v+y*y)/(range*range)))
   };
   night=S.opts.sky==='night';
-  at('falls',-19,10,.32,6.8);
+  at('falls',S.spring?311:-19,S.spring?3:10,.32,6.8);
   at('bell',20,-13,.76,19);
   const shore=Math.max(0,I.shore(x,z)),amp=1/(1+(shore/10)**2+(y/9)**2),wave=.5+.5*Math.sin(t*.96+.36*Math.sin(t*1.4));
   for(const [name,v] of [['sea',.29+.25*wave],['surf',.034+.113*wave*wave]])move(name,(x*rightX+z*rightZ)*.64,Math.hypot(x,z),amp*v);
@@ -1410,6 +1525,7 @@ function landmarkFrame(S,H,t,dt){
 
 // [approach x, approach z, camera azimuth, elevation from vertical, radius]
 const arrivals={
+ spring:[311,16.2,0,1.26,19],
  lotus:[-26,-18.8,0,.94,12],jetty:[0,83,Math.PI,1.12,15],
  cottage:[16,22,0,1.36,16],bridge:[-31,46,.11,1.19,13],
  breathe:[-19,8,.19,1.25,9],library:[-16,25,0,1.35,16],
@@ -2223,7 +2339,7 @@ function gameStep(S,dt,now,cam){
       const dx=-Math.sin(face),dz=-Math.cos(face),step=dt*(S.observe?1.15:flying?7:3.3)*(H.input?.speed||1);
       face+=Math.PI;
       const I=S.island,x=pos.x+dx*step,z=pos.z+dz*step;
-      if(!flying&&((Math.abs(x+31)<13&&Math.abs(z-38)<6.8&&Math.abs(x+31)>1.04)||
+      if(S.spring)S.spring.step(pos,x,z);else if(!flying&&((Math.abs(x+31)<13&&Math.abs(z-38)<6.8&&Math.abs(x+31)>1.04)||
         (Math.abs(x+19)<7&&z>2&&z<9.45&&(Math.abs(x+19)>2.55||z<3.75))||(Math.abs(x-20)<3.1&&Math.abs(z+17.2)<.4))){
         H.walking=walking=false;
       }else if(flying){
@@ -2460,6 +2576,7 @@ for(const type of ['pointerdown','pointerup','pointercancel','wheel','keydown','
  document.addEventListener(type,takeControl,{capture:true,passive:true});
 window.addEventListener('blur',takeControl);
 function observeIsland(r,S,dt){
+ if(S.spring)return;
  const H=S.G?.hanu,g=S.play;
  if(!H||H.input||!g||S.discover?.mode||S.discover?.cross||S.life.riding||r.orb.tR>26||!S.opts.play.flags.observe||r.ptr.size||H.sleeping||H.crossing||g.phase||g.flight||g.trip||g.returning||g.carry!==null||S.landmarks.inside){
   takeControl();return
@@ -2589,6 +2706,13 @@ function drawIsland(r,S,lens){
  renderer.render(pass,cam)
 }
 function islandLens(r,S,H){
+ if(S.spring){
+  const cam=r.view||(r.view=r.cam.clone());
+  cam.copy(r.cam);cam.fov=68;
+  cam.setViewOffset(r.canvas.width,r.canvas.height,0,-r.canvas.height*.18,r.canvas.width,r.canvas.height);
+  cam.updateProjectionMatrix();S.scene.fog.near=33;S.scene.fog.far=126;
+  return cam
+ }
  const o=r.orb,L=S.life,a=S.observe,view=r.view||(r.view=r.cam.clone());
  if(!H||!L)return r.cam;
  if(S.discover?.mode==='boat'){
@@ -2847,7 +2971,7 @@ function frame(ts){
   const lens=islandLens(r,S,actor);
   if(lens!==r.cam)CAMU.value.copy(lens.position);
   if(S.life){
-   const overhead=o.r>35;
+   const overhead=!S.spring&&o.r>35;
    if(overhead){
     const range=lens.position.length();
     S.scene.fog.near=range+18;S.scene.fog.far=range+98
@@ -2857,7 +2981,7 @@ function frame(ts){
   }
   if(S.island)S.island.update(dt,lens,S.G?.hanu?.g.position);
   if(S.island){S.island.cull??=islandVisibility(S.island.scene);S.island.cull(lens)}
-  if(S.chests)chestStep(S,r,actor,dt);
+  if(!S.spring&&S.chests)chestStep(S,r,actor,dt);
   soundscape.mix(S,lens);
   S.bookFrame?.(lens,now);
   drawIsland(r,S,lens);
@@ -2884,6 +3008,7 @@ window.Tree3D={
      const [th,ph,dist]=arrivals[opts.visit]?.slice(2)||({monkeys:[Math.PI,1.18,15],pond:[Math.PI/2,.8,13],mango:[0,1.31,15],swing:[.24,1.32,13],cow:[.12,1.28,13],falls:[-.4,1.34,16],temple:[-.07,1.35,18],peacock:[.05,1.32,12]})[opts.visit]||[0,1.46,16];
      Object.assign(r.orb,{th,tTh:th,ph,tPh:ph,r:dist,tR:dist})
     }
+    if(opts.visit==='spring')springVisit(r.S,el,r);
     r.S.pendingSport=opts.sport;
     el.appendChild(r.canvas);soundscape.mount(r.S);
     if(opts.game&&!el.querySelector('.t3fx')){const fx=document.createElement('div');fx.className='t3fx';fx.innerHTML='<i></i><i></i><i></i><b></b>';el.appendChild(fx)}
