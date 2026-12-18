@@ -574,7 +574,7 @@ function flowerStep(S,dt,now){const F=S.G&&S.G.flowers;if(!F)return;
 function addChests(S){
  const I=S.island;
  S.hintDelay=6;
- S.chests=[[-6,-8],[3,27],[-50,-13],[34,-39],[57,31],[-19,5.7]].map(([x,z],id)=>{
+ S.chests=[[-6,-8],[3,27],[-50,-13],[38,-16],[57,31],[-19,5.7]].map(([x,z],id)=>{
    while(I.trees.some(([a,b,r])=>Math.hypot(x-a,z-b)<r+2.5))x+=1.2;
    const g=new T.Group(),lid=new T.Group();S.scene.add(g);
    g.position.set(x,I.height(x,z)+.06,z);g.rotation.y=id===5?.22:Math.atan2(-x,-z);
@@ -829,15 +829,13 @@ function waveCape(H,t){
  }
  p.needsUpdate=true;geo.computeVertexNormals()
 }
-// Local coordinates are metres relative to a separate mountain excursion.
-function springVisit(S,el,r){
- const origin=310, I=S.island, UI=document.createElement('div');
- UI.className='springNav';
- UI.textContent='Loading Sanjeevani…';
- el.parentElement.appendChild(UI);
- const route=[],island=Object.create(I);
- let elevation=.58;
+// The northeast trail forks at (45,-23). Keep the route elevation local
+// to this scene so the cached island can also be reused after theme changes.
+function addMountain(S){
+ const origin=51,baseZ=-40,I=S.island,route=[],island=Object.create(I);
+ let elevation=.53;
  S.island=island;
+ const inside=(x,z)=>x>25&&x<75&&z< -23;
  const nearest=(x,z)=>{
   let distance=Infinity,p;
   for(const q of route){
@@ -848,27 +846,34 @@ function springVisit(S,el,r){
   return {p,d:Math.sqrt(distance)}
  };
  island.height=(x,z)=>{
-  if(x<99)return I.height(x,z);
-  const {p}=nearest(x,z);
-  if(!p)return .53;
+  if(!inside(x,z))return I.height(x,z);
+  const {p,d}=nearest(x,z);
+  if(!p||d>1.5)return I.height(x,z);
   let height=0,total=0;
   for(const q of route){
    if(Math.abs(q.y-p.y)>1.2)continue;
    const w=Math.max(0,1-(q.x-p.x)**2-(q.z-p.z)**2);
    height+=w*q.y;total+=w
   }
-  return height/total
+  return total?height/total:p.y
  };
- S.spring={step(pos,x,z){
+ S.mountain={step(pos,x,z){
+  const entering=!inside(pos.x,pos.z);
+  if(entering&&!inside(x,z))return false;
+  // Only the open end of the paving joins the meadow. Never snap a
+  // walker coming from the beach to a switchback above the cave.
+  if(entering){
+   if(Math.abs(x-45)>1||pos.z< -23)return true;
+   elevation=.53;
+  }else if(z>=-23&&Math.abs(x-45)<1.2){
+   elevation=.53;return false
+  }
   const {p,d}=nearest(x,z);
-  if(!p||Math.abs(island.height(x,z)-island.height(pos.x,pos.z))>.42)return;
+  if(!p||d>1.25||Math.abs(island.height(x,z)-island.height(pos.x,pos.z))>.42)return true;
   const k=Math.min(1,.76/(d||1));
-  pos.x=p.x+(x-p.x)*k;pos.z=p.z+(z-p.z)*k;elevation=p.y
+  pos.x=p.x+(x-p.x)*k;pos.z=p.z+(z-p.z)*k;elevation=p.y;
+  return true
  }};
- const button=(label,fn)=>{
-  const b=document.createElement('button');b.textContent=label;b.onclick=fn;UI.appendChild(b)
- };
- const exit=()=>button('Home',()=>document.querySelector('[data-tab="home"]').click());
  async function load(){
   const response=await fetch('models/spring.bin?v=1');
   if(!response.ok)throw Error('Mountain download failed');
@@ -878,10 +883,19 @@ function springVisit(S,el,r){
   const dv=new DataView(buf),len=dv.getUint32(0,true);
   const [meshes,trees,paths]=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,4,len)));
   let offset=4+len;
-  const group=new T.Group();group.position.x=origin;S.scene.add(group);
+  const group=new T.Group();group.position.set(origin,0,baseZ);group.visible=false;S.scene.add(group);
+  const details=new T.Group();group.add(details);
+  const edge=(x,y,z)=>{
+   const blend=smooth(-34,-24,x)*smooth(-60,-53,z)*smooth(0,2,19-z);
+   return blend===1?y:lerp(I.height(origin+x,baseZ+z)-.3,y,blend)
+  };
   for(const [name,hex,n,f] of meshes){
    const g=new T.BufferGeometry(),a=new Float32Array(n*3);
    for(let i=0;i<a.length;i++,offset+=2)a[i]=dv.getInt16(offset,true)/400;
+   // Taper the original standalone terrain at the meadow and coastal edges.
+   for(let i=0;i<a.length;i+=3){
+    a[i+1]=edge(a[i],a[i+1],a[i+2]);
+   }
    g.setAttribute('position',new T.BufferAttribute(a,3));
    const idx=new Uint32Array(buf.slice(offset,offset+12*f));offset+=12*f;
    g.setIndex(new T.BufferAttribute(idx,1));g.computeVertexNormals();
@@ -917,32 +931,21 @@ function springVisit(S,el,r){
     }
    }
    if(name==='ice'||name==='glow')mat.emissive.copy(mat.color);
-   group.add(new T.Mesh(g,mat));
+   const layer=['turf','trail','fall','pool','granite'].includes(name)?group:details;
+   layer.add(new T.Mesh(g,mat));
    if(n>20000)await new Promise(requestAnimationFrame);
    if(S.dead)return
   }
   for(const type of new Set(trees.map(t=>t[0]))){
    const list=trees.filter(t=>t[0]===type),o=I.oak(type,list.length);
-   list.forEach(([,x,y,z,k,angle],i)=>o.setMatrixAt(i,new T.Matrix4().makeRotationY(angle).scale(new T.Vector3(k,k,k)).setPosition(x+origin,y,z)));
-   o.frustumCulled=false;S.scene.add(o)
+   list.forEach(([,x,y,z,k,angle],i)=>o.setMatrixAt(i,new T.Matrix4().makeRotationY(angle).scale(new T.Vector3(k,k,k)).setPosition(x+origin,edge(x,y,z),z+baseZ)));
+   o.position.set(-origin,0,-baseZ);o.frustumCulled=false;group.add(o)
   }
   const light=new T.PointLight(0xff9029,2,8);light.position.set(10,2,-6);group.add(light);
-  for(const path of paths)for(const [x,y,z] of path)route.push(new T.Vector3(origin+x,y,z));
-  function go(index,t,th,ph,dist){
-   const H=S.G.hanu;if(!H)return;
-   const p=paths[index][Math.round((paths[index].length-1)*t)];
-   elevation=p[1];H.g.position.set(origin+p[0],p[1],p[2]);H.walking=false;H.input=null;
-   Object.assign(r.orb,{th,tTh:th,ph,tPh:ph,r:dist,tR:dist,vt:0})
-  }
-  UI.replaceChildren();
-  button('Trail',()=>go(0,.045,-.26,1.24,15));
-  button('Falls',()=>go(2,.16,0,1.27,14));
-  button('Bridge',()=>go(0,.85,2.86,1,12));
-  button('Cave',()=>go(2,.76,.18,1.29,9));
-  button('Summit',()=>go(1,.94,2.26,.68,8));
-  exit()
+  for(const path of paths)for(const [x,y,z] of path)route.push(new T.Vector3(origin+x,y,baseZ+z));
+  Object.assign(S.mountain,{group,details})
  }
- load().catch(e=>{console.warn(e);if(!S.dead){UI.textContent='Mountain unavailable';exit()}})
+ load().catch(e=>{if(!S.dead){console.warn(e);S.opts.play.notify('Mountain trail unavailable. Reload to retry.')}})
 }
 function sacredPlaces(S){
  const root=new T.Group();S.scene.add(root);
@@ -1439,7 +1442,8 @@ const soundscape=(()=>{
    move(name,u*rightX+v*rightZ,v*rightX-u*rightZ,vol/(1+(u*u+v*v+y*y)/(range*range)))
   };
   night=S.opts.sky==='night';
-  at('falls',S.spring?311:-19,S.spring?3:10,.32,6.8);
+  const east=Math.hypot(x-52,z+38)<Math.hypot(x+19,z-10);
+  at('falls',east?52:-19,east?-38:10,.32,6.8);
   at('bell',20,-13,.76,19);
   const shore=Math.max(0,I.shore(x,z)),amp=1/(1+(shore/10)**2+(y/9)**2),wave=.5+.5*Math.sin(t*.96+.36*Math.sin(t*1.4));
   for(const [name,v] of [['sea',.29+.25*wave],['surf',.034+.113*wave*wave]])move(name,(x*rightX+z*rightZ)*.64,Math.hypot(x,z),amp*v);
@@ -1525,7 +1529,7 @@ function landmarkFrame(S,H,t,dt){
 
 // [approach x, approach z, camera azimuth, elevation from vertical, radius]
 const arrivals={
- spring:[311,16.2,0,1.26,19],
+ spring:[45,-20,-.25,1.26,16],
  lotus:[-26,-18.8,0,.94,12],jetty:[0,83,Math.PI,1.12,15],
  cottage:[16,22,0,1.36,16],bridge:[-31,46,.11,1.19,13],
  breathe:[-19,8,.19,1.25,9],library:[-16,25,0,1.35,16],
@@ -2339,7 +2343,7 @@ function gameStep(S,dt,now,cam){
       const dx=-Math.sin(face),dz=-Math.cos(face),step=dt*(S.observe?1.15:flying?7:3.3)*(H.input?.speed||1);
       face+=Math.PI;
       const I=S.island,x=pos.x+dx*step,z=pos.z+dz*step;
-      if(S.spring)S.spring.step(pos,x,z);else if(!flying&&((Math.abs(x+31)<13&&Math.abs(z-38)<6.8&&Math.abs(x+31)>1.04)||
+      if(S.mountain?.step(pos,x,z)){ /* constrained to the mountain paths */ }else if(!flying&&((Math.abs(x+31)<13&&Math.abs(z-38)<6.8&&Math.abs(x+31)>1.04)||
         (Math.abs(x+19)<7&&z>2&&z<9.45&&(Math.abs(x+19)>2.55||z<3.75))||(Math.abs(x-20)<3.1&&Math.abs(z+17.2)<.4))){
         H.walking=walking=false;
       }else if(flying){
@@ -2576,7 +2580,7 @@ for(const type of ['pointerdown','pointerup','pointercancel','wheel','keydown','
  document.addEventListener(type,takeControl,{capture:true,passive:true});
 window.addEventListener('blur',takeControl);
 function observeIsland(r,S,dt){
- if(S.spring)return;
+
  const H=S.G?.hanu,g=S.play;
  if(!H||H.input||!g||S.discover?.mode||S.discover?.cross||S.life.riding||r.orb.tR>26||!S.opts.play.flags.observe||r.ptr.size||H.sleeping||H.crossing||g.phase||g.flight||g.trip||g.returning||g.carry!==null||S.landmarks.inside){
   takeControl();return
@@ -2706,13 +2710,6 @@ function drawIsland(r,S,lens){
  renderer.render(pass,cam)
 }
 function islandLens(r,S,H){
- if(S.spring){
-  const cam=r.view||(r.view=r.cam.clone());
-  cam.copy(r.cam);cam.fov=68;
-  cam.setViewOffset(r.canvas.width,r.canvas.height,0,-r.canvas.height*.18,r.canvas.width,r.canvas.height);
-  cam.updateProjectionMatrix();S.scene.fog.near=33;S.scene.fog.far=126;
-  return cam
- }
  const o=r.orb,L=S.life,a=S.observe,view=r.view||(r.view=r.cam.clone());
  if(!H||!L)return r.cam;
  if(S.discover?.mode==='boat'){
@@ -2968,10 +2965,16 @@ function frame(ts){
     r.cam.position.y=Math.max(r.cam.position.y,S.island.height(r.cam.position.x,r.cam.position.z)+.65);
     r.cam.lookAt(tgt);CAMU.value.copy(r.cam.position);
   }
+  if(S.mountain?.group){
+   const distance=Math.hypot(tgt.x-45,tgt.z+40);
+   S.mountain.group.visible=distance<79||o.r>35;
+   S.mountain.details.visible=distance<50;
+   S.scene.fog.far+=65*(1-smooth(24,58,distance));
+  }
   const lens=islandLens(r,S,actor);
   if(lens!==r.cam)CAMU.value.copy(lens.position);
   if(S.life){
-   const overhead=!S.spring&&o.r>35;
+   const overhead=o.r>35;
    if(overhead){
     const range=lens.position.length();
     S.scene.fog.near=range+18;S.scene.fog.far=range+98
@@ -2981,7 +2984,7 @@ function frame(ts){
   }
   if(S.island)S.island.update(dt,lens,S.G?.hanu?.g.position);
   if(S.island){S.island.cull??=islandVisibility(S.island.scene);S.island.cull(lens)}
-  if(!S.spring&&S.chests)chestStep(S,r,actor,dt);
+  if(S.chests)chestStep(S,r,actor,dt);
   soundscape.mix(S,lens);
   S.bookFrame?.(lens,now);
   drawIsland(r,S,lens);
@@ -3008,7 +3011,7 @@ window.Tree3D={
      const [th,ph,dist]=arrivals[opts.visit]?.slice(2)||({monkeys:[Math.PI,1.18,15],pond:[Math.PI/2,.8,13],mango:[0,1.31,15],swing:[.24,1.32,13],cow:[.12,1.28,13],falls:[-.4,1.34,16],temple:[-.07,1.35,18],peacock:[.05,1.32,12]})[opts.visit]||[0,1.46,16];
      Object.assign(r.orb,{th,tTh:th,ph,tPh:ph,r:dist,tR:dist})
     }
-    if(opts.visit==='spring')springVisit(r.S,el,r);
+    if(opts.game&&!r.S.mountain)addMountain(r.S);
     r.S.pendingSport=opts.sport;
     el.appendChild(r.canvas);soundscape.mount(r.S);
     if(opts.game&&!el.querySelector('.t3fx')){const fx=document.createElement('div');fx.className='t3fx';fx.innerHTML='<i></i><i></i><i></i><b></b>';el.appendChild(fx)}
