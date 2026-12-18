@@ -1281,7 +1281,9 @@ const soundscape=(()=>{
   paused=true;last=null;step=0;fade(master,0,.045);
   setTimeout(()=>{if(paused&&ctx.state==='running')ctx.suspend().catch(()=>{})},280)
  }
- for(const name of ['pointerup','keydown','click'])document.addEventListener(name,resume,true);
+ // iOS Chrome requires the AudioContext resume to happen during the initial
+ // touch gesture. pointerup can arrive after the gesture's activation window.
+ for(const name of ['pointerdown','touchstart','pointerup','keydown','click'])document.addEventListener(name,resume,{capture:true,passive:true});
  document.addEventListener('visibilitychange',()=>document.hidden?pause():ctx&&resume());
  function tone(out,hz,vol,start,length){
   const osc=ctx.createOscillator(),env=bus(out);
@@ -1632,18 +1634,14 @@ function islandPlay(S){
  }
 }
 function plantable(I,x,z){return I.shore(x,z)>10&&I.height(x,z)>-.62&&I.lake(x,z)>1.07&&Math.hypot(x+26,z+29)>9.2&&Math.hypot(x,z)>1}
-// A positive Y on the stick points towards the bottom of the screen.
+// Drag from Hanu to move independently of the camera.
 function playerControls(S,H,hud){
  const g=S.play;
- const panel=document.createElement('div');panel.className='playerPad';
- panel.innerHTML='<div class="moveStick" role="group" aria-label="Move Hanuman" title="Drag to move · WASD or arrow keys"><i></i></div><button class="leapKey" aria-label="Jump" title="Jump · Space"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 11L12 4L19 11M12 4V17M6 21H18"/></svg>Jump</button>';
- hud.appendChild(panel);
- const stick=panel.firstChild,knob=stick.firstChild,jump=panel.lastChild,keys=new Set();
- let pointer=null;
+ const keys=new Set();
+ let dragging=false;
  const blocked=()=>g.reading||S.sport||g.phase||g.trip||S.discover.mode||S.discover.cross||S.life.riding||R.orb.tR>26;
  function steer(x,y){
-  const length=Math.hypot(x,y),scale=1/Math.max(1,length);
-  knob.style.transform='translate('+x*scale*24+'px,'+y*scale*24+'px)';
+  const length=Math.hypot(x,y);
   if(length<.13||blocked()){
    if(H.input)H.walking=false;
    H.input=null;return
@@ -1661,41 +1659,27 @@ function playerControls(S,H,hud){
   takeControl();H.sleeping=false;H.em=null;H.j=0;
   soundscape.note(523)
  }
- jump.onpointerdown=e=>{if(e.button===0)leap()};
- jump.onclick=e=>{if(e.detail===0)leap()};
- function move(e){
-  if(e.pointerId!==pointer)return;
-  const b=stick.getBoundingClientRect();
-  steer((e.clientX-b.left-b.width*.5)/30,(e.clientY-b.top-b.height*.5)/30)
- }
- stick.onpointerdown=e=>{
-  if(pointer!==null||e.button!==0)return;
-  pointer=e.pointerId;stick.setPointerCapture(pointer);move(e)
- };
- stick.onpointermove=move;
  const axes={KeyW:[0,-1],ArrowUp:[0,-1],KeyS:[0,1],ArrowDown:[0,1],KeyA:[-1,0],ArrowLeft:[-1,0],KeyD:[1,0],ArrowRight:[1,0]};
  function keyboard(){
   let x=0,y=0;
   for(const key of keys){x+=axes[key][0];y+=axes[key][1]}
   steer(x,y)
  }
- stick.onpointerup=stick.onpointercancel=stick.onlostpointercapture=e=>{if(e.pointerId===pointer){pointer=null;keyboard()}};
  g.controller={
+  drag(dx,dy){dragging=true;steer(dx/44,dy/44)},
+  release(){if(dragging){dragging=false;keyboard()}},
   key(e){
-   if(e.type==='keyup'){if(keys.delete(e.code)&&pointer===null)keyboard();return}
+   if(e.type==='keyup'){if(keys.delete(e.code)&&!dragging)keyboard();return}
    if(blocked()||e.altKey||e.ctrlKey||e.metaKey||document.hidden||!hud.isConnected||!R.visible||R.canvas.style.visibility==='hidden'||e.target.closest?.('input,textarea,select,[contenteditable=true]'))return;
    if(e.code==='Space'){
-    if(e.target.closest?.('button')&&e.target!==jump&&e.target!==g.bookKey&&e.target.matches(':focus-visible'))return;
+    if(e.target.closest?.('button')&&e.target!==g.bookKey&&e.target.matches(':focus-visible'))return;
     e.preventDefault();if(!e.repeat)leap()
    }else if(axes[e.code]){
-    e.preventDefault();if(!keys.has(e.code)){keys.add(e.code);if(pointer===null)keyboard()}
+    e.preventDefault();if(!keys.has(e.code)){keys.add(e.code);if(!dragging)keyboard()}
    }
   },
-  reset(){pointer=null;keys.clear();steer(0,0)},
-  update(){
-   panel.hidden=!!blocked();jump.hidden=g.flight;
-   if(panel.hidden&&(H.input||keys.size||pointer!==null))this.reset()
-  }
+  reset(){dragging=false;keys.clear();steer(0,0)},
+  update(){if((H.input||keys.size||dragging)&&blocked())this.reset()}
  };
  g.controller.update()
 }
@@ -2412,15 +2396,20 @@ function bindInput(R){
   c.style.touchAction='none';
   const touchAt=e=>{if(!R.S||!R.S.G)return;const g=groundAt(R,e);if(g){R.S.U.touch.value.x=g.x;R.S.U.touch.value.z=g.z;R.S.touching=1}else R.S.touching=0};
   c.addEventListener('pointerdown',e=>{c.setPointerCapture(e.pointerId);R.ptr.set(e.pointerId,{x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY});R.pinchGesture=R.ptr.size>1;R.moved=0;R.tapOK=0;o.idle=0;o.vt=0;R.intro=null;touchAt(e);
-    if(R.ptr.size===2){const [a,b]=[...R.ptr.values()];R.pinch=Math.hypot(a.x-b.x,a.y-b.y)}});
+    if(R.ptr.size===1&&R.S?.G?.hanu&&o.tR<=26)R.ptr.get(e.pointerId).onHanu=hanuNear(R,e);
+    if(R.ptr.size===2){R.S?.play?.controller?.release();const [a,b]=[...R.ptr.values()];R.pinch=Math.hypot(a.x-b.x,a.y-b.y)}});
   c.addEventListener('pointermove',e=>{const p=R.ptr.get(e.pointerId);
     if(!p){hover(R,e);if(e.pointerType==='mouse')touchAt(e);return}
     if(R.ptr.size===1)touchAt(e);
     const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;p.lt=performance.now();R.moved+=Math.abs(dx)+Math.abs(dy);o.idle=0;
     if(R.ptr.size===1){
+      if(p.onHanu&&!R.pinchGesture&&R.S?.play?.controller){
+        if(R.moved>=8)R.S.play.controller.drag(p.x-p.sx,p.y-p.sy);
+        return
+      }
       o.tTh-=dx*.0085;o.vt=R.S?.G?0:-dx*.0085;o.tPh=clamp(o.tPh-dy*.006,.42,1.42)}
     else if(R.ptr.size===2){if(R.S?.G?.hanu)R.S.G.hanu.walking=false;const [a,b]=[...R.ptr.values()];const d=Math.hypot(a.x-b.x,a.y-b.y);if(R.pinch){o.tR=clamp(o.tR*Math.pow(R.pinch/d,1.65),6.5,R.S&&R.S.G?156:17)}R.pinch=d}});
-  const up=e=>{const p=R.ptr.get(e.pointerId);R.ptr.delete(e.pointerId);if(R.ptr.size<2)R.pinch=0;if(!R.ptr.size&&R.S&&e.pointerType!=='mouse')R.S.touching=0;
+  const up=e=>{const p=R.ptr.get(e.pointerId);if(p?.onHanu)R.S?.play?.controller?.release();R.ptr.delete(e.pointerId);if(R.ptr.size<2)R.pinch=0;if(!R.ptr.size&&R.S&&e.pointerType!=='mouse')R.S.touching=0;
     if(p&&performance.now()-(p.lt||0)>90)o.vt=0;
     if(p&&o.tR>26&&R.moved<8&&!R.pinchGesture){o.tR=16;return}
     if(p&&!R.S?.discover?.mode&&!R.S?.life?.riding&&e.pointerId!==wakePointer&&!R.pinchGesture&&R.moved<8&&R.ptr.size===0){R.tapOK=1;
@@ -2441,7 +2430,7 @@ function bindInput(R){
   // open a note on the click that follows the tap, not on pointerup: a sheet opened on pointerup
   // would catch that click on its backdrop and close at once
   c.addEventListener('click',e=>{if(R.tapOK){R.tapOK=0;if(!R.S?.life?.riding)tap(R,e)}});
-  c.addEventListener('pointerup',up);c.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'&&R.S)R.S.touching=0});c.addEventListener('pointercancel',e=>{R.ptr.delete(e.pointerId);R.pinch=0});
+  c.addEventListener('pointerup',up);c.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'&&R.S)R.S.touching=0});c.addEventListener('pointercancel',e=>{R.S?.play?.controller?.release();R.ptr.delete(e.pointerId);R.pinch=0});
   c.addEventListener('wheel',e=>{e.preventDefault();o.idle=0;o.tR=clamp(o.tR*Math.exp(e.deltaY*.0012),6.5,R.S&&R.S.G?156:17)},{passive:false});
 }
 const ray=new T.Raycaster(),ndc=new T.Vector2();ray.params.Line.threshold=.01;ray.params.Points.threshold=.01; // note strings and pollen must not catch taps
