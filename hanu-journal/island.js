@@ -659,4 +659,4 @@ function update(dt,camera,hanu){
 
   wildlife(elapsed,hanu||camera.position,dt)
 }
-return cached={daisySites,resetDaisies,moveDaisy,scene:S,update,uni,beds,islandBird,trees:[[0,0,.94],...trees],height:H,shore,lake,oak:()=>{const material=wood.clone();material.uniforms=uni;return new T.InstancedMesh(geo("Oak"),material,1)}}}})();
+return cached={daisySites,resetDaisies,moveDaisy,scene:S,update,uni,beds,islandBird,trees:[[0,0,.94],...trees],height:H,shore,lake,oak:(type="Oak",count=1)=>{const material=wood.clone();material.uniforms=uni;return new T.InstancedMesh(geo(type),material,count)}}}})();

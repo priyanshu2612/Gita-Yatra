@@ -195,6 +195,9 @@ textarea.fld.tall{min-height:220px}
 .immtop.night h2{color:white}.immtop.night .islide{background:#f3f6ffbf}
 .icar{display:flex;align-items:flex-start;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 20px 22px;scrollbar-width:none;touch-action:pan-x}
 .icar::-webkit-scrollbar{display:none}
+.springNav{position:absolute;top:110px;left:0;right:0;display:flex;justify-content:center;gap:4px;z-index:12;color:#432608;font-weight:800}
+.springNav button{font:inherit;font-size:13px;padding:9px 7px;border:2px solid #633719;border-radius:14px;box-shadow:0 3px #633719;background:linear-gradient(#fff3bc,#ffc35b);color:inherit}
+:has(>.springNav)>.immtop .icar{display:none}
 .islide{flex:0 0 84%;scroll-snap-align:center;height:134px;overflow:hidden;border-radius:26px;background:#ffffff42;-webkit-backdrop-filter:blur(16px) saturate(1.5);backdrop-filter:blur(16px) saturate(1.5);border:1px solid #ffffff8c;box-shadow:inset 0 1px 0 #ffffffb0}
 .iw{height:100%;display:flex;flex-direction:column;padding:12px 14px 12px}
 .iwh{display:flex;align-items:center;gap:8px;height:28px;margin-bottom:8px}
@@ -1148,7 +1151,7 @@ let skyChoice=autoLight(),delivery=null;
 const lightingMode=()=>urgeOn()&&Object.hasOwn(skyNames,S.meadowLight)?S.meadowLight:'auto';
 const currentSky=()=>lightingMode()==='auto'?autoLight():lightingMode();
 let pendingSport='';
-let visitSpot='';
+let visitSpot=new URLSearchParams(location.search).has('sanjeevani')?'spring':'';
 const optionsList=[
  ['sounds','Island sounds','Water, birds, footsteps, wind and bells.'],
  ['music','Flute music','A gentle melody while you explore.'],
@@ -1163,7 +1166,7 @@ function meadowSettings(){
  const flags=prefs();
  return (urgeOn()? `<div class="card" style="margin-bottom:12px"><b>Meadow lighting</b>
  <div class="fsimr">${Object.entries({auto:'Auto',...skyNames}).map(([k,v])=>`<button data-act="skyset" data-sky="${k}" aria-pressed="${lightingMode()===k}" class="${lightingMode()===k?'on':''}">${v}</button>`).join('')}</div></div>`:'')+
- `<details class="card sportsMenu"><summary>Island games</summary><div>${(window.IslandGames?.sports||[]).map(([key,name,icon])=>`<button data-act="startSport" data-sport="${key}"><span aria-hidden="true">${icon}</span>${name}<small>Best · ${Number(S.discoveries?.records?.[key])||0}</small></button>`).join('')}</div></details><div class="card outings"><b>Explore the island</b><div class="destinations"><div class="fsimr"><button data-act="visitSpot" data-spot="temple">Hilltop temple</button><button data-act="visitSpot" data-spot="falls">Waterfall</button><button data-act="visitSpot" data-spot="peacock">Peacock</button></div>
+ `<details class="card sportsMenu"><summary>Island games</summary><div>${(window.IslandGames?.sports||[]).map(([key,name,icon])=>`<button data-act="startSport" data-sport="${key}"><span aria-hidden="true">${icon}</span>${name}<small>Best · ${Number(S.discoveries?.records?.[key])||0}</small></button>`).join('')}</div></details><div class="card outings"><b>Explore the island</b><div class="destinations"><div class="fsimr"><button data-act="visitSpot" data-spot="spring">Sanjeevani Mountain &amp; Waterfall</button></div><div class="fsimr"><button data-act="visitSpot" data-spot="temple">Hilltop temple</button><button data-act="visitSpot" data-spot="falls">Waterfall</button><button data-act="visitSpot" data-spot="peacock">Peacock</button></div>
  <div class="fsimr"><button data-act="visitSpot" data-spot="pond">Fish pond</button><button data-act="visitSpot" data-spot="mango">Mango tree</button><button data-act="visitSpot" data-spot="swing">Swing</button></div>
  <div class="fsimr">${flags.monkeys?'<button data-act="visitSpot" data-spot="monkeys">Baby monkeys</button>':''}${Math.max(best(),streak())>=7?'<button data-act="visitSpot" data-spot="cow">Gauri</button>':'<button disabled>Gauri · 7-day streak</button>'}</div>
  </div><details class="islandPlaces"><summary>More places to discover</summary><div>${Object.entries({lotus:'Lotus garden',jetty:'Boat jetty',cottage:'Hanu’s cottage',bridge:'Hanging bridge',breathe:'Meditation cave',library:'Ancient library',stars:'Stargazing hill',bamboo:'Bamboo forest',ghat:'Prayer ghat',shells:'Seashell beach'}).map(([id,name])=>`<button data-act="visitSpot" data-spot="${id}">${name}</button>`).join('')}</div></details>
@@ -1809,8 +1812,8 @@ function loadSceneScript(src){
 async function loadTree3D(){
   const style=paintedMeadow;
   if(!window.THREE)await loadSceneScript('vendor/three.min.js');
-  await loadSceneScript(style?'painted-island.js?v=valley3':'island.js?v=craft2');
-  if(!window.Tree3D)await loadSceneScript('tree3d.js?v=gestures1');
+  await loadSceneScript(style?'painted-island.js?v=spring1':'island.js?v=spring1');
+  if(!window.Tree3D)await loadSceneScript('tree3d.js?v=spring1');
 }
 /* Immersive home: the month's 3D meadow fills the screen behind the Home cards */
 /* focus flowers for the 3D meadow: this month's finished sessions, or a preview of N days (never saved) */
