@@ -641,7 +641,7 @@ function chestStep(S,r,H,dt){
 }
 function openChest(S,c){
  if(!c||c.open||S.near!==c)return;
- c.open=true;S.G.hanu.walking=false;S.hintDelay=16;
+ c.open=true;window.IslandBook?.mark(S,'treasure');S.G.hanu.walking=false;S.hintDelay=16;
  spawnSparks(S,c.g.position.clone().add(new T.Vector3(0,1,0)),0xffcb42,24);
  S.opts.onChest(c.id)
 }
@@ -729,7 +729,7 @@ function setuStep(S,H,x,z,step,dz){
   const start=path[0],p=H.g.position;
   if(!H.crossing){
     if(z>start.z||Math.abs(x-start.x)>1.55||dz>=0)return false;
-    H.crossing={i:0,to:0,t:0};
+    H.crossing={i:0,to:0,t:0};window.IslandBook?.mark(S,'setu');
   }
   const c=H.crossing;
   if(c.i===c.to){
@@ -1101,8 +1101,8 @@ function sacredPlaces(S){
  for(let j=-3;j<=3;j++)oval(peacock,gold,.303*Math.sin(j*.43),.849,.18+.242*Math.cos(j*.43),.034,.04,.038);
  oval(neck,0xff882b,0,.094,.501,.088,.039,.088);
  [train,neck,peacock].forEach(bake);
- const bless=()=>{S.landmarks.blessing=2.6;spawnHearts(S,new T.Vector3(21.4,11.6,-13.6));S.opts.play.notify('Ganeshji blesses your journey.')};
- const display=()=>{S.landmarks.dance=6};
+ const bless=()=>{S.landmarks.blessing=2.6;window.IslandBook?.mark(S,'ganesh');spawnHearts(S,new T.Vector3(21.4,11.6,-13.6));S.opts.play.notify('Ganeshji blesses your journey.')};
+ const display=()=>{S.landmarks.dance=6;window.IslandBook?.mark(S,'peacock');};
  const I=S.island,land=(x,z)=>group(root,x,I.height(x,z),z);
  const life=S.life={feed:0,shake:0,riding:false,school:[],fruit:[],legs:[],crumbs:[]};
  function shade(obj,w,d){
@@ -1358,7 +1358,7 @@ const soundscape=(()=>{
  return {mix,pause,bell,note,channels(sounds,music){if(!scene?.opts.play)return;pause();Object.assign(scene.opts.play.flags,{sounds,music});resume()},mount(S){pause();scene=S;if(ctx)resume()}}
 })();
 function chimeTemple(S){
- S.landmarks.ring=1;
+ S.landmarks.ring=1;window.IslandBook?.mark(S,'temple');
  soundscape.bell(true)
 }
 function landmarkFrame(S,H,t,dt){
@@ -1380,7 +1380,7 @@ function landmarkFrame(S,H,t,dt){
  l.neck.rotation.x=.17*Math.cos(t*3.7);
  const inside=Math.abs(p.x+19)<2.65&&p.z<9.7&&p.z>3.5&&!g.flight;
  l.falls.visible=!inside;
- if(inside&&!l.inside){R.orb.tPh=1.23;R.orb.tR=9;R.orb.tTh=.22}
+ if(inside&&!l.inside){window.IslandBook?.mark(S,'falls');R.orb.tPh=1.23;R.orb.tR=9;R.orb.tTh=.22}
  l.inside=inside;
  l.spray.forEach((m,i)=>{
   const u=(t*.78+i*.618)%1;
@@ -1401,7 +1401,7 @@ function landmarkFrame(S,H,t,dt){
  if(Math.hypot(p.x-20,p.z+12)<7){
   if(!l.arrived){H.walking=false;l.arrived=true}
   g.buttons('temple',[['Ring bell',()=>chimeTemple(S)],['Nandi',()=>{
-    l.bow=1;spawnHearts(S,new T.Vector3(18,11,-11))
+    l.bow=1;window.IslandBook?.mark(S,'nandi');spawnHearts(S,new T.Vector3(18,11,-11))
   }],['Ganeshji',l.bless],['View',()=>{H.walking=false;l.lookout=!l.lookout;R.orb.tTh=l.lookout?-1.94:-.14;R.orb.tPh=l.lookout?1.33:1.46;R.orb.tR=l.lookout?12:23}]]);
  }else l.arrived=false;
 }
@@ -1486,7 +1486,7 @@ function discover(S){
   D.hang();D.ready=true
  },undefined,()=>{if(!S.dead)a.notify('Island scenery could not load. Reopen this destination to retry.')}));
 }
-function floatLamp(S){
+function floatLamp(S){window.IslandBook?.mark(S,'ghat');
  const d=S.discover,g=new T.Group();d.group.add(g);
  const bowl=new T.Mesh(new T.CylinderGeometry(.22,.1,.115,20),new T.MeshStandardMaterial({color:0xd55c23}));
  const flame=new T.Mesh(new T.SphereGeometry(.083,10,8),new T.MeshBasicMaterial({color:0xffe98a}));
@@ -1538,7 +1538,7 @@ function placeFrame(S,H,t,dt){
    }]],'Island cruise · '+Math.floor(angle/TAU*100)%100+'%')
   }
   if(D.mode==='breath'){
-   if(D.age>=40){stop();a.notify('Four peaceful breaths. Jai Shri Ram!');return false}
+   if(D.age>=40){window.IslandBook?.mark(S,'breathe');stop();a.notify('Four peaceful breaths. Jai Shri Ram!');return false}
    const u=D.age%10;
    H.g.scale.multiplyScalar(1+.064*(u<4?u/4:(10-u)/6));
    return ui('breathing',[['Finish',stop]],(u<4?'Breathe in · '+Math.ceil(4-u):'Breathe out · '+Math.ceil(10-u))+'   ·   '+(1+Math.floor(D.age/10))+'/4')
@@ -1573,14 +1573,14 @@ function placeFrame(S,H,t,dt){
    spawnHearts(S,D.offering.position.clone())
   }]],(data.flowers||0)+' held · '+(data.offerings||0)+' offered')
  }
- if(dist(0,84)<5)return ui('boat',[['Set sail',()=>{begin('boat');o.tR=14;o.tPh=1.15}]]);
+ if(dist(0,84)<5)return ui('boat',[['Set sail',()=>{begin('boat');window.IslandBook?.mark(S,'jetty');o.tR=14;o.tPh=1.15}]]);
  if(dist(16,21)<4.7){
   const badges=a.badges,idx=badges.findIndex(b=>b[0]===data.art);
-  return ui('decorate'+idx,[['Hang sticker',()=>{if(!badges.length)return;data.art=badges[(idx+1)%badges.length][0];D.hang();save()}],['Remove',()=>{data.art=null;D.hang();save()}]],badges[idx]?.[1]||'Decorate with your earned stickers')
+  return ui('decorate'+idx,[['Hang sticker',()=>{if(!badges.length)return;data.art=badges[(idx+1)%badges.length][0];window.IslandBook?.mark(S,'cottage');D.hang();save()}],['Remove',()=>{data.art=null;D.hang();save()}]],badges[idx]?.[1]||'Decorate with your earned stickers')
  }
- if(dist(-16,24)<4.7)return ui('library',[['Read a verse',()=>begin('read')]]);
+ if(dist(-16,24)<4.7)return ui('library',[['Read a verse',()=>{begin('read');window.IslandBook?.mark(S,'library')}]]);
  if(dist(-19,8)<1.97&&p.z<9.65)return ui('breath',[['Guided breathing',()=>begin('breath')]]);
- if(dist(31,27)<5)return ui('stars',[['Stargaze',()=>{D.sky=0;begin('stars')}]]);
+ if(dist(31,27)<5)return ui('stars',[['Stargaze',()=>{D.sky=0;begin('stars');window.IslandBook?.mark(S,'stars');}]]);
  if(dist(-67,2)<4.9)return ui('ghat',[['Float diya',()=>{if(D.lamps.length<14)floatLamp(S)}]]);
  if(dist(-82,0)<10){
   const f=D.shells.filter(f=>f.visible).sort((a,b)=>a.position.distanceTo(p)-b.position.distanceTo(p))[0];
@@ -1608,6 +1608,7 @@ function islandPlay(S){
    }
    return S.extraTeam
  };
+ window.IslandBook?.build(T,S,gltfL);
  discover(S);
  sacredPlaces(S);
  const a=S.opts.play,flags=a.flags,I=S.island;
@@ -1639,7 +1640,7 @@ function playerControls(S,H,hud){
  hud.appendChild(panel);
  const stick=panel.firstChild,knob=stick.firstChild,jump=panel.lastChild,keys=new Set();
  let pointer=null;
- const blocked=()=>S.sport||g.phase||g.trip||S.discover.mode||S.discover.cross||S.life.riding||R.orb.tR>26;
+ const blocked=()=>g.reading||S.sport||g.phase||g.trip||S.discover.mode||S.discover.cross||S.life.riding||R.orb.tR>26;
  function steer(x,y){
   const length=Math.hypot(x,y),scale=1/Math.max(1,length);
   knob.style.transform='translate('+x*scale*24+'px,'+y*scale*24+'px)';
@@ -1684,7 +1685,7 @@ function playerControls(S,H,hud){
    if(e.type==='keyup'){if(keys.delete(e.code)&&pointer===null)keyboard();return}
    if(blocked()||e.altKey||e.ctrlKey||e.metaKey||document.hidden||!hud.isConnected||!R.visible||R.canvas.style.visibility==='hidden'||e.target.closest?.('input,textarea,select,[contenteditable=true]'))return;
    if(e.code==='Space'){
-    if(e.target.closest?.('button')&&e.target!==jump&&e.target.matches(':focus-visible'))return;
+    if(e.target.closest?.('button')&&e.target!==jump&&e.target!==g.bookKey&&e.target.matches(':focus-visible'))return;
     e.preventDefault();if(!e.repeat)leap()
    }else if(axes[e.code]){
     e.preventDefault();if(!keys.has(e.code)){keys.add(e.code);if(pointer===null)keyboard()}
@@ -1700,7 +1701,7 @@ function playerControls(S,H,hud){
 }
 
 function outingHUD(S,H,host){
- const g=S.play,a=S.opts.play;
+ const g=S.play,a=S.opts.play;g.reading=null;
  const hud=document.createElement('div');hud.className='trailUI';
  hud.innerHTML='<div class="talk" role="status"></div><div class="task"></div><div class="altitude" hidden></div>';
  host.appendChild(hud);playerControls(S,H,hud);g.hud=hud;g.site=null;g.task=hud.querySelector('.task');g.talk=hud.querySelector('.talk');g.controls=hud.querySelector('.altitude');g.last='';
@@ -1756,7 +1757,7 @@ function pickWhite(S,H,id){
 function plantWhite(S,H,x,z){
  const g=S.play,I=S.island;
  if(!plantable(I,x,z)){S.opts.play.notify('Choose dry ground on the island.');return}
- I.moveDaisy(g.carry,x,z);S.opts.play.plant(g.carry,x,z);
+ I.moveDaisy(g.carry,x,z);window.IslandBook?.mark(S,'daisy');S.opts.play.plant(g.carry,x,z);
  g.carry=null;g.bloom.visible=false;H.walking=false;
  spawnSparks(S,new T.Vector3(x,I.height(x,z)+.3,z),0xffec8f,12)
 }
@@ -1770,7 +1771,7 @@ function outingTap(S,ray){
  if(!g.phase&&Math.hypot(H.g.position.x-20,H.g.position.z+12)<8){
    if(ray.intersectObject(S.landmarks.ganesh,true).length){S.landmarks.bless();return true}
    if(ray.intersectObject(S.landmarks.bell,true).length){chimeTemple(S);return true}
-   if(ray.intersectObject(S.landmarks.bull,true).length){S.landmarks.bow=1;spawnHearts(S,new T.Vector3(18,11,-11));return true}
+   if(ray.intersectObject(S.landmarks.bull,true).length){S.landmarks.bow=1;window.IslandBook?.mark(S,'nandi');spawnHearts(S,new T.Vector3(18,11,-11));return true}
  }
  if(g.phase==='pick'&&ray.intersectObject(g.pile,true).length){handleStone(S,H,'pick');return true}
  if(g.phase||!S.opts.play.flags.daisies)return false;
@@ -1853,18 +1854,18 @@ function islandLife(S,H,t,dt){
   }
   g.buttons('stand',[['Hop off',()=>{L.riding=false;for(const b of L.thighs)b.quaternion.copy(b.userData.seated);p.set(-11,0,-.9);H.j=0}]])
  }else if(dist(-11,-3)<4){
-  g.buttons('swing',[['Sit on swing',()=>{H.walking=false;L.riding=true;R.orb.tTh=.45;R.orb.tR=10}]])
+  g.buttons('swing',[['Sit on swing',()=>{H.walking=false;L.riding=true;window.IslandBook?.mark(S,'swing');R.orb.tTh=.45;R.orb.tR=10}]])
  }else if(dist(11,4)<4.6){
   g.buttons('mango'+(S.opts.play.mangoes||0),[['Shake tree · '+(S.opts.play.mangoes||0)+' mangoes',()=>{
    if(L.shake)return;
-   H.walking=false;L.shake=3;L.collect=p.clone().sub(L.mango.position);L.collect.y+=.85;
+   H.walking=false;L.shake=3;window.IslandBook?.mark(S,'mango');L.collect=p.clone().sub(L.mango.position);L.collect.y+=.85;
    S.opts.play.mangoes=S.opts.play.harvest();L.harvest=t+3;
    S.opts.play.notify('6 mangoes collected!')
   }]])
  }else if(dist(-57,-11)<4.8){
-  g.buttons('fish',[['Feed fish',()=>{H.walking=false;L.feed=6;H.em={k:'nod',t:0,d:1};R.orb.tTh=Math.PI/2;R.orb.tPh=.72;R.orb.tR=12}]])
+  g.buttons('fish',[['Feed fish',()=>{H.walking=false;L.feed=6;window.IslandBook?.mark(S,'fish');H.em={k:'nod',t:0,d:1};R.orb.tTh=Math.PI/2;R.orb.tPh=.72;R.orb.tR=12}]])
  }else if(cow&&dist(cow.position.x,cow.position.z)<4){
-  g.buttons('gauri',[['Pet Gauri',()=>spawnHearts(S,cow.position.clone().add(new T.Vector3(0,1.7,0)))]])
+  g.buttons('gauri',[['Pet Gauri',()=>{window.IslandBook?.mark(S,'cow');spawnHearts(S,cow.position.clone().add(new T.Vector3(0,1.7,0)))}]])
  }else return false;
  g.checked=0;return true
 }
@@ -1917,7 +1918,7 @@ function adventureFrame(S,H,t,dt,host){
  let message='';
  if(near&&g.greeting){
    message=['Moti · Hanu! Come dance with us!','Hanu · Ready? One, two, jump!','Chiku · Double-tap Hanu to join in!'][Math.floor((t-g.greeting)/3)]||'';
-   if(H.j>=0&&!g.cheered){g.cheered=t;spawnSparks(S,p.clone(),0xffbd42,24)}
+   if(H.j>=0&&!g.cheered){g.cheered=t;window.IslandBook?.mark(S,'monkeys');spawnSparks(S,p.clone(),0xffbd42,24)}
    if(g.cheered)message=t-g.cheered<3?'Moti · What a leap! Jai Shri Ram!':''
  }else g.cheered=0;
  const familiar=islandLife(S,H,t,dt);
@@ -2180,6 +2181,39 @@ function heroTree(S,m){
   G.hero=hero;G.heroLeaf=A.length?A:[new T.Vector3(0,H*.7,0)];
 }
 const easeOutBack=t=>{const c=1.9;return 1+(c+1)*Math.pow(t-1,3)+c*Math.pow(t-1,2)};
+// Undo the previous additive pose before the animation mixer evaluates its next sample.
+function restorePose(H){
+ if(H.rig)for(const joint of H.rig)joint.bone.quaternion.copy(joint.base)
+}
+function animatePose(H,t,dt,walk,turn,fly,riding){
+ if(!H.walker||riding)return;
+ if(!H.rig){
+  H.rig=[];H.joints={};
+  for(const name of ['Head','Spine01','LeftArm','RightArm','LeftForeArm','RightForeArm','LeftUpLeg','RightUpLeg','LeftLeg','RightLeg']){
+   const bone=H.g.getObjectByName(name);if(!bone)continue;
+   H.joints[name]=bone;H.rig.push({bone,base:bone.quaternion.clone()})
+  }
+ }
+ for(const j of H.rig)j.base.copy(j.bone.quaternion);
+ const ease=1-Math.exp(-10*dt);
+ H.pace=(H.pace||0)+((walk?H.input?.speed||1:0)-(H.pace||0))*ease;
+ H.lean=(H.lean||0)+(clamp(turn,-1,1)*H.pace-(H.lean||0))*ease;
+ const q=H.j/1.05,air=q>.15&&q<.85?Math.sin(Math.PI*(q-.15)/.7):0;
+ const bend=q>=0&&q<1?Math.max(0,1-Math.abs(q-.133)*7.5,1-Math.abs(q-.89)*9):0;
+ const idle=(1-H.pace)*(1-H.rest)*(H.j<0&&!fly?1:0);
+ const glance=idle*Math.sin(t*.91)*Math.max(0,Math.sin(t*.53));
+ const b=H.joints;
+ if(b.Head){b.Head.rotateY(.35*glance+.18*H.lean);b.Head.rotateX(.045*idle*Math.sin(t*2.7)-.12*air);b.Head.rotateZ(.08*glance)}
+ if(b.Spine01){b.Spine01.rotateX(.12*H.pace+.22*bend+.035*idle*Math.cos(t*2.7));b.Spine01.rotateZ(-.15*H.lean+.034*idle*Math.sin(t*1.6))}
+ for(const side of ['Left','Right']){
+  const sign=side==='Left'?1:-1;
+  b[side+'Arm']?.rotateZ(sign*(.67*air+.055*idle*Math.sin(t*2.7)+(fly?.8:0)));
+  b[side+'ForeArm']?.rotateX(-.34*air-.19*bend);
+  b[side+'UpLeg']?.rotateX(-.37*bend-(sign===1?.66:.24)*air);
+  b[side+'Leg']?.rotateX(.68*bend+.66*air)
+ }
+}
+
 function gameStep(S,dt,now,cam){
   const G=S.G;if(!G)return;flowerStep(S,dt,now);
   // pollen
@@ -2198,7 +2232,7 @@ function gameStep(S,dt,now,cam){
     if(H.input&&!H.sleeping)H.walking=true;
     if(visit.mode)H.walking=false;
     if(visit.cross&&H.sleeping)visit.cross=0;
-    if(visit.cross&&(!H.walking||Math.abs(pos.z-38)>8.4)){visit.cross=0;H.walking=false}
+    if(visit.cross&&(!H.walking||Math.abs(pos.z-38)>8.4)){if(visit.cross*(pos.z-38)>8.4)window.IslandBook?.mark(S,'bridge');visit.cross=0;H.walking=false}
     let walking=H.walking&&!H.sleeping,face=visit.cross?(visit.cross<0?0:Math.PI):S.observe?.heading??(R.orb.th+(H.input?.angle||0));
     if(flying&&!walking)face+=Math.PI;
     if(walking||H.crossing&&H.crossing.i!==H.crossing.to){
@@ -2235,12 +2269,14 @@ function gameStep(S,dt,now,cam){
     H.sh.position.set(pos.x,ground+.14,pos.z);H.sh.visible=!S.play.trip&&H.lift<.3;
     if(H.sleeping)face=H.away+Math.PI;else if(S.play.near&&!walking)face=Math.atan2(4.7-pos.x,12.6-pos.z);
     H.rest=clamp((H.rest||0)+dt*(H.sleeping&&H.j<0?1.65:-3),0,1);
+    restorePose(H);
     if(H.act){H.act.timeScale+=((walking&&!flying?(S.observe ? .85 : 1.725*(H.input?.speed||1)):0)-H.act.timeScale)*Math.min(1,dt*8);if(!walking&&H.act.timeScale<.05){H.act.timeScale=0;H.act.time+=(0-H.act.time)*(-Math.expm1(-dt*6.32))}H.mixer.update(dt)}
     let d=face-H.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));H.yaw-=d*Math.expm1(-dt*(walking?7.4:2.24));
+    animatePose(H,now,dt,walking,d,flying,S.life.riding);
     let y=0,sx=1,sy=1,spin=0;
     if(H.j>=0){H.j+=dt;const p=H.j/1.05;
       if(p<.15){const q=p/.15;sy=1-.22*Math.sin(q*Math.PI/2);sx=1+.12*Math.sin(q*Math.PI/2)}
-      else if(p<.85){const q=(p-.15)/.7;y=Math.sin(q*Math.PI)*1.25;sy=1+.12*Math.cos(q*Math.PI);sx=1-.06*Math.cos(q*Math.PI);spin=q*TAU}
+      else if(p<.85){const q=(p-.15)/.7;y=5.35*q*(1-q);sy=1+.12*Math.cos(q*Math.PI);sx=1-.06*Math.cos(q*Math.PI);spin=walking?0:q*TAU}
       else if(p<1){const q=(p-.85)/.15;sy=1-.18*Math.sin(q*Math.PI);sx=1+.1*Math.sin(q*Math.PI)}
       else H.j=-1}
     else if(walking){H.em=null}
@@ -2389,6 +2425,12 @@ function bindInput(R){
     if(p&&o.tR>26&&R.moved<8&&!R.pinchGesture){o.tR=16;return}
     if(p&&!R.S?.discover?.mode&&!R.S?.life?.riding&&e.pointerId!==wakePointer&&!R.pinchGesture&&R.moved<8&&R.ptr.size===0){R.tapOK=1;
       // Hanu opens no sheet, so answer him at once on pointerup: iOS can delay or drop the click of a quick second tap
+      if(R.S?.book?.visible&&R.S.G?.hanu&&!R.S.discover.mode&&R.S.G.hanu.g.position.distanceTo(R.S.book.position)<9){
+        const b=c.getBoundingClientRect();
+        ndc.set(2*(e.clientX-b.left)/b.width-1,1-2*(e.clientY-b.top)/b.height);
+        ray.setFromCamera(ndc,R.cam);
+        if(ray.intersectObject(R.S.book,true).length){R.tapOK=0;window.IslandBook.open(R.S);return}
+      }
       if(R.S?.near){
         const rect=c.getBoundingClientRect();
         ndc.set((e.clientX-rect.left)/rect.width*2-1,1-(e.clientY-rect.top)/rect.height*2);
@@ -2766,6 +2808,7 @@ function frame(ts){
   const r=R;if(!r)return;
   if(!r.canvas.isConnected||document.hidden){r.S?.play?.controller?.reset();if(!r.canvas.isConnected)r.S?.sport?.close();soundscape.pause();document.getElementById("phone")?.classList.remove("islandMap");takeControl();r.last=0;r.raf=0;return}
   r.raf=requestAnimationFrame(frame);
+  if(r.S?.play?.reading?.isConnected){r.last=0;soundscape.pause();return}
   const open=!!document.querySelector('#layer>:not(.toast),#gold,#game,#fconf'); // hide under sheets/pop-ups (not toasts) so iOS taps reach them
   r.canvas.style.visibility=open?'hidden':'';if(open||!r.visible){r.S?.play?.controller?.reset();r.last=0;soundscape.pause();takeControl();return}
   const dt=Math.min(.067,r.last?(ts-r.last)/1000:.016);r.last=ts;const now=ts/1000;const S=r.S;if(!S)return;
@@ -2827,6 +2870,7 @@ function frame(ts){
   if(S.island){S.island.cull??=islandVisibility(S.island.scene);S.island.cull(lens)}
   if(S.chests)chestStep(S,r,actor,dt);
   soundscape.mix(S,lens);
+  S.bookFrame?.(lens,now);
   drawIsland(r,S,lens);
 }
 
@@ -2839,7 +2883,7 @@ window.Tree3D={
     takeControl();
     const r=ensure();if(!r)return false;
     r.S?.play?.controller?.reset();r.S?.sport?.close();
-    if(opts.visit||r.key!==opts.key){dispose(r.S);r.S=build(opts);r.key=opts.key}else r.S.opts=opts;
+    if(opts.visit||r.key!==opts.key){if(r.S?.G?.hanu)restorePose(r.S.G.hanu);dispose(r.S);r.S=build(opts);r.key=opts.key}else r.S.opts=opts;
     if(!opts.visit&&r.orb.tR>26)r.orb.tR=r.orb.r=16;
     if(opts.camR&&!r.camSet){r.camSet=1;Object.assign(r.orb,{r:opts.camR,tR:opts.camR})}
     if(opts.game&&!r.introDone){r.introDone=1;Object.assign(r.orb,opts.shorePreview&&r.S.setu?{th:0,tTh:0,ph:.96,tPh:.96,r:12,tR:12}:{th:.70,tTh:.70,ph:1.15,tPh:1.15,r:16,tR:16})}

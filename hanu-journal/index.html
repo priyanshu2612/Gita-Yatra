@@ -1074,6 +1074,31 @@ input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;bac
 #phone:has(.trailUI .task:not(:empty)) .hbr,#phone:has(.sportNear) .hbr{visibility:hidden}
 .trailUI:has(.playerPad:not([hidden])) .sportNear{bottom:calc(119px + var(--sb));font-size:12px;padding-inline:8px;max-width:calc(100% - 205px);white-space:normal}
 .immtop.valley.day{background:linear-gradient(#89bfe7b0,#dbebf84a 48%,transparent)}
+.trailUI .guideKey{position:absolute;transform:translate(-50%,0);min-height:30px;border-width:2px;padding:4px 9px 6px;font-size:11px}
+#phone:has(.fieldCover) :is(.immtop,.trailUI,.hbr,#tabs,.chestHint,.hdlg,.hemo){visibility:hidden}
+.fieldCover{position:absolute;inset:0;z-index:66;display:grid;place-items:center;padding:calc(var(--st) + 12px) 13px calc(var(--sb) + 16px);background:#14291e72;backdrop-filter:blur(4px);color:#472f1a}
+.fieldCover section{width:100%;max-height:100%;min-height:0;display:flex;flex-direction:column;background:linear-gradient(95deg,#ffeabe,#fff9e8 16%,#fff6df);border:4px solid #63391e;border-radius:22px;box-shadow:0 4px #eab85d,0 9px #64351c,0 18px 40px #28211060;overflow:hidden}
+.fieldCover header{padding:18px 19px 15px;background:linear-gradient(120deg,#145e53,#143e3b);color:#fff6d4;border-bottom:3px solid #de9d48;font-size:13px;font-weight:600}
+.fieldCover header small{color:#ffda81;letter-spacing:1.7px;font-weight:800;font-size:10px}
+.fieldCover header h2{font:700 clamp(22px,6vw,28px)/1.2 Georgia,serif;margin:7px 0}
+.fieldCover button{font:inherit;font-weight:800;color:inherit;cursor:pointer}
+.fieldCover header button{float:right;width:38px;height:38px;font-size:24px;background:#ffffff14;border:1px solid #fff6d458;border-radius:50%}
+.fieldCover progress{display:block;width:100%;height:7px;margin-top:10px;border:0;overflow:hidden;border-radius:6px;accent-color:#ffc854}
+.fieldCover progress::-webkit-progress-bar{background:#082f2e}
+.fieldCover progress::-webkit-progress-value{background:#ffc854;border-radius:6px}
+.fieldCover nav{display:flex;gap:6px;padding:14px 13px 0}
+.fieldCover nav button{flex:1;font-size:13px;padding:10px 2px;border:1px solid #d5b885;border-radius:12px;background:#fffaf0}
+.fieldCover nav button[aria-pressed=true]{background:#ffce57;border-color:#995523;box-shadow:0 2px #995523}
+.fieldCover p{margin:12px 18px;font-size:12px;line-height:1.45;color:#77583c}
+.fieldList{overflow-y:auto;overscroll-behavior:contain;padding:0 14px 14px}
+.fieldList article{display:flex;align-items:center;gap:10px;padding:12px 2px;border-top:1px solid #ddbf8c80}
+.fieldList i{display:grid;place-items:center;background:#ffe5a0;border:1px solid #e4b552;border-radius:50%;width:39px;height:39px;font:21px sans-serif;flex:none}
+.fieldList .level0 i{filter:grayscale(.8);opacity:.65;font-size:15px}
+.fieldList b,.fieldList span{display:block;font-size:14px;line-height:1.35}
+.fieldList span{font-size:12px;color:#795e44;margin-top:3px}
+.fieldList strong{margin-left:auto;font-size:11px;color:#816e56;white-space:nowrap}
+.fieldList .level2 strong{color:#13704a}
+.fieldList .level1 strong{color:#a14c0c}
 </style>
 </head>
 <body>
@@ -1101,7 +1126,8 @@ input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;bac
 
 <script src="vendor/supabase.js"></script>
 <script src="backend.js?v=feature1"></script>
-<script src="island-games.js?v=play4"></script>
+<script src="island-games.js?v=guide3"></script>
+<script src="discovery.js?v=guide3"></script>
 <script>
 {
 let valley=localStorage.getItem('hanuMeadowStyle')==='valley';
@@ -1774,7 +1800,7 @@ async function loadTree3D(){
   const style=paintedMeadow;
   if(!window.THREE)await loadSceneScript('vendor/three.min.js');
   await loadSceneScript(style?'painted-island.js?v=valley3':'island.js?v=craft2');
-  if(!window.Tree3D)await loadSceneScript('tree3d.js?v=valley3');
+  if(!window.Tree3D)await loadSceneScript('tree3d.js?v=guide3');
 }
 /* Immersive home: the month's 3D meadow fills the screen behind the Home cards */
 /* focus flowers for the 3D meadow: this month's finished sessions, or a preview of N days (never saved) */

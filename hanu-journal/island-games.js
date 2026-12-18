@@ -122,6 +122,7 @@ function open(T,S,r,id,note,again){
  function finish(text){
   if(finished)return;
   playing=false;finished=true;
+  window.IslandBook?.mark(S,id);
   if(score>best){D.records={...D.records,[id]:score};opts.persistDiscovery(D)}
   card(score+' points', (score>best?'New personal best! ':'')+text,'Play again',()=>restart(id));
   button('Return to island',close,panel.firstChild);
