@@ -17,3 +17,7 @@ Rebuild the mini-game equipment and editable Blender scene with
     blender --background --factory-startup --python-exit-code 1 --python games.py
 
 The GLB is exported before arranging the individual models for inspection in Island-Games.blend.
+
+Rebuild the discovery book with
+
+    blender --background --factory-startup --python-exit-code 1 --python book.py
