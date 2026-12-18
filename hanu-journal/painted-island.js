@@ -23,7 +23,7 @@ function inner(x,z){let d=hypot(x+26,z+29)-9;if(d<2)return mix(.46+d*.38,hill(x,
 function hill(x,z){return -4*(1-smooth(min(1,hypot(x+26,z+29)/10)))+ .72*sin(x*.115+z*.054)+.68*cos(.134*z)+.065*sin(x*.31+z*.18)+1.17*noise(x*.055,z*.055)+max(0,hypot(x,z)-65)*.054}
 const data=new Uint8Array(256*256);for(let i=0;i<data.length;i++)data[i]=hash[i]*255
 let tex=new T.DataTexture(data,256,256,T.RedFormat);tex.wrapS=tex.wrapT=T.RepeatWrapping;tex.magFilter=tex.minFilter=T.LinearFilter;tex.needsUpdate=true
-let uni={touch:U.touch,rip:U.rip,clock:U.time,dawn:{value:0},night:{value:0},time:{value:0},tex:{value:tex},stone:{value:new V()},shade:{value:null}}
+let uni={valley:{value:0},touch:U.touch,rip:U.rip,clock:U.time,dawn:{value:0},night:{value:0},time:{value:0},tex:{value:tex},stone:{value:new V()},shade:{value:null}}
 const breeze=`float wind(vec2 p){
 float wave=sin(dot(p,vec2(.68,.36))-time*2.54+.6*sin(p.y*.71+time*.67));
 float swell=sin(.32*p.x-.23*p.y-time*1.56);
@@ -34,8 +34,8 @@ float gust=wind(root);float bend=h*h*.096;
 return vec3(-gust*bend,-.45*gust*gust*bend,bend*(.46*gust+.27*sin(root.y+time*2.3)));
 }
 `
-function mat(v,f,opt={}){return new T.ShaderMaterial({uniforms:uni,vertexShader:'uniform vec4 touch,rip;uniform float clock;uniform float time;uniform vec3 stone;'+breeze+' varying vec3 P,N,K; varying float A;void main(){vec3 p=position; N=normal; K=vec3(1.);A=0.;'+v+' P=p;gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}',fragmentShader:`
-varying vec3 P,N,K; varying float A;uniform float time;uniform float dawn,night;uniform sampler2D tex,shade;uniform vec3 stone;
+function mat(v,f,opt={}){return new T.ShaderMaterial({uniforms:uni,vertexShader:'uniform float valley;uniform vec4 touch,rip;uniform float clock;uniform float time;uniform vec3 stone;'+breeze+' varying vec3 P,N,K; varying float A;void main(){vec3 p=position; N=normal; K=vec3(1.);A=0.;'+v+' P=p;gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}',fragmentShader:`
+varying vec3 P,N,K; varying float A;uniform float time;uniform float valley;uniform float dawn,night;uniform sampler2D tex,shade;uniform vec3 stone;
 float n(vec2 uv){return texture2D(tex,(uv+.5)/256.).r;}
 float fb(vec2 v){return .53*n(v)+.26*n(v*2.13)+.14*n(v*4.2)+.07*n(v*8.51);}
 vec3 light;
@@ -72,6 +72,26 @@ float ridge=fb(dir.xz*4.1)*.155+fb(dir.xz*16.)*.048-.03;
 float hills=smoothstep(0.,.004,ridge-dir.y)*smoothstep(.002,.027,dir.y);
 col=mix(col,mix(vec3(.74,.929,.87),vec3(.33,.717,.758),yy*4.8),hills*.79);
 col+=vec3(.13,.102,.068)*pow(glow,18.)+.068*pow(glow,90.);
+if(valley>.5){
+ vec3 azure=mix(vec3(.80,.884,.935),vec3(.159,.567,.815),smoothstep(.0,.49,yy));
+ float edge=shape+.036+.028*(fb(uv*34.)-.5);
+ float body=smoothstep(-.006,.004,edge)*smoothstep(.0,.063,yy);
+ vec3 cumulus=mix(vec3(.72,.766,.864),vec3(1.,.985,.929),smoothstep(.015,.033,edge+.048*sin(yy*26.)));
+ col=mix(azure,cumulus,body);
+ for(int i=0;i<3;i++){
+  float layer=float(i);
+  vec2 bearing=normalize(dir.xz+vec2(.00001))*vec2(4.,6.)+layer*17.;
+  float folds=fb(bearing*3.7);
+  float h=(.124+.38*(fb(bearing)-.43)+.112*(folds-.45))*(1.-.25*layer);
+  float crest=h-yy+.025*(fb(bearing*18.)-.5);
+  vec3 shadow=mix(vec3(.416,.576,.696),vec3(.141,.344,.286),layer*.5);
+  vec3 face=mix(vec3(.72,.794,.803),vec3(.506,.716,.347),layer*.5);
+  vec3 slope=mix(shadow,face,smoothstep(.465,.536,folds+.14*(fb(bearing*13.)-.5)));
+  if(i==0)slope=mix(slope,vec3(.99,.977,.937),smoothstep(.191,.203,yy+.087*(folds-.5)));
+  col=mix(col,slope,smoothstep(-.002,.002,crest)*smoothstep(0.,.02,yy));
+ }
+ fill=body;
+}
 vec3 dawnSky=mix(vec3(1.,.808,.543),vec3(.951,.542,.49),smoothstep(0.,.19,yy));
 dawnSky=mix(dawnSky,vec3(.323,.489,.758),smoothstep(.15,.63,yy));
 dawnSky=mix(dawnSky,mix(vec3(.76,.477,.551),vec3(1.,.864,.68),smoothstep(.32,.68,m)),fill);
@@ -85,7 +105,7 @@ dark+=star*step(.948,key)*smoothstep(.0,.16,yy)*(.78+.22*sin(time*2.+key*630.));
 dark=mix(dark,vec3(.174,.216,.365),fill*.46);
 float md=distance(dir,normalize(vec3(.75,.255,-.66)));
 dark+=vec3(.58,.785,1.)*(.38*exp(-md*9.)+1.-smoothstep(.041,.044,md));
-col=mix(col,vec3(1.,.797,.677),.61*(1.-smoothstep(.0,.41,yy)));col=mix(mix(col,dawnSky,dawn),dark,night);
+col=mix(col,vec3(1.,.797,.677),(.61-.56*valley)*(1.-smoothstep(.0,.41,yy)));col=mix(mix(col,dawnSky,dawn),dark,night);
 `,{side:T.BackSide,depthWrite:false}));sky.renderOrder=-5;sky.frustumCulled=false
 function plane(size,count,height){let g=new T.PlaneGeometry(size,size,count,count);g.rotateX(-M.PI/2);let a=g.attributes.position;for(let i=0;i<a.count;i++)a.setY(i,height(a.getX(i),a.getZ(i)));g.computeVertexNormals();return g}
 const coastal=`
@@ -210,7 +230,7 @@ float grassCover(vec2 p){
 `;
 let meadow=`
 float a=fb(P.xz*vec2(.19,.29));float sh=texture2D(shade,P.xz/180.+.5).r;
-col=mix(vec3(.15,.51,.275),vec3(.895,.955,.387),smoothstep(.14,.84,a+.08*sin(P.x*.48+time*.7+P.z*.75)));
+col=mix(vec3(.15,.51,.275),mix(vec3(.895,.955,.387),vec3(.53,.817,.23),valley),smoothstep(.14,.84,a+.08*sin(P.x*.48+time*.7+P.z*.75)));
 float u=atan(-P.z,-P.x);
 float edge=abs(length(P.xz)-51.-5.*cos(4.*u)-3.*sin(3.*u));
 float rock=n(P.xz*24.);
@@ -307,11 +327,11 @@ float age=clock-rip.z;
 float wave=exp(-4.*abs(distance(p.xz,rip.xy)-age*3.))*rip.w;
 p.xz+=layer*(.28*touch.w*exp(-distance(p.xz,touch.xz)*2.)*(p.xz-touch.xz)+.09*wave*normalize(p.xz-rip.xy+.0001));
 p.y=texture2D(heights,(p.xz+102.)/204.).r;
-p.y+=layer*(.142+.048*sin(p.x*2.1+p.z*1.4)+.017*g)-.014;
-p.x-=layer*layer*(.078*g+.023);p.z+=layer*layer*.034*g;`,`
+p.y+=layer*(.142+.119*valley+.048*sin(p.x*2.1+p.z*1.4)+.017*g)-.014;
+p.x-=layer*layer*(.078*g+.023+valley*(.073*g+.039));p.z+=layer*layer*.034*g;`,`
 float range=length(K.xy-stone.xz);if(range>15.)discard;
 if(n(floor(K.xy*67.))<smoothstep(5.,15.,range))discard;
-float hair=n(K.xy*81.)*.67+.33*n(K.xy*19.);
+float hair=n(K.xy*mix(81.,32.,valley))*.67+.33*n(K.xy*19.);
 if(A>hair*1.15+.11)discard;
 float edge=abs(length(K.xy)-51.-5.*cos(4.*atan(-K.y,-K.x))-3.*sin(3.*atan(-K.y,-K.x)));
 float bank=beach(K.xy);
@@ -326,6 +346,13 @@ col=mix(vec3(.15,.51,.275),vec3(.895,.955,.387),lit);
 col=mix(vec3(.53,.49,.23),col,smoothstep(.02,.78,cover));col*=.85+.29*A+.095*sin(P.x*.69+P.z*.35-time*2.54);
 col+=vec3(.062,.065,.021)*A*A;
 col=groveLight(col,K.xy,texture2D(shade,K.xy/180.+.5).r);
+if(valley>.5){
+ float value=col.g+.07*(hair-.5);
+ vec3 meadow=mix(vec3(.095,.263,.185),vec3(.214,.53,.228),smoothstep(.24,.46,value));
+ meadow=mix(meadow,vec3(.416,.737,.228),smoothstep(.51,.71,value));
+ meadow=mix(meadow,vec3(.539,.804,.22),smoothstep(.78,1.05,value));
+ col=mix(col,meadow,.96);
+}
 `,{side:T.DoubleSide})
 let elev=new Float32Array(1024*1024)
 for(let i=0;i<elev.length;i++)elev[i]=H(((i%1024)+.5)*204/1024-102,(floor(i/1024)+.5)*204/1024-102)
@@ -334,6 +361,39 @@ uni.heights={value:heightTex}
 turf.vertexShader='uniform sampler2D heights;'+turf.vertexShader
 turf.fragmentShader=coastal+clearingMask+turf.fragmentShader
 add(lawn,turf).frustumCulled=false
+
+// Recycle a camera-near patch on a world grid so wind and colour stay anchored as Hanu moves.
+let brushGrass;
+function makeBrushGrass(){
+ const blades=new T.InstancedBufferGeometry();
+ blades.setAttribute('position',new T.Float32BufferAttribute([-1,0,0,1,0,0,0,1,0],3));
+ blades.instanceCount=192*192;
+ const paint=mat(`
+ float id=float(gl_InstanceID);
+ vec2 cell=vec2(mod(id,192.),floor(id/192.));
+ vec2 root=cell*.1+19.2*floor((stone.xz+9.6-cell*.1)/19.2);
+ vec3 seed=fract(vec3(cell.xyx)*vec3(.1031,.1030,.0973));
+ seed+=dot(seed,seed.yzx+33.33);
+ seed=fract((seed.xxy+seed.yzz)*seed.zyx);
+ root+=seed.xy*.13;
+ A=p.y;K=vec3(root,seed.z);
+ vec2 right=vec2(viewMatrix[0].x,viewMatrix[2].x);
+ float height=(.17+.26*seed.z)*(1.-smoothstep(6.,9.4,length(root-stone.xz)));
+ vec2 offset=right*(p.x*(.018+.03*seed.y)+A*.12*(seed.x-.5));
+ p=vec3(root.x,texture2D(heights,(root+102.)/204.).r-.035,root.y);
+ p.xz+=offset+A*height*vec2(-.31*wind(root)-.12,.12);
+ p.y+=height*A;
+ `,`
+ if(beach(K.xy)<10.||length(K.xy+vec2(26.,29.))<9.4||length((K.xy+vec2(67.,11.))/vec2(9.3,12.8))<1.04)discard;
+ if(grassCover(K.xy)*(1.-trail(K.xy))<.26+.45*K.z)discard;
+ float tone=fb(K.xy*.63)+.24*A+.17*(K.z-.5);
+ col=mix(vec3(.12,.4,.19),vec3(.54,.794,.223),smoothstep(.31,.94,tone));
+ col=groveLight(col,K.xy,texture2D(shade,K.xy/180.+.5).r);
+ `,{side:T.DoubleSide});
+ paint.vertexShader='uniform sampler2D heights;'+paint.vertexShader;
+ paint.fragmentShader=coastal+clearingMask+paint.fragmentShader;
+ brushGrass=add(blades,paint);brushGrass.frustumCulled=false
+}
 
 let grassVerts=[],roots=[],ids=[]
 function blade(x,y,z,h,w,theta){
@@ -696,6 +756,8 @@ for(let [w,j] of wings)w.rotation.z=j*(.44+.82*sin(t*(13+i%6)+i))}}
 
 let elapsed=0
 function update(dt,camera,hanu){
+  if(uni.valley.value&&!brushGrass)makeBrushGrass();
+  if(brushGrass)brushGrass.visible=!!uni.valley.value;
   elapsed+=dt
   uni.time.value=elapsed
   if(hanu)uni.stone.value.copy(hanu)

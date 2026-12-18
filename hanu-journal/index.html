@@ -1028,6 +1028,52 @@ input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;bac
  .login .slide p{font-size:14px;min-height:62px}
 }
 
+#phone.playingSport :is(.immtop,.hbr,#tabs,.trailUI,.hdlg,.hemo,.chestHint,.fsimp,.t3fx){display:none!important}
+.trailUI .sportNear{position:absolute;bottom:max(25%,178px);left:50%;transform:translateX(-50%);white-space:nowrap}
+.sportsHUD{position:absolute;inset:0;z-index:8;touch-action:none;color:#462713;user-select:none;-webkit-user-select:none}
+.sportsHUD :is(header,footer,.sportStatus,.sportMessage){position:absolute;left:50%;transform:translateX(-50%);pointer-events:none;z-index:2}
+.sportsHUD header{top:calc(var(--st) + 14px);width:calc(100% - 32px);display:flex;align-items:center;justify-content:space-between;gap:6px}
+.sportsHUD :is(header strong,.sportStatus,.sportMessage,footer span){border-radius:14px;background:#352518dc;color:white;text-align:center;font-size:13px;font-weight:750;padding:8px 12px;white-space:nowrap}
+.sportsHUD header strong{font-size:16px;white-space:normal}
+.sportsHUD header b{font-size:18px;background:#fff6dd;border:3px solid #593617;border-radius:14px;min-width:54px;text-align:center;padding:6px}
+.sportsHUD button{pointer-events:auto;min-height:46px;min-width:46px;padding:9px 16px;font-weight:800;font-size:15px;color:#462713;background:linear-gradient(#ffe799,#ffb327);border-radius:15px;border:3px solid #593617;box-shadow:inset 0 2px #fff8c0,0 4px #593617}
+.sportsHUD button:active{transform:translateY(3px);box-shadow:none}
+.sportsHUD .sportExit{font-size:26px;padding:0;line-height:1}
+.sportPad{position:absolute;inset:0;touch-action:none;cursor:crosshair}
+.sportsHUD .sportStatus{top:calc(var(--st) + 74px)}
+.sportsHUD .sportMessage{top:calc(var(--st) + 120px);color:#fff298;font-size:17px}
+.sportsHUD :is(.sportMessage,.sportStatus):empty,.sportsHUD [hidden]{display:none}
+.sportsHUD footer{bottom:calc(var(--sb) + 38px);display:flex;align-items:center;gap:10px}
+.sportsHUD section{position:absolute;inset:0;display:flex;align-items:end;justify-content:center;z-index:1;background:linear-gradient(transparent 45%,#2619026b);padding:0 18px calc(var(--sb) + 32px)}
+.sportsHUD section>div{width:100%;max-width:355px;padding:20px;background:#fff7e5;border:3px solid #593617;border-radius:23px;box-shadow:0 5px #593617;text-align:center;max-height:70%;overflow:auto}
+.sportsHUD section small{font-size:11px;letter-spacing:.9px;font-weight:800;color:#925024}
+.sportsHUD h3{font-size:23px;margin:6px 0}
+.sportsHUD section p{font-size:14px;line-height:1.45;margin:6px 0 14px}
+.sportsHUD section button{width:100%;margin-bottom:5px}
+.sportsHUD section button+button{margin-top:8px;background:#fff}
+.sportsHUD:has(section:not([hidden])) footer{display:none}
+.sportsHUD .sportMeter{width:min(50vw,180px);height:25px;border:3px solid #593617;position:relative;border-radius:14px;background:linear-gradient(to right,#cb503f 26%,#ffe9b0 26% 40%,#ffb000 40% 60%,#ffe9b0 60% 74%,#cb503f 74%)}
+.sportMeter i{position:absolute;top:-6px;height:31px;width:7px;transform:translateX(-50%);border-radius:6px;background:#432310;border:1px solid white}
+.sportsHUD .bellKeys button{background-image:none;color:white;text-shadow:0 1px 2px #372001;min-width:58px}
+.sportsHUD .bellKeys .lit{box-shadow:0 0 24px #fff;transform:translateY(-9px);filter:brightness(1.45)}
+.sportsMenu summary{cursor:pointer;font-size:16px;font-weight:800}
+.sportsMenu>div{margin-top:14px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.sportsMenu button{background:#fff3d7;border-radius:15px;text-align:left;display:grid;gap:4px;padding:12px;font-size:14px;line-height:1.25;font-weight:800;color:#4b2c13}
+.sportsMenu button span{font-size:22px}
+.sportsMenu button small{font-size:12px;color:#89521b;font-weight:600}
+
+.playerPad{position:absolute;left:14px;right:16px;bottom:calc(96px + var(--sb));display:flex;align-items:center;justify-content:space-between;pointer-events:none}
+.moveStick,.trailUI .leapKey{touch-action:none;user-select:none;-webkit-user-select:none;pointer-events:auto;display:grid;place-items:center;border-radius:50%;cursor:pointer}
+.moveStick{width:88px;height:88px;position:relative;border:2px solid #fff3c6cd;background:#40260961;box-shadow:inset 0 1px 7px #371f1463,0 2px 6px #27150342}
+.moveStick:before,.moveStick:after{content:"";position:absolute;width:5px;height:5px;border-radius:50%;background:#ffedbb;box-shadow:0 68px #ffedbb;top:calc(50% - 36.5px)}
+.moveStick:after{transform-origin:center 36.5px;transform:rotate(90deg)}
+.moveStick i{border:3px solid #663916;border-radius:50%;width:43px;height:43px;background:radial-gradient(circle at 40% 25%,#fff5ae,#ffbc35 72%);box-shadow:inset 0 -3px #ea8521,0 3px #603718,0 6px 10px #321b1440;z-index:1}
+.trailUI .leapKey{width:64px;height:64px;align-content:center;padding:0 0 5px;font-size:12px}
+#phone:has(.playerPad:not([hidden])) .hbr{bottom:calc(188px + var(--sb))}
+.trailUI:has(.playerPad:not([hidden])) .task{bottom:calc(176px + var(--sb));max-width:calc(100% - 24px)}
+#phone:has(.trailUI .task:not(:empty)) .hbr,#phone:has(.sportNear) .hbr{visibility:hidden}
+.trailUI:has(.playerPad:not([hidden])) .sportNear{bottom:calc(119px + var(--sb));font-size:12px;padding-inline:8px;max-width:calc(100% - 205px);white-space:normal}
+.immtop.valley.day{background:linear-gradient(#89bfe7b0,#dbebf84a 48%,transparent)}
 </style>
 </head>
 <body>
@@ -1055,14 +1101,17 @@ input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;bac
 
 <script src="vendor/supabase.js"></script>
 <script src="backend.js?v=feature1"></script>
+<script src="island-games.js?v=play4"></script>
 <script>
 {
-let paintedMeadow=localStorage.getItem('hanuMeadowStyle')==='painted';
+let valley=localStorage.getItem('hanuMeadowStyle')==='valley';
+let paintedMeadow=valley||localStorage.getItem('hanuMeadowStyle')==='painted';
 const skyNames={morning:'Morning',day:'Daytime',night:'Night'};
 const autoLight=(hour=new Date().getHours())=>hour>=5&&hour<10?'morning':hour>=10&&hour<18?'day':'night';
 let skyChoice=autoLight(),delivery=null;
 const lightingMode=()=>urgeOn()&&Object.hasOwn(skyNames,S.meadowLight)?S.meadowLight:'auto';
 const currentSky=()=>lightingMode()==='auto'?autoLight():lightingMode();
+let pendingSport='';
 let visitSpot='';
 const optionsList=[
  ['sounds','Island sounds','Water, birds, footsteps, wind and bells.'],
@@ -1078,7 +1127,7 @@ function meadowSettings(){
  const flags=prefs();
  return (urgeOn()? `<div class="card" style="margin-bottom:12px"><b>Meadow lighting</b>
  <div class="fsimr">${Object.entries({auto:'Auto',...skyNames}).map(([k,v])=>`<button data-act="skyset" data-sky="${k}" aria-pressed="${lightingMode()===k}" class="${lightingMode()===k?'on':''}">${v}</button>`).join('')}</div></div>`:'')+
- `<div class="card outings"><b>Explore the island</b><div class="destinations"><div class="fsimr"><button data-act="visitSpot" data-spot="temple">Hilltop temple</button><button data-act="visitSpot" data-spot="falls">Waterfall</button><button data-act="visitSpot" data-spot="peacock">Peacock</button></div>
+ `<details class="card sportsMenu"><summary>Island games</summary><div>${(window.IslandGames?.sports||[]).map(([key,name,icon])=>`<button data-act="startSport" data-sport="${key}"><span aria-hidden="true">${icon}</span>${name}<small>Best · ${Number(S.discoveries?.records?.[key])||0}</small></button>`).join('')}</div></details><div class="card outings"><b>Explore the island</b><div class="destinations"><div class="fsimr"><button data-act="visitSpot" data-spot="temple">Hilltop temple</button><button data-act="visitSpot" data-spot="falls">Waterfall</button><button data-act="visitSpot" data-spot="peacock">Peacock</button></div>
  <div class="fsimr"><button data-act="visitSpot" data-spot="pond">Fish pond</button><button data-act="visitSpot" data-spot="mango">Mango tree</button><button data-act="visitSpot" data-spot="swing">Swing</button></div>
  <div class="fsimr">${flags.monkeys?'<button data-act="visitSpot" data-spot="monkeys">Baby monkeys</button>':''}${Math.max(best(),streak())>=7?'<button data-act="visitSpot" data-spot="cow">Gauri</button>':'<button disabled>Gauri · 7-day streak</button>'}</div>
  </div><details class="islandPlaces"><summary>More places to discover</summary><div>${Object.entries({lotus:'Lotus garden',jetty:'Boat jetty',cottage:'Hanu’s cottage',bridge:'Hanging bridge',breathe:'Meditation cave',library:'Ancient library',stars:'Stargazing hill',bamboo:'Bamboo forest',ghat:'Prayer ghat',shells:'Seashell beach'}).map(([id,name])=>`<button data-act="visitSpot" data-spot="${id}">${name}</button>`).join('')}</div></details>
@@ -1724,8 +1773,8 @@ function loadSceneScript(src){
 async function loadTree3D(){
   const style=paintedMeadow;
   if(!window.THREE)await loadSceneScript('vendor/three.min.js');
-  await loadSceneScript(style?'painted-island.js?v=craft2':'island.js?v=craft2');
-  if(!window.Tree3D)await loadSceneScript('tree3d.js?v=craft2');
+  await loadSceneScript(style?'painted-island.js?v=valley3':'island.js?v=craft2');
+  if(!window.Tree3D)await loadSceneScript('tree3d.js?v=valley3');
 }
 /* Immersive home: the month's 3D meadow fills the screen behind the Home cards */
 /* focus flowers for the 3D meadow: this month's finished sessions, or a preview of N days (never saved) */
@@ -1787,9 +1836,9 @@ function mountHome3D(){const el=$('#h3d');if(!el)return;
     if(want>pool.length){for(let d=29;d<=Math.min(31,28+want-pool.length);d++)days.push({k:y+'-'+pad2(m+1)+'-'+pad2(d),d,n:1})}}
   const dyN=FSIM!==null?FSIM:streak();const c=c0,fit=outfitImg(),hanu=IMG(fit||(c<4?'hanu_write':'hanu_cheer'));const fl=focusFlowers();
   loadTree3D().then(()=>{if(!el.isConnected)return;
-    const visit=visitSpot;visitSpot='';
+    const visit=visitSpot,sport=pendingSport;visitSpot='';pendingSport='';
     const setu=stones().map(({n},i)=>({n,width:stoneW(n),offset:setuOffset(i)}));
-    try{if(window.Tree3D.mount(el,{visit,play:adventureOptions(),sky:skyChoice,painted:paintedMeadow,setu,key:visit+(Math.max(best(),streak())>=7?'cow':'')+(window.HB?.user?.()?.id||'demo')+JSON.stringify(prefs())+(delivery?.day||'')+(paintedMeadow?'painted:':'original:')+setu.map(s=>s.n).join('')+'g'+skyChoice+y+'-'+m+':'+days.map(d=>d.k+'x'+d.n).join(',')+':'+hanu+':f'+(FSIM===null?'':'s'+FSIM)+':c'+c+fl.map(f=>f.mins).join('.')+':d'+dyN,count:c,streak:dyN,days,flowers:fl,onFlower:f=>toast(f.sim?`Preview: a ${f.mins}-minute focus flower`:`${f.mins}-minute focus on ${parse(f.date).getDate()} ${MON[parse(f.date).getMonth()].slice(0,3)}. Shabash, mitra!`),month:m,hanu,game:true,hanu3d:true,noteSrc:IMG('note_folded'),shiftY:.20,camR:13,onDay:k=>{if(FSIM!==null)toast('Preview note: your real entries are unchanged');else openDay(k)},onHanu:hanuTapped,onWalk:hanuWalked,found:S.islandFinds||{},onChest:claimChest}))el.classList.add('on');if(!visit&&!delivery&&!prefs().flight&&!sessionStorage.getItem('hanuHi')){sessionStorage.setItem('hanuHi','1');setTimeout(()=>{if(el.isConnected&&!HD&&!el.querySelector(".talk:not(:empty)"))hanuDialog(hanuLines())},3800)}}catch(e){console.warn('3D off',e)}
+    try{if(window.Tree3D.mount(el,{visit,sport,play:adventureOptions(),sky:skyChoice,painted:paintedMeadow,valley,setu,key:visit+(valley?'valley:':'')+(Math.max(best(),streak())>=7?'cow':'')+(window.HB?.user?.()?.id||'demo')+JSON.stringify(prefs())+(delivery?.day||'')+(paintedMeadow?'painted:':'original:')+setu.map(s=>s.n).join('')+'g'+skyChoice+y+'-'+m+':'+days.map(d=>d.k+'x'+d.n).join(',')+':'+hanu+':f'+(FSIM===null?'':'s'+FSIM)+':c'+c+fl.map(f=>f.mins).join('.')+':d'+dyN,count:c,streak:dyN,days,flowers:fl,onFlower:f=>toast(f.sim?`Preview: a ${f.mins}-minute focus flower`:`${f.mins}-minute focus on ${parse(f.date).getDate()} ${MON[parse(f.date).getMonth()].slice(0,3)}. Shabash, mitra!`),month:m,hanu,game:true,hanu3d:true,noteSrc:IMG('note_folded'),shiftY:.20,camR:13,onDay:k=>{if(FSIM!==null)toast('Preview note: your real entries are unchanged');else openDay(k)},onHanu:hanuTapped,onWalk:hanuWalked,found:S.islandFinds||{},onChest:claimChest}))el.classList.add('on');if(!sport&&!visit&&!delivery&&!prefs().flight&&!sessionStorage.getItem('hanuHi')){sessionStorage.setItem('hanuHi','1');setTimeout(()=>{if(el.isConnected&&!el.querySelector(".sportsHUD")&&!HD&&!el.querySelector(".talk:not(:empty)"))hanuDialog(hanuLines())},3800)}}catch(e){console.warn('3D off',e)}
   }).catch(()=>{toast('The 3D meadow could not load on this device')})}
 /* immersive Home: same-size frosted glass widgets for the top carousel */
 function immWidgets(){
@@ -1837,7 +1886,7 @@ function homeImm(html){
   const H=immHud();
   hdr?.querySelector(".r")?.insertAdjacentHTML("afterbegin",islandVolume());
   return `<div class="h3d" id="h3d">${FSIM!==null?`<button class="fsimp" data-act="fsim" data-n="">Preview: ${FSIM} days of focus <b>✕</b></button>`:""}</div>
-  <div class="immtop ${skyChoice}">${hdr?hdr.outerHTML:''}${(()=>{const sl=immWidgets();return `<div class="icar" id="icar">${sl.map(e=>`<div class="islide">${e}</div>`).join('')}</div>`})()}</div>${H.br}`}
+  <div class="immtop ${valley?'valley ':''}${skyChoice}">${hdr?hdr.outerHTML:''}${(()=>{const sl=immWidgets();return `<div class="icar" id="icar">${sl.map(e=>`<div class="islide">${e}</div>`).join('')}</div>`})()}</div>${H.br}`}
 const HMB='<svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>';
 function openMenu(){const on=!!S.immersive;
   layer.innerHTML=`<div class="ovl" data-act="close"><div class="box"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><h3 style="margin:0;font-size:19px">Menu</h3><button class="x" data-act="close" aria-label="Close">${ICO.x}</button></div>
@@ -2263,7 +2312,8 @@ function vProfile(){
    <div class="card" style="margin-bottom:12px"><b>Meadow style</b>
    <div class="fsimr" role="group" aria-label="Meadow style">
    <button data-act="meadowStyle" data-style="original" aria-pressed="${!paintedMeadow}" class="${paintedMeadow?'':'on'}">Original</button>
-   <button data-act="meadowStyle" data-style="painted" aria-pressed="${paintedMeadow}" class="${paintedMeadow?'on':''}">Ghibli-inspired</button>
+   <button data-act="meadowStyle" data-style="painted" aria-pressed="${paintedMeadow&&!valley}" class="${paintedMeadow&&!valley?'on':''}">Ghibli-inspired</button>
+   <button data-act="meadowStyle" data-style="valley" aria-pressed="${valley}" class="${valley?'on':''}">Painted Valley</button>
    </div></div>
    ${meadowSettings()}
    <div class="card mrow"><img src="${IMG('ic_journal')}" alt=""><div><b>Immersive 3D experience</b><span>Home becomes a 3D meadow around this month's tree. Drag to look around, tap anything.</span></div><button class="sw ${S.immersive?'on':''}" data-act="imm" role="switch" aria-checked="${!!S.immersive}" aria-label="Immersive 3D experience"><i></i></button></div>
@@ -2537,8 +2587,9 @@ document.addEventListener('click',ev=>{
   share(){const txt=`I've lit my journaling diya ${streak()} days in a row with Hanu!`;(navigator.clipboard?.writeText(txt)||Promise.reject()).then(()=>toast('Streak copied to share'),()=>toast(txt))},
   wear(){S.worn=S.worn===t.dataset.id?null:t.dataset.id;save();layer.innerHTML='';render();toast(S.worn?'Hanu changed outfits!':'Back to the classic look');if(S.worn)confetti(20)},
   meadowStyle(){
-    paintedMeadow=t.dataset.style==='painted';
-    localStorage.setItem('hanuMeadowStyle',paintedMeadow?'painted':'original');
+    valley=t.dataset.style==='valley';
+    paintedMeadow=valley||t.dataset.style==='painted';
+    localStorage.setItem('hanuMeadowStyle',valley?'valley':paintedMeadow?'painted':'original');
     showMeadow()
   },
   islandVolume(){
@@ -2551,6 +2602,7 @@ document.addEventListener('click',ev=>{
     window.Tree3D?.channels(settings.sounds,settings.music);
     t.outerHTML=islandVolume()
   },
+  startSport(){pendingSport=t.dataset.sport;visitSpot='';showMeadow()},
   visitSpot(){visitSpot=t.dataset.spot;showMeadow()},
   outing(){
     const k=t.dataset.option;if(!optionsList.some(([id])=>id===k))return;
