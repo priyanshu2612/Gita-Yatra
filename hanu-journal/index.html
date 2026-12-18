@@ -1062,17 +1062,7 @@ input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;bac
 .sportsMenu button span{font-size:22px}
 .sportsMenu button small{font-size:12px;color:#89521b;font-weight:600}
 
-.playerPad{position:absolute;left:14px;right:16px;bottom:calc(96px + var(--sb));display:flex;align-items:center;justify-content:space-between;pointer-events:none}
-.moveStick,.trailUI .leapKey{touch-action:none;user-select:none;-webkit-user-select:none;pointer-events:auto;display:grid;place-items:center;border-radius:50%;cursor:pointer}
-.moveStick{width:88px;height:88px;position:relative;border:2px solid #fff3c6cd;background:#40260961;box-shadow:inset 0 1px 7px #371f1463,0 2px 6px #27150342}
-.moveStick:before,.moveStick:after{content:"";position:absolute;width:5px;height:5px;border-radius:50%;background:#ffedbb;box-shadow:0 68px #ffedbb;top:calc(50% - 36.5px)}
-.moveStick:after{transform-origin:center 36.5px;transform:rotate(90deg)}
-.moveStick i{border:3px solid #663916;border-radius:50%;width:43px;height:43px;background:radial-gradient(circle at 40% 25%,#fff5ae,#ffbc35 72%);box-shadow:inset 0 -3px #ea8521,0 3px #603718,0 6px 10px #321b1440;z-index:1}
-.trailUI .leapKey{width:64px;height:64px;align-content:center;padding:0 0 5px;font-size:12px}
-#phone:has(.playerPad:not([hidden])) .hbr{bottom:calc(188px + var(--sb))}
-.trailUI:has(.playerPad:not([hidden])) .task{bottom:calc(176px + var(--sb));max-width:calc(100% - 24px)}
 #phone:has(.trailUI .task:not(:empty)) .hbr,#phone:has(.sportNear) .hbr{visibility:hidden}
-.trailUI:has(.playerPad:not([hidden])) .sportNear{bottom:calc(119px + var(--sb));font-size:12px;padding-inline:8px;max-width:calc(100% - 205px);white-space:normal}
 .immtop.valley.day{background:linear-gradient(#89bfe7b0,#dbebf84a 48%,transparent)}
 .trailUI .guideKey{position:absolute;transform:translate(-50%,0);min-height:30px;border-width:2px;padding:4px 9px 6px;font-size:11px}
 #phone:has(.fieldCover) :is(.immtop,.trailUI,.hbr,#tabs,.chestHint,.hdlg,.hemo){visibility:hidden}
@@ -1820,7 +1810,7 @@ async function loadTree3D(){
   const style=paintedMeadow;
   if(!window.THREE)await loadSceneScript('vendor/three.min.js');
   await loadSceneScript(style?'painted-island.js?v=valley3':'island.js?v=craft2');
-  if(!window.Tree3D)await loadSceneScript('tree3d.js?v=guide3');
+  if(!window.Tree3D)await loadSceneScript('tree3d.js?v=gestures1');
 }
 /* Immersive home: the month's 3D meadow fills the screen behind the Home cards */
 /* focus flowers for the 3D meadow: this month's finished sessions, or a preview of N days (never saved) */
