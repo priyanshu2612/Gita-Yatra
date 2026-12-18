@@ -32,10 +32,51 @@ window.IslandBook=(()=>{
  const entries=listings.map(([id,name,goal,icon,x,z,r],i)=>[id,name,goal,icon,i<18?0:1,x,z,r]);
  for(const [key,name,icon,x,z] of window.IslandGames.sports)
    entries.push([key,name,'Finish a round',icon,2,x,z,4]);
+ // Only an unseen entry earns a banner. The book also knows about pre-existing saves.
+ function record(S,id,value){
+  const d=S.opts.play.discovery,old=d.book?.[id]||0;
+  if(old>=value)return false;
+  if(!old&&!state(S)[id]){
+   const entry=entries.find(row=>row[0]===id);
+   if(entry)(S.unlocks??=[]).push(entry)
+  }
+  d.book={...d.book,[id]:value};
+  return true
+ }
  function mark(S,id,value=2){
-  const a=S.opts.play,d=a.discovery;
-  if((d.book?.[id]||0)>=value)return;
-  d.book={...d.book,[id]:value};a.persistDiscovery(d)
+  if(record(S,id,value))S.opts.play.persistDiscovery(S.opts.play.discovery)
+ }
+ function announce(S,t){
+  const g=S.play,queue=S.unlocks;
+  if(!queue?.length)return;
+  // The canvas creates a stacking context below the home carousel.
+  const layer=g.hud.parentElement.parentElement.querySelector('.unlockLayer');
+  if(!layer)return;
+  const blocked=S.observe||S.sport||g.phase||g.reading||S.discover.mode||S.discover.cross||g.hud.closest('.islandMap');
+  if(g.banner&&(blocked||g.banner.parentElement!==layer)){
+   g.banner.remove();g.banner=null
+  }
+  if(blocked)return;
+  if(g.banner){
+   const dt=Math.min(.1,t-g.bannerTime);g.bannerTime=t;
+   if(document.activeElement!==g.banner&&!g.holding)g.remaining-=dt;
+   if(g.remaining<=0){g.banner.remove();g.banner=null;queue.shift()}
+   return
+  }
+  const entry=queue[0],[,name,,icon]=entry;
+  const b=g.banner=document.createElement('button');
+  b.className='unlockToast';b.type='button';
+  b.setAttribute('aria-label','New discovery unlocked. Open '+name+' in the discovery book');
+  b.innerHTML='<i aria-hidden="true">'+icon+'</i><span><small>New discovery unlocked</small><b>'+name+'</b></span><svg width="17" height="20" viewBox="0 0 17 20" aria-hidden="true"><path d="m5 4 6 6-6 6" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"/></svg>';
+  g.remaining=5;g.bannerTime=t;g.holding=false;
+  b.onpointerdown=()=>{g.holding=true};
+  b.onpointerup=b.onpointercancel=b.onpointerleave=()=>{g.holding=false};
+  b.onclick=()=>{
+   if(g.banner!==b)return;
+   open(S,entry);
+   if(g.reading){b.remove();g.banner=null;queue.shift()}
+  };
+  layer.appendChild(b)
  }
  function state(S){
   const a=S.opts.play,d=a.discovery,out={...d.book};
@@ -46,7 +87,7 @@ window.IslandBook=(()=>{
   for(const key of Object.keys(d.records||{}))out[key]=2;
   return out
  }
- function open(S){
+ function open(S,selected){
   const g=S.play,H=S.G.hanu;
   if(S.sport||g.phase||S.discover.mode||g.reading)return;
   g.controller?.reset();H.walking=false;S.opts.play.quiet();
@@ -67,17 +108,20 @@ window.IslandBook=(()=>{
     e.preventDefault();buttons[(i+(e.shiftKey?-1:1)+buttons.length)%buttons.length].focus()
    }
   };
-  function page(n){
+  function page(n,target){
    tabs.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===n)));
    list.innerHTML=entries.filter(row=>row[4]===n).map(([id,name,goal,icon])=>{
     const v=seen[id]||0;
     if(id==='shells'&&v)goal+=' · '+(((S.opts.play.discovery.shells||0)&31).toString(2).split('1').length-1)+'/5';
     if(n===2&&v===2)goal='Best score · '+(Number(S.opts.play.discovery.records?.[id])||0);
-    return '<article class="level'+v+'"><i aria-hidden="true">'+(v?icon:'🔒')+'</i><div><b>'+name+'</b><span>'+goal+'</span></div><strong>'+(v===2?'✓ Done':v?'Found':'Locked')+'</strong></article>'
+    return '<article class="level'+v+'"'+(target===id?' aria-current="true" tabindex="-1"':'')+'><i aria-hidden="true">'+(v?icon:'🔒')+'</i><div><b>'+name+'</b><span>'+goal+'</span></div><strong>'+(v===2?'✓ Done':v?'Found':'Locked')+'</strong></article>'
    }).join('');
    list.scrollTop=0
   }
-  tabs.forEach((b,i)=>b.onclick=()=>page(i));page(0);closeButton.focus({preventScroll:true})
+  tabs.forEach((b,i)=>b.onclick=()=>page(i));page(selected?.[4]??0,selected?.[0]);
+  const row=Array.from(list.querySelectorAll('article')).find(el=>el.hasAttribute('aria-current'));
+  if(row)list.scrollTop+=row.getBoundingClientRect().top-list.getBoundingClientRect().top-(list.clientHeight-row.clientHeight)/2;
+  (row||closeButton).focus({preventScroll:true})
  }
  function build(T,S,loader){
   const book=S.book=new T.Group();book.position.set(.94,S.island.height(.94,3.56)+1.55,3.56);
@@ -102,11 +146,12 @@ window.IslandBook=(()=>{
    const key=g.bookKey;
    key.hidden=!book.visible||range>6||pos.z>1||pos.z< -1||Math.abs(pos.x)>.91||Math.abs(pos.y)>.6||!!S.observe;
    if(!key.hidden){key.style.left=(50+pos.x*50)+'%';key.style.top=(50-pos.y*50)+'%'}
+   announce(S,t);
    if(S.observe||t-last<.35)return;
    last=t;
    const a=S.opts.play,d=a.discovery;
    let changed=false;
-   const discover=(id,v=1)=>{if((d.book?.[id]||0)<v){d.book={...d.book,[id]:v};changed=true}};
+   const discover=(id,v=1)=>{if(record(S,id,v))changed=true};
    for(const [id,,,,,x,z,r] of entries){
     if(x==null||id==='monkeys'&&!g.troupe.length||id==='setu'&&!S.setu)continue;
     if(Math.hypot(p.x-x,p.z-z)<r)discover(id,id==='bamboo'?2:1)
