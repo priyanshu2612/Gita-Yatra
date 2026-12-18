@@ -315,6 +315,7 @@ function build(opts){
   const r=rng(7);
   if(G){S.island=(opts.painted?window.getPaintedIsland:window.getHanuIsland)(U);
     const morning=opts.sky==='morning',night=opts.sky==='night';
+    if(S.island.uni.valley)S.island.uni.valley.value=+!!opts.valley;
     S.island.uni.night.value=+night;S.island.uni.dawn.value=+morning;
     if(morning||night){
       hemi.color.set(night?0x8baeff:0xffd4b1);hemi.groundColor.set(night?0x574677:0x977181);
@@ -1350,7 +1351,11 @@ const soundscape=(()=>{
   }else step=0;
   if(!last)last=p.clone();else last.copy(p)
  }
- return {mix,pause,bell,channels(sounds,music){if(!scene?.opts.play)return;pause();Object.assign(scene.opts.play.flags,{sounds,music});resume()},mount(S){pause();scene=S;if(ctx)resume()}}
+ function note(hz){
+  if(!ctx||!scene?.opts.play?.flags.sounds)return;
+  const t=ctx.currentTime;for(const [ratio,v] of [[1,.16],[2,.052],[3.02,.031]])tone(fx,hz*ratio,v,t,.85/ratio)
+ }
+ return {mix,pause,bell,note,channels(sounds,music){if(!scene?.opts.play)return;pause();Object.assign(scene.opts.play.flags,{sounds,music});resume()},mount(S){pause();scene=S;if(ctx)resume()}}
 })();
 function chimeTemple(S){
  S.landmarks.ring=1;
@@ -1589,7 +1594,20 @@ function placeFrame(S,H,t,dt){
  return false
 }
 
+function startSport(S,key){
+ if(!S.G?.hanu||S.sport||!window.IslandGames?.find(key))return;
+ takeControl();R.ptr.clear();
+ S.sport=IslandGames.open(T,S,R,key,soundscape.note,id=>startSport(S,id))
+}
 function islandPlay(S){
+ S.sports=window.IslandGames?.stations(T,S,gltfL)||[];
+ S.sportsTroupe=()=>{
+   if(!S.extraTeam){
+    const group=new T.Group();group.visible=false;S.scene.add(group);
+    S.extraTeam=makeTroupe({scene:group,island:S.island})
+   }
+   return S.extraTeam
+ };
  discover(S);
  sacredPlaces(S);
  const a=S.opts.play,flags=a.flags,I=S.island;
@@ -1613,11 +1631,79 @@ function islandPlay(S){
  }
 }
 function plantable(I,x,z){return I.shore(x,z)>10&&I.height(x,z)>-.62&&I.lake(x,z)>1.07&&Math.hypot(x+26,z+29)>9.2&&Math.hypot(x,z)>1}
+// A positive Y on the stick points towards the bottom of the screen.
+function playerControls(S,H,hud){
+ const g=S.play;
+ const panel=document.createElement('div');panel.className='playerPad';
+ panel.innerHTML='<div class="moveStick" role="group" aria-label="Move Hanuman" title="Drag to move · WASD or arrow keys"><i></i></div><button class="leapKey" aria-label="Jump" title="Jump · Space"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 11L12 4L19 11M12 4V17M6 21H18"/></svg>Jump</button>';
+ hud.appendChild(panel);
+ const stick=panel.firstChild,knob=stick.firstChild,jump=panel.lastChild,keys=new Set();
+ let pointer=null;
+ const blocked=()=>S.sport||g.phase||g.trip||S.discover.mode||S.discover.cross||S.life.riding||R.orb.tR>26;
+ function steer(x,y){
+  const length=Math.hypot(x,y),scale=1/Math.max(1,length);
+  knob.style.transform='translate('+x*scale*24+'px,'+y*scale*24+'px)';
+  if(length<.13||blocked()){
+   if(H.input)H.walking=false;
+   H.input=null;return
+  }
+  takeControl();R.intro=null;
+  if(!H.input){
+   H.sleeping=false;H.em=null;
+   if(!g.flight&&!g.near)S.opts.onWalk?.()
+  }
+  H.input={angle:Math.atan2(-x,-y),speed:Math.min(1,.18+.82*length)};
+  H.walking=true
+ }
+ function leap(){
+  if(blocked()||g.flight||H.j>=0)return;
+  takeControl();H.sleeping=false;H.em=null;H.j=0;
+  soundscape.note(523)
+ }
+ jump.onpointerdown=e=>{if(e.button===0)leap()};
+ jump.onclick=e=>{if(e.detail===0)leap()};
+ function move(e){
+  if(e.pointerId!==pointer)return;
+  const b=stick.getBoundingClientRect();
+  steer((e.clientX-b.left-b.width*.5)/30,(e.clientY-b.top-b.height*.5)/30)
+ }
+ stick.onpointerdown=e=>{
+  if(pointer!==null||e.button!==0)return;
+  pointer=e.pointerId;stick.setPointerCapture(pointer);move(e)
+ };
+ stick.onpointermove=move;
+ const axes={KeyW:[0,-1],ArrowUp:[0,-1],KeyS:[0,1],ArrowDown:[0,1],KeyA:[-1,0],ArrowLeft:[-1,0],KeyD:[1,0],ArrowRight:[1,0]};
+ function keyboard(){
+  let x=0,y=0;
+  for(const key of keys){x+=axes[key][0];y+=axes[key][1]}
+  steer(x,y)
+ }
+ stick.onpointerup=stick.onpointercancel=stick.onlostpointercapture=e=>{if(e.pointerId===pointer){pointer=null;keyboard()}};
+ g.controller={
+  key(e){
+   if(e.type==='keyup'){if(keys.delete(e.code)&&pointer===null)keyboard();return}
+   if(blocked()||e.altKey||e.ctrlKey||e.metaKey||document.hidden||!hud.isConnected||!R.visible||R.canvas.style.visibility==='hidden'||e.target.closest?.('input,textarea,select,[contenteditable=true]'))return;
+   if(e.code==='Space'){
+    if(e.target.closest?.('button')&&e.target!==jump&&e.target.matches(':focus-visible'))return;
+    e.preventDefault();if(!e.repeat)leap()
+   }else if(axes[e.code]){
+    e.preventDefault();if(!keys.has(e.code)){keys.add(e.code);if(pointer===null)keyboard()}
+   }
+  },
+  reset(){pointer=null;keys.clear();steer(0,0)},
+  update(){
+   panel.hidden=!!blocked();jump.hidden=g.flight;
+   if(panel.hidden&&(H.input||keys.size||pointer!==null))this.reset()
+  }
+ };
+ g.controller.update()
+}
+
 function outingHUD(S,H,host){
  const g=S.play,a=S.opts.play;
  const hud=document.createElement('div');hud.className='trailUI';
  hud.innerHTML='<div class="talk" role="status"></div><div class="task"></div><div class="altitude" hidden></div>';
- host.appendChild(hud);g.hud=hud;g.task=hud.querySelector('.task');g.talk=hud.querySelector('.talk');g.controls=hud.querySelector('.altitude');g.last='';
+ host.appendChild(hud);playerControls(S,H,hud);g.hud=hud;g.site=null;g.task=hud.querySelector('.task');g.talk=hud.querySelector('.talk');g.controls=hud.querySelector('.altitude');g.last='';
  const button=(parent,label,fn,aria=label)=>{
   const b=document.createElement('button');b.textContent=label;b.setAttribute('aria-label',aria);
   b.onclick=e=>{e.stopPropagation();fn()};parent.appendChild(b)
@@ -1866,6 +1952,7 @@ function adventureFrame(S,H,t,dt,host){
    }
  }else{g.checked=0;g.buttons('none',[])}
  landmarkFrame(S,H,t,dt);
+ window.IslandGames?.nearby(S,H,t,id=>startSport(S,id));
  g.talk.classList.toggle('troupe',!!(near&&message));
  if(g.talk.textContent!==message)g.talk.textContent=message
 }
@@ -1919,6 +2006,24 @@ function gameify(S){
   const staticHanu=()=>loadModel('hanu').then(m=>{if(S.dead)return;if(!m){S.hanuSprite();return}const g=new T.Group();g.add(modelMesh(m,1.45));placeHanu(g,{})});
   // the walking Hanu: a rigged model with a walk cycle; falls back to the still model
   if(S.opts.hanu3d)loadWalker().then(w=>{if(S.dead)return;if(!w){staticHanu();return}
+    // The animated model is cached across meadow changes. Restore the source material on exit.
+    w.root.traverse(o=>{
+      if(!o.isMesh)return;
+      const base=o.userData.originalMat??=o.material;
+      if(!S.opts.valley){o.material=base;return}
+      const cel=o.material=base.clone();
+      cel.onBeforeCompile=shader=>{
+        shader.fragmentShader=shader.fragmentShader.replace('#include <output_fragment>',`
+          vec3 nrm=normalize(normal);
+          float lit=dot(nrm,normalize(vec3(-.55,.72,.45)));
+          vec3 tone=mix(vec3(.44,.47,.64),vec3(1.02,.96,.83),smoothstep(.08,.14,lit));
+          outgoingLight=mix(diffuseColor.rgb*tone,outgoingLight,.22);
+          outgoingLight=mix(vec3(.035,.021,.042),outgoingLight,smoothstep(.12,.21,abs(nrm.z)));
+          #include <output_fragment>
+          gl_FragColor.a=.42;
+        `);
+      };
+    });
     const g=new T.Group();g.add(w.root);const mixer=new T.AnimationMixer(w.root);const act=mixer.clipAction(w.clip);act.play();act.timeScale=0;
     placeHanu(g,{mixer,act,walker:1})});
   // one lit diya on the ground for every day of the current streak, scattered around the clearing (capped at 60)
@@ -2090,13 +2195,14 @@ function gameStep(S,dt,now,cam){
     const flying=S.play.flight;
     H.lift=lerp(H.lift||0,flying?S.play.alt:0,Math.min(1,dt*4));
     const visit=S.discover;
+    if(H.input&&!H.sleeping)H.walking=true;
     if(visit.mode)H.walking=false;
     if(visit.cross&&H.sleeping)visit.cross=0;
     if(visit.cross&&(!H.walking||Math.abs(pos.z-38)>8.4)){visit.cross=0;H.walking=false}
-    let walking=H.walking&&!H.sleeping,face=visit.cross?(visit.cross<0?0:Math.PI):S.observe?.heading??R.orb.th;
+    let walking=H.walking&&!H.sleeping,face=visit.cross?(visit.cross<0?0:Math.PI):S.observe?.heading??(R.orb.th+(H.input?.angle||0));
     if(flying&&!walking)face+=Math.PI;
     if(walking||H.crossing&&H.crossing.i!==H.crossing.to){
-      const dx=-Math.sin(face),dz=-Math.cos(face),step=dt*(S.observe?1.15:flying?7:3.3);
+      const dx=-Math.sin(face),dz=-Math.cos(face),step=dt*(S.observe?1.15:flying?7:3.3)*(H.input?.speed||1);
       face+=Math.PI;
       const I=S.island,x=pos.x+dx*step,z=pos.z+dz*step;
       if(!flying&&((Math.abs(x+31)<13&&Math.abs(z-38)<6.8&&Math.abs(x+31)>1.04)||
@@ -2129,7 +2235,7 @@ function gameStep(S,dt,now,cam){
     H.sh.position.set(pos.x,ground+.14,pos.z);H.sh.visible=!S.play.trip&&H.lift<.3;
     if(H.sleeping)face=H.away+Math.PI;else if(S.play.near&&!walking)face=Math.atan2(4.7-pos.x,12.6-pos.z);
     H.rest=clamp((H.rest||0)+dt*(H.sleeping&&H.j<0?1.65:-3),0,1);
-    if(H.act){H.act.timeScale+=((walking&&!flying?(S.observe ? .85 : 1.725):0)-H.act.timeScale)*Math.min(1,dt*8);if(!walking&&H.act.timeScale<.05){H.act.timeScale=0;H.act.time+=(0-H.act.time)*(-Math.expm1(-dt*6.32))}H.mixer.update(dt)}
+    if(H.act){H.act.timeScale+=((walking&&!flying?(S.observe ? .85 : 1.725*(H.input?.speed||1)):0)-H.act.timeScale)*Math.min(1,dt*8);if(!walking&&H.act.timeScale<.05){H.act.timeScale=0;H.act.time+=(0-H.act.time)*(-Math.expm1(-dt*6.32))}H.mixer.update(dt)}
     let d=face-H.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));H.yaw-=d*Math.expm1(-dt*(walking?7.4:2.24));
     let y=0,sx=1,sy=1,spin=0;
     if(H.j>=0){H.j+=dt;const p=H.j/1.05;
@@ -2183,6 +2289,7 @@ function hanuNear(R,e){const H=R.S&&R.S.G&&R.S.G.hanu;if(!H||!H.g.visible)return
   return Math.abs(e.clientX-(f[0]+h[0])/2)<hw&&e.clientY>h[1]-Math.max(34,ht*.3)&&e.clientY<f[1]+Math.max(24,ht*.15)}
 function hanuTap(R){const S=R.S,G=S.G;const H=G.hanu;
   if(S.play?.phase)return;
+  S.play?.controller?.reset();
   if(S.play?.near&&H){
     H.walking=false;
     const now=performance.now();
@@ -2190,9 +2297,9 @@ function hanuTap(R){const S=R.S,G=S.G;const H=G.hanu;
     else H.tapTime=now;
     return
   }
-  if(S.play?.flight&&H){H.walking=!H.walking;return}
+  if(S.play?.flight&&H){H.walking=false;return}
   if(H.sleeping){
-    H.sleeping=false;H.walking=true;
+    H.sleeping=false;H.walking=false;
     const o=R.orb;o.tTh=o.th=H.away;o.vt=0;
     return;
   }
@@ -2258,6 +2365,9 @@ function ensure(){
   const cam=new T.PerspectiveCamera(42,1,.1,320);
   R={canvas,renderer,cam,S:null,key:null,raf:0,last:0,
     orb:{th:.35,ph:1.2,r:10,vt:0,vp:0,tTh:.35,tPh:1.2,tR:10,idle:0},ptr:new Map(),moved:0,pinch:0};
+  for(const type of ['keydown','keyup'])window.addEventListener(type,e=>R.S?.play?.controller?.key(e));
+  const release=()=>R.S?.play?.controller?.reset();
+  window.addEventListener('blur',release);document.addEventListener('visibilitychange',release);
   bindInput(R);
   return R;
 }
@@ -2272,10 +2382,6 @@ function bindInput(R){
     if(R.ptr.size===1)touchAt(e);
     const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;p.lt=performance.now();R.moved+=Math.abs(dx)+Math.abs(dy);o.idle=0;
     if(R.ptr.size===1){
-      const H=R.S?.G?.hanu;
-      if(H&&!R.S.discover?.mode&&!R.S.life?.riding&&o.tR<27&&!R.S.play?.phase&&R.moved>=8&&!H.sleeping&&!R.pinchGesture&&!H.walking){
-        H.walking=true;H.em=null;if(!R.S.play?.flight&&!R.S.play?.near)R.S.opts.onWalk?.()
-      }
       o.tTh-=dx*.0085;o.vt=R.S?.G?0:-dx*.0085;o.tPh=clamp(o.tPh-dy*.006,.42,1.42)}
     else if(R.ptr.size===2){if(R.S?.G?.hanu)R.S.G.hanu.walking=false;const [a,b]=[...R.ptr.values()];const d=Math.hypot(a.x-b.x,a.y-b.y);if(R.pinch){o.tR=clamp(o.tR*Math.pow(R.pinch/d,1.65),6.5,R.S&&R.S.G?156:17)}R.pinch=d}});
   const up=e=>{const p=R.ptr.get(e.pointerId);R.ptr.delete(e.pointerId);if(R.ptr.size<2)R.pinch=0;if(!R.ptr.size&&R.S&&e.pointerType!=='mouse')R.S.touching=0;
@@ -2324,7 +2430,7 @@ for(const type of ['pointerdown','pointerup','pointercancel','wheel','keydown','
 window.addEventListener('blur',takeControl);
 function observeIsland(r,S,dt){
  const H=S.G?.hanu,g=S.play;
- if(!H||!g||S.discover?.mode||S.discover?.cross||S.life.riding||r.orb.tR>26||!S.opts.play.flags.observe||r.ptr.size||H.sleeping||H.crossing||g.phase||g.flight||g.trip||g.returning||g.carry!==null||S.landmarks.inside){
+ if(!H||H.input||!g||S.discover?.mode||S.discover?.cross||S.life.riding||r.orb.tR>26||!S.opts.play.flags.observe||r.ptr.size||H.sleeping||H.crossing||g.phase||g.flight||g.trip||g.returning||g.carry!==null||S.landmarks.inside){
   takeControl();return
  }
  if(performance.now()-lastInput<15000)return;
@@ -2369,7 +2475,7 @@ function observeIsland(r,S,dt){
 // Blur only pixels outside the featured subject's focus range on WebGL2.
 function drawIsland(r,S,lens){
  const renderer=r.renderer;
- if(!S.observe||!renderer.capabilities.isWebGL2){renderer.render(S.scene,lens);return}
+ if((!S.observe&&!S.opts.valley)||!renderer.capabilities.isWebGL2){renderer.render(S.scene,lens);return}
  if(!r.focus){
   const target=new T.WebGLRenderTarget(1,1);
   // r149 selects display encoding for screen and XR targets only.
@@ -2378,7 +2484,7 @@ function drawIsland(r,S,lens){
   target.texture.encoding=renderer.outputEncoding;
   target.texture.internalFormat='RGBA8';
   target.depthTexture=new T.DepthTexture(1,1);
-  const uniforms={sceneColor:{value:target.texture},depthMap:{value:target.depthTexture},focus:{value:8},pixel:{value:new T.Vector2()},planes:{value:new T.Vector2()}};
+  const uniforms={sceneColor:{value:target.texture},depthMap:{value:target.depthTexture},valley:{value:false},focus:{value:8},pixel:{value:new T.Vector2()},planes:{value:new T.Vector2()}};
   const pass=new T.Scene(),cam=new T.OrthographicCamera(-1,1,1,-1,0,1);
   pass.add(new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({
    uniforms,depthTest:false,depthWrite:false,
@@ -2387,7 +2493,44 @@ function drawIsland(r,S,lens){
     uniform sampler2D sceneColor,depthMap;
     uniform vec2 pixel,planes;
     uniform float focus;
+    uniform bool valley;
+    // Four overlapping neighbourhoods. Weight smooth regions most to avoid bleeding across silhouettes.
+    vec4 patchMean(vec3 c,vec3 a,vec3 b,vec3 d,vec3 e){
+      vec3 avg=(c+a+b+d+e)*.2;
+      vec3 variance=max(vec3(0.),(c*c+a*a+b*b+d*d+e*e)*.2-avg*avg);
+      float w=1./(.001+dot(variance,vec3(.27,.52,.21)));
+      return vec4(avg,1.)*(w*w);
+    }
+    float ink(float a){return 1.-smoothstep(.009,.025,abs(a-.42));}
+    vec3 wash(){
+      vec4 center=texture2D(sceneColor,v);
+      vec3 c=center.rgb;
+      if(ink(center.a)>.5)return c;
+      float size=1.48;
+      if(focus>0.){
+        float z = texture2D(depthMap,v).x;
+        float dist=planes.x*planes.y/mix(planes.y,planes.x,z);
+        size+=1.15*smoothstep(.2,.75,abs(1.-focus/dist));
+      }
+      vec2 x=pixel*vec2(size,.23),y=pixel*vec2(-.16,size*.83);
+      vec4 a=texture2D(sceneColor,v+x),b=texture2D(sceneColor,v+y);
+      vec4 d=texture2D(sceneColor,v-x),e=texture2D(sceneColor,v-y);
+      float rim=max(max(ink(a.a),ink(b.a)),max(ink(d.a),ink(e.a)));
+      vec4 sum=patchMean(c,a.rgb,b.rgb,texture2D(sceneColor,v+x+y).rgb,texture2D(sceneColor,v+.46*(x+y)).rgb)
+              +patchMean(c,b.rgb,d.rgb,texture2D(sceneColor,v-x+y).rgb,texture2D(sceneColor,v+.46*(y-x)).rgb)
+              +patchMean(c,d.rgb,e.rgb,texture2D(sceneColor,v-x-y).rgb,texture2D(sceneColor,v-.46*(x+y)).rgb)
+              +patchMean(c,e.rgb,a.rgb,texture2D(sceneColor,v+x-y).rgb,texture2D(sceneColor,v+.46*(x-y)).rgb);
+      vec3 paint=mix(c,sum.rgb/sum.a,.91);
+      float lum=dot(paint,vec3(.24,.64,.12));
+      float level=lum*14.;
+      float band=(floor(level)+smoothstep(.34,.66,fract(level)))/14.;
+      paint+=.55*(band-lum);
+      paint=mix(paint,paint*vec3(.76,.92,1.04)+vec3(.024,.023,.06),.66*(1.-smoothstep(.16,.65,lum)));
+      return mix(paint,vec3(.185,.135,.19),rim*.82);
+    }
+
     void main(){
+     if(valley){gl_FragColor=vec4(wash(),1.);return;}
      float z=texture2D(depthMap,v).x;
      float distanceZ=planes.x*planes.y/mix(planes.y,planes.x,z);
      float radius=2.2*smoothstep(.19,.74,abs(1.-focus/distanceZ));
@@ -2406,7 +2549,8 @@ function drawIsland(r,S,lens){
  const w=r.canvas.width,h=r.canvas.height;
  target.setSize(w,h);
  uniforms.pixel.value.set(renderer.getPixelRatio()/w,renderer.getPixelRatio()/h);
- uniforms.focus.value=S.observe.focus;
+ uniforms.valley.value=!!S.opts.valley;
+ uniforms.focus.value=S.observe?.focus||0;
  uniforms.planes.value.set(lens.near,lens.far);
  renderer.setRenderTarget(target);
  renderer.render(S.scene,lens);
@@ -2620,11 +2764,19 @@ function islandVisibility(scene){
 
 function frame(ts){
   const r=R;if(!r)return;
-  if(!r.canvas.isConnected||document.hidden){soundscape.pause();document.getElementById("phone")?.classList.remove("islandMap");takeControl();r.last=0;r.raf=0;return}
+  if(!r.canvas.isConnected||document.hidden){r.S?.play?.controller?.reset();if(!r.canvas.isConnected)r.S?.sport?.close();soundscape.pause();document.getElementById("phone")?.classList.remove("islandMap");takeControl();r.last=0;r.raf=0;return}
   r.raf=requestAnimationFrame(frame);
   const open=!!document.querySelector('#layer>:not(.toast),#gold,#game,#fconf'); // hide under sheets/pop-ups (not toasts) so iOS taps reach them
-  r.canvas.style.visibility=open?'hidden':'';if(open||!r.visible){r.last=0;soundscape.pause();takeControl();return}
+  r.canvas.style.visibility=open?'hidden':'';if(open||!r.visible){r.S?.play?.controller?.reset();r.last=0;soundscape.pause();takeControl();return}
   const dt=Math.min(.067,r.last?(ts-r.last)/1000:.016);r.last=ts;const now=ts/1000;const S=r.S;if(!S)return;
+  if(S.pendingSport&&S.G?.hanu){const key=S.pendingSport;S.pendingSport=null;startSport(S,key)}
+  S.play?.controller?.update();
+  if(S.sport){
+   const game=S.sport,lens=game.cam;
+   game.tick(dt);CAMU.value.copy(lens.position);S.U.time.value=now;
+   S.island.update(dt,lens,lens.position);S.island.cull??=islandVisibility(S.island.scene);S.island.cull(lens);
+   soundscape.mix(S,lens);drawIsland(r,S,lens);return
+  }
   observeIsland(r,S,dt);
   const o=r.orb;o.idle+=dt;if(!S.G&&o.idle>3.5&&r.ptr.size===0)o.tTh+=dt*.09;
   // a fling keeps turning and slows down, like a game camera
@@ -2686,14 +2838,20 @@ window.Tree3D={
   mount(el,opts){
     takeControl();
     const r=ensure();if(!r)return false;
+    r.S?.play?.controller?.reset();r.S?.sport?.close();
     if(opts.visit||r.key!==opts.key){dispose(r.S);r.S=build(opts);r.key=opts.key}else r.S.opts=opts;
     if(!opts.visit&&r.orb.tR>26)r.orb.tR=r.orb.r=16;
     if(opts.camR&&!r.camSet){r.camSet=1;Object.assign(r.orb,{r:opts.camR,tR:opts.camR})}
     if(opts.game&&!r.introDone){r.introDone=1;Object.assign(r.orb,opts.shorePreview&&r.S.setu?{th:0,tTh:0,ph:.96,tPh:.96,r:12,tR:12}:{th:.70,tTh:.70,ph:1.15,tPh:1.15,r:16,tR:16})}
+    if(opts.game&&r.valley!==!!opts.valley){
+     r.valley=!!opts.valley;
+     if(r.valley||!opts.shorePreview)r.orb.ph=r.orb.tPh=r.valley?1.34:1.15
+    }
     if(opts.visit){
      const [th,ph,dist]=arrivals[opts.visit]?.slice(2)||({monkeys:[Math.PI,1.18,15],pond:[Math.PI/2,.8,13],mango:[0,1.31,15],swing:[.24,1.32,13],cow:[.12,1.28,13],falls:[-.4,1.34,16],temple:[-.07,1.35,18],peacock:[.05,1.32,12]})[opts.visit]||[0,1.46,16];
      Object.assign(r.orb,{th,tTh:th,ph,tPh:ph,r:dist,tR:dist})
     }
+    r.S.pendingSport=opts.sport;
     el.appendChild(r.canvas);soundscape.mount(r.S);
     if(opts.game&&!el.querySelector('.t3fx')){const fx=document.createElement('div');fx.className='t3fx';fx.innerHTML='<i></i><i></i><i></i><b></b>';el.appendChild(fx)}
     if(!r.ro){r.ro=new ResizeObserver(resize);}r.ro.disconnect();r.ro.observe(el);resize();
