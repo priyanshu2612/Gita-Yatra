@@ -4,33 +4,39 @@ window.IslandBook=(()=>{
  /** @typedef {[string,string,string,string,number?,number?,number?]} Listing */
  /** @type {Listing[]} */
  const listings=[
- ['seva','Seva Village','Walk to the courtyard well','🏘️',46.65,19,9],
- ['temple','Ram Naam Mandir','Ring the temple bell','🔔',20,-12,7],
- ['falls','Waterfall','Step through the falling water','💧',-19,12,6],
- ['breathe','Meditation cave','Finish four guided breaths','🕯️',-19,8,2],
- ['bridge','Hanging bridge','Cross the ravine','🌉',-31,38,9],
- ['setu','Ram Setu','Step onto the sacred stones','🪨',5,-86,7],
- ['lotus','Lotus garden','Offer a lotus','🪷',-26,-19.6,5],
- ['jetty','Boat jetty','Set sail','🛶',0,84,5],
- ['cottage','Hanu’s cottage','Hang a sticker','🏡',16,21,5],
- ['library','Ancient library','Read a verse','📜',-16,24,5],
- ['stars','Stargazing hill','Watch the stars','🌌',31,27,5],
- ['bamboo','Bamboo grove','Walk among the bamboo','🎋',-31,23.5,4],
- ['ghat','Prayer ghat','Float a diya','🪔',-67,2,5],
- ['shells','Seashell beach','Collect all five shells','🐚',-82,0,10],
+ ['ridge','Sunset Ridge','Reach the western lookout','🌅',-104,-22,6],
+ ['garden','Ram Naam Garden','Chant राम by the bells','🪔',39,34,6],
+ ['sanctuary','Butterfly Sanctuary','Visit the wildflowers','🦋',42,5,5],
+ ['spring','Sanjeevani Mountain','Reach the summit','⛰️',45,-23,7],
+ ['meadow','Seva Meadow','Visit the Focus flowers','🌼',-29,41,5],
+ ['journal','Journal pavilion','Walk to the writing desk','📖',10,2,3],
+ ['seva','Seva Village','Walk to the courtyard well','🏘️',-51.35,25,9],
+ ['temple','Ram Naam Mandir','Ring the temple bell','🔔',0,-43,7],
+ ['falls','Waterfall','Step through the falling water','💧',72,12,6],
+ ['breathe','Meditation cave','Finish four guided breaths','🕯️',72,8,2],
+ ['bridge','Hanging bridge','Cross the ravine','🌉',-31,-38,9],
+ ['setu','Ram Setu','Step onto the sacred stones','🪨',0,124,7],
+ ['lotus','Lotus garden','Offer a lotus','🪷',-32,48,5],
+ ['jetty','Boat jetty','Set sail','🛶',-91,-91,5],
+ ['cottage','Hanu’s cottage','Hang a sticker','🏡',-68,22,5],
+ ['library','Floating library','Read a verse','📜',-99,-99,5],
+ ['stars','Stargazing hill','Watch the stars','🌌',48,86,5],
+ ['bamboo','Bamboo grove','Walk among the bamboo','🎋',-31,-19,4],
+ ['ghat','Prayer ghat','Float a diya','🪔',-32,68,5],
+ ['shells','Seashell beach','Collect all five shells','🐚',-85,95,10],
  ['treasure','Hidden chests','Open a treasure chest','🎁'],
  ['daisy','Wildflower meadow','Replant a daisy','🌼'],
- ['swing','Forest swing','Sit on the swing','🍃',-11,-3,4],
- ['mango','Mango tree','Shake down some mangoes','🥭',11,4,5],
+ ['swing','Forest swing','Sit on the swing','🍃',-36,-15,4],
+ ['mango','Mango tree','Shake down some mangoes','🥭',-34,11,5],
  ['fish','Fish pond','Feed the fish','🐟',-57,-11,5],
- ['nandi','Nandi','Greet Nandi','🐂',18,-11,6],
- ['ganesh','Ganeshji','Receive a blessing','🌺',21,-13,7],
- ['peacock','Peacock','Tap to see a dance','🦚',-6,3,5],
- ['monkeys','Baby monkeys','Jump with the troupe','🐒',4.7,12.6,5],
+ ['nandi','Nandi','Greet Nandi','🐂',-2,-42,6],
+ ['ganesh','Ganeshji','Receive a blessing','🌺',1,-44,7],
+ ['peacock','Peacock','Tap to see a dance','🦚',43,7,5],
+ ['monkeys','Baby monkeys','Jump with the troupe','🐒',-44,-10,5],
  ['cow','Gauri','Pet Gauri after a 7-day streak','🐄']
  ];
  /** @type {Array<[string,string,string,string,number,number?,number?,number?]>} */
- const entries=listings.map(([id,name,goal,icon,x,z,r],i)=>[id,name,goal,icon,i<19?0:1,x,z,r]);
+ const entries=listings.map(([id,name,goal,icon,x,z,r],i)=>[id,name,goal,icon,i<listings.findIndex(row=>row[0]==='swing')?0:1,x,z,r]);
  for(const [key,name,icon,x,z] of window.IslandGames.sports)
    entries.push([key,name,'Finish a round',icon,2,x,z,4]);
  // Only an unseen entry earns a banner. The book also knows about pre-existing saves.
@@ -155,8 +161,9 @@ window.IslandBook=(()=>{
    const discover=(id,v=1)=>{if(record(S,id,v))changed=true};
    for(const [id,,,,,x,z,r] of entries){
     if(x==null||id==='monkeys'&&!g.troupe.length||id==='setu'&&!S.setu)continue;
-    if(Math.hypot(p.x-x,p.z-z)<r)discover(id,id==='bamboo'||(id==='seva'&&Math.hypot(p.x-x,p.z-z)<3)?2:1)
+    if(Math.hypot(p.x-x,p.z-z)<r)discover(id,['ridge','meadow','journal','sanctuary','bamboo'].includes(id)||(id==='seva'&&Math.hypot(p.x-x,p.z-z)<3)?2:1)
    }
+   if(p.y>30&&Math.hypot(p.x-42,p.z+91)<3)discover('spring',2);
    if(S.near)discover('treasure');
    if(g.carry!=null||g.last?.startsWith("flower")&&g.last!=="flower-1")discover('daisy');
    const c=S.life.cow?.position;if(c&&Math.hypot(p.x-c.x,p.z-c.z)<4)discover('cow');

@@ -15,6 +15,7 @@ const sports=[
  ['bells','Musical bells','🔔',20,-10,'Watch the coloured bells and repeat their tune. Five melodies grow longer each round.']
 ];
 const PI=Math.PI,clamp=(v,a,b)=>Math.max(a,Math.min(v,b));
+for(const sport of sports)[sport[3],sport[4]]=window.IslandPlan.games[sport[0]];
 const find=id=>sports.find(s=>s[0]===id);
 function kit(T){
  const vec=(...p)=>new T.Vector3(...p);
@@ -69,6 +70,15 @@ function stations(T,S,loader){
   const flag=group(mark,0,1.79,0);
   ring(flag,gold,0,0,0,.39,.05);
   useModel(flag,names[id],{marker:true});
+  if(['classic','bowling','pots','spear','disc'].includes(id)){
+   for(const side of [-1,1]){
+    const px=x+side*2.35,pz=z-2.4;
+    const h=S.island.height(px,pz)-mark.position.y;
+    const prop=group(mark,side*2.35,h+(id==='bowling'?.53:1.43),-2.4);
+    useModel(prop,id==='spear'?'Target':names[id],{marker:true});
+    if(id!=='bowling')pole(mark,wood,side*2.35,h+.61,-2.4,.067,1.26,.078)
+   }
+  }
   sites.push({id,name,x,z,mark,flag})
  }
  return sites
@@ -80,7 +90,7 @@ function nearby(S,H,t,launch){
  let next=null;
  for(const s of S.sports){
   const d=Math.hypot(p.x-s.x,p.z-s.z);
-  s.mark.visible=d<23;
+  s.mark.visible=d<23&&s.id!=='bells';
   if(s.mark.visible){s.flag.position.y=1.83+.058*Math.sin(t*2+s.x);s.flag.rotation.y=.65*Math.sin(t*.91)}
   if(d<3.6&&ready)next=s
  }
@@ -102,7 +112,7 @@ function open(T,S,r,id,note,again){
  hud.innerHTML='<header><button class="sportExit" aria-label="Exit game">×</button><strong>'+spec[1]+'</strong><b class="sportScore">0</b></header><div class="sportStatus"></div><div class="sportPad"></div><div class="sportMessage" aria-live="polite"></div><footer></footer><section></section>';
  const get=s=>hud.querySelector(s),pad=get('.sportPad'),footer=get('footer'),panel=get('section');
  const cam=new T.PerspectiveCamera(45,r.cam.aspect,.08,310),sea=id==='race',air=id==='kite';
- const stage=group(S.scene,0,sea?-2.25:-.52,sea?154:119);
+ const stage=group(S.scene,62,sea?-2.25:-.52,sea?224:187);
  const saved={pos:H.g.position.clone(),rot:H.g.rotation.clone(),scale:H.g.scale.clone(),visible:H.g.visible,shadow:H.sh.visible,rate:H.act?.timeScale};
  H.g.visible=false;H.sh.visible=false;
  const borrowed=[],effects=[],tempLights=new T.HemisphereLight(0xfff3df,0x9c775a,.45);stage.add(tempLights);
