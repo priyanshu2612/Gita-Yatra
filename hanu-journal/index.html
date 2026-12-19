@@ -1109,6 +1109,24 @@ input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;bac
 @keyframes unlockSpark{0%,100%{transform:scale(.6) rotate(-28deg)}50%{transform:scale(1.22) rotate(18deg)}}
 @keyframes entryGlow{from{background:#ffca48}}
 @media(prefers-reduced-motion:reduce){.trailUI .unlockToast,.unlockToast i,.unlockToast::before,.unlockToast::after,.fieldList article[aria-current]{animation:none}}
+#phone:has(.retreat) :is(.immtop,.hbr,#tabs,.trailUI,.hdlg,.hemo,.chestHint,.t3fx){display:none!important}
+.trailUI .meditate{position:absolute;bottom:max(16%,112px);left:50%;transform:translateX(-50%);padding-inline:24px}
+.trailUI .meditate.raised{bottom:calc(max(16%,112px) + 55px)}
+.trailUI .meditate[hidden]{display:none}
+.retreat{position:absolute;inset:0;z-index:8;display:flex;flex-direction:column;align-items:center;text-align:center;justify-content:space-between;padding:calc(env(safe-area-inset-top) + 52px) 12px calc(env(safe-area-inset-bottom) + 22px);background:linear-gradient(#10293391,transparent 35%,transparent 75%,#14242550);color:#fffcf0;touch-action:none}
+.sitTitle{display:grid;gap:4px;text-shadow:0 2px 8px #152924b0;font-size:17px}
+.sitTitle time{font-size:38px;line-height:1.15;font-weight:700;font-variant-numeric:tabular-nums}
+.retreat p{position:absolute;top:23%;margin:0;max-width:85%;font-size:19px;line-height:1.32;text-wrap:balance;font-weight:650;text-shadow:0 1px 8px #132320,0 1px 3px #132320}
+.retreat section{width:min(360px,100%);background:#fff8e9;color:#482d19;padding:16px 12px;border:2px solid #704121;border-radius:24px;box-shadow:0 5px #63391d}
+.retreat button{font:inherit;font-weight:750;min-height:44px;border-radius:24px;color:inherit;background:#f2e4ce;padding:0 6px;min-width:0}
+.sitOptions,.sitActions{display:flex;gap:5px;margin-top:12px}
+.sitOptions{margin-bottom:6px;font-size:14px}
+.retreat button{flex:1}
+.retreat button[aria-pressed=true],.sitActions button:last-child{background:linear-gradient(#ffce66,#ff9b32);border:2px solid #784416;color:#462608}
+.sitActions button:last-child{flex:1.6}
+.sitting section{background:none;border:none;box-shadow:none;padding:0;width:125px}
+.sitting section>:not(.sitActions),.sitting .sitActions button:first-child{display:none}
+@media(max-height:650px){.retreat{padding-block:12px}.retreat:not(.sitting) section{padding:7px}.sitTitle time{font-size:26px}.retreat p{font-size:15px;top:22%}.sitOptions,.sitActions{margin-top:5px}}
 </style>
 </head>
 <body>
@@ -1153,7 +1171,7 @@ let visitSpot=new URLSearchParams(location.search).has('sanjeevani')?'spring':''
 const optionsList=[
  ['sounds','Island sounds','Water, birds, footsteps, wind and bells.'],
  ['music','Flute music','A gentle melody while you explore.'],
- ['observe','Observation mode','After 15 idle seconds, Hanu explores nearby. Tap to take control.'],
+ ['observe','Observation mode','After 10 idle seconds, the camera tours the island. Tap to take control.'],
  ['monkeys','Monkey dance','Meet the troupe beside the flower trail.'],
  ['daisies','Move white flowers','Pick a nearby daisy and plant it elsewhere.'],
  ['stones','Place my golden stone','Carry it to Ram Setu after all four activities.'],
@@ -1183,7 +1201,7 @@ function refreshDaylight(){
  const d=new Date();d.setHours(0,0,0,0);
  const changed=+d!==+TODAY;
  if(changed){TODAY=d;delivery=null}
- if((changed||currentSky()!==skyChoice)&&document.getElementById('h3d')&&!layer.children.length)render()
+ if(!document.querySelector('.retreat')&&(changed||currentSky()!==skyChoice)&&document.getElementById('h3d')&&!layer.children.length)render()
 }
 setInterval(refreshDaylight,30000);
 document.addEventListener('visibilitychange',refreshDaylight);
@@ -1217,6 +1235,18 @@ function adventureOptions(){
   harvest(){if(owner===S){S.mangoes=(S.mangoes||0)+6;save()}return owner.mangoes||0},
   flags:prefs(),moves:S.flowerMoves||{},mission:delivery,
   notify:toast,quiet:closeHanuDialog,
+  canMeditate(){
+   if(F.state==='run'){toast('Finish your running Focus timer first.');return false}
+   return owner===S
+  },
+  recordMeditation(seconds,place){
+   if(owner!==S)return;
+   recordFocus(seconds);
+   const cards=immWidgets();
+   document.querySelectorAll('#icar .islide').forEach((el,i)=>{if(cards[i])el.innerHTML=cards[i]});
+   toast(place+' · '+durationLabel(seconds/60)+' added to Focus');
+   goldCheck()
+  },
   plant(id,x,z){if(owner!==S)return;S.flowerMoves={...S.flowerMoves,[id]:[+x.toFixed(3),+z.toFixed(3)]};save()},
   land(){if(owner!==S)return;S.explore={...prefs(),flight:false};save()},
   delivered(){if(owner!==S)return;delivery=null;confetti(26);toast('Your golden stone is on Ram Setu!')}
@@ -1670,7 +1700,7 @@ function vHomeClassic(){
   const nr=nextReward(),cur=Math.max(st,best());
   const tk=dkey(TODAY),te=S.entries.filter(e=>e.date===tk).length,me=monthEntries(TODAY.getFullYear(),TODAY.getMonth()).length;
   const ma=moodAvg(tk),mc=S.moods.filter(x=>x.date===tk).length;
-  const fo=S.focus.filter(x=>x.date===tk&&x.done);const fm=fo.reduce((s,x)=>s+x.mins,0);
+  const fo=S.focus.filter(x=>x.date===tk&&x.done);const fm=fo.reduce((s,x)=>s+focusMinutes(x),0);
   const lastG=[...S.grat].sort((a,b)=>a.date<b.date?1:-1)[0];
   return `<div class="hdr"><div><h2 class="homeSalute">Jai Shri Ram${S.profile&&S.profile.name?', '+esc(S.profile.name):''}!</h2></div><div class="r">${chip()}<button class="ava" data-act="profile" aria-label="Profile"><img src="${IMG('mood_4')}" alt=""></button></div></div>
   ${setuHero()}
@@ -1682,7 +1712,7 @@ function vHomeClassic(){
    <button class="hcard tap" data-tab="journal"><img class="ic" src="${IMG('ic_journal')}" alt=""><h4>Journal</h4><b class="cu" data-n="${te}">${te}</b><span>${te===1?'entry':'entries'} today<br>${me} this month</span></button>
    <button class="hcard tap" data-tab="jar"><img class="ic" src="${IMG('ic_jar')}" alt=""><h4>Gratitude pot</h4><b class="cu" data-n="${gMonth(TODAY.getFullYear(),TODAY.getMonth()).length}">${gMonth(TODAY.getFullYear(),TODAY.getMonth()).length}</b><span>palm leaves this month<br>${lastG?'“'+esc(lastG.text.slice(0,20))+'…”':''}</span></button>
    <button class="hcard tap" data-tab="mood"><img class="ic" src="${IMG('ic_mood')}" alt=""><h4>Mood</h4><b style="font-size:19px">${ma===null?'–':MOODS[ma][0]}</b><span>${mc} check-in${mc===1?'':'s'} today</span></button>
-   <button class="hcard tap" data-tab="focus"><img class="ic" src="${IMG('ic_focus')}" alt=""><h4>Focus</h4><b class="cu" data-n="${fo.length}">${fo.length}</b><span>flower${fo.length===1?'':'s'} today<br>${fm} min focused</span></button>
+   <button class="hcard tap" data-tab="focus"><img class="ic" src="${IMG('ic_focus')}" alt=""><h4>Focus</h4><b class="cu" data-n="${fo.length}">${fo.length}</b><span>flower${fo.length===1?'':'s'} today<br>${durationLabel(fm)} focused</span></button>
   </div></div>
   ${collSec('Your collection')}
   ${gameCard()}`;
@@ -1811,7 +1841,7 @@ async function loadTree3D(){
   const style=paintedMeadow;
   if(!window.THREE)await loadSceneScript('vendor/three.min.js');
   await loadSceneScript(style?'painted-island.js?v=yatra2':'island.js?v=yatra2');
-  if(!window.Tree3D)await loadSceneScript('tree3d.js?v=yatra2');
+  if(!window.Tree3D)await loadSceneScript('tree3d.js?v=still2');
 }
 /* Immersive home: the month's 3D meadow fills the screen behind the Home cards */
 /* focus flowers for the 3D meadow: this month's finished sessions, or a preview of N days (never saved) */
@@ -1988,7 +2018,7 @@ function dayCard(k){
    <div class="dsec"><h4>Journal <span>${E.length} note${E.length===1?'':'s'}</span></h4>${E.length?E.map(e=>`<div class="card bd" style="margin-bottom:8px;padding:12px;display:flex;gap:10px;align-items:flex-start"><div style="flex:1"><span class="more" style="font-weight:700;font-size:12px">${e.time||''}</span>${e.photo?`<img src="${e.photo==='sample'?IMG('scene_unlock'):e.photo}" style="width:100%;border-radius:14px;margin-top:6px" alt="">`:''}<p style="margin:4px 0 0;font-size:14.5px">${esc(e.text)}</p></div><img src="${IMG('st_'+e.sticker)}" style="width:36px;height:36px" alt=""></div>`).join(''):'<p class="more" style="margin:0">No entries.</p>'}</div>
    <div class="dsec"><h4>Mood <span>${M.length} check-in${M.length===1?'':'s'}</span></h4><div class="card" style="background:var(--grey);padding:10px">${curve}</div></div>
    <div class="dsec"><h4>Gratitude <span>${G.length}</span></h4>${G.length?G.map(x=>`<div class="gnote"><img src="${IMG('palm_leaf')}" alt=""><div style="flex:1">${esc(x.text)}</div><img src="${IMG('st_'+x.sticker)}" alt=""></div>`).join(''):'<p class="more" style="margin:0">No scrolls.</p>'}</div>
-   <div class="dsec"><h4>Focus <span>${Fo.filter(x=>x.done).reduce((s,x)=>s+x.mins,0)} min</span></h4>${Fo.length?`<div class="prow">${Fo.map(x=>`<img src="${IMG(x.done?bloomId(x.mins):'bloomDead')}" alt="">`).join('')}</div>`:'<p class="more" style="margin:0">No sessions.</p>'}</div>
+   <div class="dsec"><h4>Focus <span>${durationLabel(Fo.filter(x=>x.done).reduce((s,x)=>s+focusMinutes(x),0))}</span></h4>${Fo.length?`<div class="prow">${Fo.map(x=>`<img src="${IMG(x.done?bloomId(x.mins):'bloomDead')}" alt="">`).join('')}</div>`:'<p class="more" style="margin:0">No sessions.</p>'}</div>
    ${stk.length?`<div class="dsec"><h4>Stickers <span>${stk.length}</span></h4><div class="prow">${stk.map(x=>`<img src="${IMG('st_'+x)}" style="width:38px;height:38px" alt="">`).join('')}</div></div>`:''}
   </div></div>`;
 }
@@ -2257,47 +2287,60 @@ function openWhy(){
 }
 
 // focus
-let F={mins:25,state:'idle'};let fTimer=null;
-const timerBloom=frac=>bloomId(F.mins,Math.min(3,Math.floor(frac*4)));
+// Keep integer minutes in focus_sessions. Exact durations for partial
+// minutes travel with the user's synced settings, keyed by the same row id.
+function recordFocus(seconds){
+ const id='f'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+ const rec={id,date:dkey(new Date()),mins:Math.max(1,Math.floor(seconds/60)),done:true};
+ if(seconds%60)(S.focusSeconds??={})[id]=seconds;
+ S.focus.push(rec);save();return rec
+}
+function focusMinutes(row){return (S.focusSeconds?.[row.id]??row.mins*60)/60}
+function durationLabel(minutes){
+ const sec=Math.round(minutes*60),m=Math.floor(sec/60),s=sec%60;
+ return s?(m?m+'m ':'')+s+'s':m+' min'
+}
+let F={mins:0,state:'idle'};let fTimer=null;
+const timerBloom=frac=>bloomId(F.mins||Math.floor(F.el/60),Math.min(3,Math.floor(frac*4)));
 const ISL=[[50,38],[33,46],[67,46],[50,54],[25,54],[75,54],[40,62],[60,62],[50,70],[30,38],[70,38]];
 const fSpeed=()=>$('#sFast').checked?60:1;
 function vFocus(){
   const tk=dkey(TODAY),today=S.focus.filter(x=>x.date===tk);
   const done=today.filter(x=>x.done),fail=today.filter(x=>!x.done);
-  const mins=done.reduce((s,x)=>s+x.mins,0);
+  const mins=done.reduce((s,x)=>s+focusMinutes(x),0);
   const last30=[...Array(30)].map((_,i)=>addDays(TODAY,i-29));
   const tot30=S.focus.filter(x=>x.done&&parse(x.date)>addDays(TODAY,-30)).length;
-  const min30=S.focus.filter(x=>x.done&&parse(x.date)>addDays(TODAY,-30)).reduce((t,x)=>t+x.mins,0);
+  const min30=S.focus.filter(x=>x.done&&parse(x.date)>addDays(TODAY,-30)).reduce((t,x)=>t+focusMinutes(x),0);
   const plants=[...done.map(x=>bloomId(x.mins)),...fail.map(()=>'bloomDead')];
   const totP=S.focus.filter(x=>x.done).length,MS=[[10,'laddoo','Golden laddoo'],[25,'gada','Golden gada'],[50,'mountain','Sanjeevani']],nm=MS.find(m=>totP<m[0]);
   return `<div class="fimm"><img class="bg" src="${IMG('focus_bg')}" alt=""><div class="fstage">
    <div class="fhdr"><h2>Focus</h2><span class="glass"><img src="${IMG(done.length?dayBloom(done):bloomId(F.mins))}" style="width:20px;height:20px" alt="">${done.length} today</span></div>
    <div class="island"><img src="${IMG('plot_grass')}" alt="">${plants.slice(0,ISL.length).map((p,i)=>`<img class="pl" src="${IMG(p)}" style="left:${ISL[i][0]}%;top:${ISL[i][1]}%;animation-delay:${i*.08}s" alt="">`).join('')}</div></div>
-  <div class="sec" style="padding-top:0"><div class="card glasscard"><div class="fcta"><img src="${IMG('hanu_meditate')}" alt="Hanu"><p>Shall we focus together?<small>Set a timer and sit with Hanu. Finish a session to earn a flower in your meadow.</small></p></div>
-   <div class="mins">${[[15,'quick'],[25,'classic'],[45,'deep'],[60,'marathon']].map(([m,l])=>`<button class="${F.mins===m?'on':''}" data-act="fmin" data-m="${m}" style="height:76px"><img style="display:block;width:28px;height:30px;margin:0 auto 2px" src="${IMG(bloomId(m))}" alt="">${m}<small>${l}</small></button>`).join('')}</div>
-   <button class="pb blue" data-act="fstart">Start timer</button></div></div></div>
-  <div class="sec"><div class="sh"><h3>Today</h3><span class="more">${mins} min focused</span></div>
+  <div class="sec" style="padding-top:0"><div class="card glasscard"><div class="fcta"><img src="${IMG('hanu_meditate')}" alt="Hanu"><p>Shall we focus together?<small>Free counts up from zero. Find 15 lotus platforms around the island to meditate, starting at Ram Naam Mandir.</small></p></div>
+   <div class="mins">${[[0,'open'],[15,'quick'],[30,'steady'],[45,'deep'],[60,'long']].map(([m,l])=>`<button class="${F.mins===m?'on':''}" data-act="fmin" ${F.state==='run'?'disabled':''} data-m="${m}" style="height:76px"><img style="display:block;width:28px;height:30px;margin:0 auto 2px" src="${IMG(bloomId(m))}" alt="">${m||'Free'}<small>${l}</small></button>`).join('')}</div>
+   <button class="pb blue" data-act="fstart">${F.state==='run'?'Return to timer':'Start timer'}</button></div></div></div>
+  <div class="sec"><div class="sh"><h3>Today</h3><span class="more">${durationLabel(mins)} focused</span></div>
    <div class="card" style="background:var(--grey)">${plants.length?`<div class="prow">${[...done.map(x=>[bloomId(x.mins),x.sticker]),...fail.map(()=>['bloomDead'])].map(([p,st],i)=>`<span style="position:relative">${`<img src="${IMG(p)}" style="animation-delay:${i*.06}s" alt="">`}${st?`<img src="${IMG('st_'+st)}" style="position:absolute;right:-4px;bottom:-2px;width:20px;height:20px" alt="">`:''}</span>`).join('')}</div><div style="font-size:13px;color:var(--sub);font-weight:600;margin-top:8px">${done.length} flower${done.length===1?'':'s'} earned${fail.length?` · ${fail.length} ended early`:''}</div>`:'<p class="more" style="margin:0">No timer yet today. Finish a session to earn your first flower.</p>'}</div></div>
   ${nm?`<div class="sec" style="padding-top:0"><div class="teaser"><div class="im" style="width:60px;height:60px"><img src="${IMG('st_'+nm[1])}" style="filter:none" alt=""></div><div style="flex:1"><span>Focus milestone</span><b>${nm[2]} sticker at ${nm[0]} flowers</b><div class="prog" style="background:#fff9"><i style="width:${Math.round(totP/nm[0]*100)}%;background:#E0662A"></i></div><span>${totP}/${nm[0]} flowers earned</span></div></div></div>`:''}
-  ${(()=>{const w=[...Array(7)].map((_,i)=>{const d=addDays(TODAY,i-6),k=dkey(d),ss=S.focus.filter(x=>x.date===k),ok=ss.filter(x=>x.done);return{d,k,im:dayBloom(ss),ok:ok.length,m:ok.reduce((t,x)=>t+x.mins,0),any:ss.length}}),mx=Math.max(30,...w.map(x=>x.m)),tm=w.reduce((t,x)=>t+x.m,0),tp=w.reduce((t,x)=>t+x.ok,0);
-  return `<div class="sec"><div class="sh"><h3>Last week</h3><span class="more">${tp} flower${tp===1?'':'s'} · ${tm} min</span></div><div class="fwk">${w.map(x=>`<button class="tap ${x.k===tk?'td':''}" data-act="daycard" data-k="${x.k}" aria-label="${DOW[x.d.getDay()]}: ${x.m} minutes"><img class="${x.ok||x.any?'':'barren'}" src="${IMG(x.im)}" alt=""><div class="fb"><i style="height:${Math.max(x.m?8:0,Math.round(x.m/mx*100))}%"></i></div><b>${x.m?x.m+'m':'–'}</b><span>${DOW[x.d.getDay()]}</span></button>`).join('')}</div></div>`})()}
-  <div class="sec g"><div class="sh"><h3>Last 30 days</h3><span class="more">${tot30} flower${tot30===1?'':'s'} · ${min30>=60?Math.round(min30/60)+' hrs':min30+' min'}</span></div>
+  ${(()=>{const w=[...Array(7)].map((_,i)=>{const d=addDays(TODAY,i-6),k=dkey(d),ss=S.focus.filter(x=>x.date===k),ok=ss.filter(x=>x.done);return{d,k,im:dayBloom(ss),ok:ok.length,m:ok.reduce((t,x)=>t+focusMinutes(x),0),any:ss.length}}),mx=Math.max(30,...w.map(x=>x.m)),tm=w.reduce((t,x)=>t+x.m,0),tp=w.reduce((t,x)=>t+x.ok,0);
+  return `<div class="sec"><div class="sh"><h3>Last week</h3><span class="more">${tp} flower${tp===1?'':'s'} · ${durationLabel(tm)}</span></div><div class="fwk">${w.map(x=>`<button class="tap ${x.k===tk?'td':''}" data-act="daycard" data-k="${x.k}" aria-label="${DOW[x.d.getDay()]}: ${durationLabel(x.m)}"><img class="${x.ok||x.any?'':'barren'}" src="${IMG(x.im)}" alt=""><div class="fb"><i style="height:${Math.max(x.m?8:0,Math.round(x.m/mx*100))}%"></i></div><b>${x.m?x.m<1?Math.round(x.m*60)+'s':Math.floor(x.m)+'m':'–'}</b><span>${DOW[x.d.getDay()]}</span></button>`).join('')}</div></div>`})()}
+  <div class="sec g"><div class="sh"><h3>Last 30 days</h3><span class="more">${tot30} flower${tot30===1?'':'s'} · ${durationLabel(min30)}</span></div>
    <div class="f30"><div class="f30h">${['M','T','W','T','F','S','S'].map(x=>`<span>${x}</span>`).join('')}</div>
    <div class="f30g">${'<i></i>'.repeat((last30[0].getDay()+6)%7)}${last30.map(d=>{const k=dkey(d),s=S.focus.filter(x=>x.date===k),ok=s.filter(x=>x.done).length;
      const im=dayBloom(s);
      return `<button class="tap ${k===tk?'td':''} ${ok?'on':''}" data-act="daycard" data-k="${k}" aria-label="${d.getDate()} ${MON[d.getMonth()]}: ${ok} flower${ok===1?'':'s'}"><img class="${ok||s.length?'':'barren'}" src="${IMG(im)}" alt="">${ok>1?`<em>${ok}</em>`:''}<span>${d.getDate()}</span></button>`}).join('')}</div>
-   <div class="f30l">${[15,25,45,60].map(m=>`<span><img src="${IMG(bloomId(m))}" alt="">${m}m</span>`).join('')}<span><img src="${IMG('bloomDead')}" alt="">Left early</span></div></div></div>`;
+   <div class="f30l">${[15,30,45,60].map(m=>`<span><img src="${IMG(bloomId(m))}" alt="">${m}m</span>`).join('')}<span><img src="${IMG('bloomDead')}" alt="">Left early</span></div></div></div>`;
 }
 function focusRun(){
-  const left=Math.max(0,F.mins*60-F.el),frac=Math.min(1,F.el/(F.mins*60));
+  const left=F.mins?Math.max(0,F.mins*60-F.el):F.el,frac=Math.min(1,F.el/((F.mins||60)*60));
   const st=F.state==='quit'?'bloomDead':timerBloom(frac);
   const C=2*Math.PI*130;
   let p;
-  if(F.state==='run')p=`<div class="fcta"><img src="${IMG('hanu_meditate')}" alt=""><p>Breathe, mitra. Gather your strength.<small>Like Hanuman before the great leap. Stay, and your flower keeps growing.</small></p></div><button class="pb grey" style="margin-top:12px" data-act="fquit">Give up</button>`;
-  else if(F.state==='done')p=`<div class="fcta"><img src="${IMG('hanu_cheer')}" alt=""><p>Shabaash! Your timer is done.<small>${F.mins} minutes, one new flower and a stone for Ram ji.</small></p></div><div class="more" style="margin:12px 0 8px;font-weight:600">Tag this flower with a sticker</div>${stStrip('fst',null)}<button class="pb" style="margin-top:12px" data-act="fclose">Back to my garden</button>`;
+  if(F.state==='run')p=`<div class="fcta"><img src="${IMG('hanu_meditate')}" alt=""><p>Breathe, mitra. Gather your strength.<small>Like Hanuman before the great leap. Stay, and your flower keeps growing.</small></p></div><button class="pb grey" style="margin-top:12px" data-act="fquit">${F.mins?'End early':'Finish'}</button>`;
+  else if(F.state==='done')p=`<div class="fcta"><img src="${IMG('hanu_cheer')}" alt=""><p>Shabaash! Your timer is done.<small>${durationLabel(F.el/60)}, one new flower and a stone for Ram ji.</small></p></div><div class="more" style="margin:12px 0 8px;font-weight:600">Tag this flower with a sticker</div>${stStrip('fst',null)}<button class="pb" style="margin-top:12px" data-act="fclose">Back to my garden</button>`;
   else p=`<div class="fcta"><img src="${IMG('mood_2')}" alt=""><p>This session ended early.<small>Even Hanuman needed a reminder of his strength. Try again soon.</small></p></div><button class="pb" style="margin-top:12px" data-act="fclose">Try again later</button>`;
   return `<div class="frun"><img class="bg" src="${IMG('focus_bg')}" alt="">${F.state==='run'?'<button class="fmin" data-act="fhide" aria-label="Minimise timer"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>':''}
-   <div class="tm" id="ftm">${pad(Math.floor(left/60))}:${pad(Math.floor(left%60))}<small>${F.state==='done'?'Session complete':F.state==='quit'?'Session ended':F.mins+' min session'}</small></div>
+   <div class="tm" id="ftm">${pad(Math.floor(left/60))}:${pad(Math.floor(left%60))}<small>${F.state==='done'?'Session complete':F.state==='quit'?'Session ended':F.mins?F.mins+' min session':'Free focus'}</small></div>
    <svg class="ring" viewBox="0 0 270 270"><circle cx="135" cy="135" r="130" stroke="#ffffff55"/><circle id="fring" cx="135" cy="135" r="130" stroke="#fff" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-frac)}"/></svg>
    <div class="pot"><img src="${IMG('plot_empty')}" alt=""><img class="gp grow" id="fpl" src="${IMG(st)}" alt=""></div>
    <div class="panel">${p}</div></div>`;
@@ -2311,17 +2354,18 @@ function miniSync(){
     $('#tabs').after(m)}
   miniTick();
 }
-function miniTick(){const t=$('#fmt');if(!t)return;const left=Math.max(0,F.mins*60-F.el),frac=Math.min(1,F.el/(F.mins*60));
+function miniTick(){const t=$('#fmt');if(!t)return;const left=F.mins?Math.max(0,F.mins*60-F.el):F.el,frac=Math.min(1,F.el/((F.mins||60)*60));
   t.textContent=pad(Math.floor(left/60))+':'+pad(Math.floor(left%60));$('#fmbar').style.width=(frac*100)+'%';
   const st=timerBloom(frac);const im=$('#fmpl');if(im.src!==IMG(st))im.src=IMG(st)}
 function endFocus(){clearInterval(fTimer);F.state='quit';F.min=false;miniSync();S.focus.push({date:dkey(TODAY),mins:F.mins,done:false});save();layer.innerHTML=focusRun()}
-function fTick(){
-  F.el=(Date.now()-F.start)/1000*fSpeed();
-  const frac=Math.min(1,F.el/(F.mins*60));
-  if(frac>=1){clearInterval(fTimer);if(F.min){F.min=false;miniSync()}F.state='done';F.el=F.mins*60;const rec={date:dkey(TODAY),mins:F.mins,done:true};S.focus.push(rec);save();layer.innerHTML=focusRun();bindStrip('fst',k=>{rec.sticker=k;save()});confetti(40);return}
+function fTick(finish=false){
+  F.el=(Date.now()-F.start)/1000*(F.mins?fSpeed():1);
+  if(finish&&!F.mins&&F.el<1){toast('Give it a second to start.');return}
+  const frac=Math.min(1,F.el/((F.mins||60)*60));
+  if(F.mins?frac>=1:finish===true){clearInterval(fTimer);if(F.min){F.min=false;miniSync()}F.state='done';F.el=F.mins?F.mins*60:Math.floor(F.el);const rec=recordFocus(F.el);layer.innerHTML=focusRun();bindStrip('fst',k=>{rec.sticker=k;save()});confetti(40);return}
   const st=timerBloom(frac);const pl=$('#fpl');
   if(pl&&pl.src!==IMG(st)){pl.src=IMG(st);pl.classList.remove('grow');void pl.offsetWidth;pl.classList.add('grow')}
-  const left=F.mins*60-F.el;const t=$('#ftm');if(t)t.firstChild.textContent=pad(Math.floor(left/60))+':'+pad(Math.floor(left%60));
+  const left=F.mins?F.mins*60-F.el:F.el;const t=$('#ftm');if(t)t.firstChild.textContent=pad(Math.floor(left/60))+':'+pad(Math.floor(left%60));
   const r=$('#fring');if(r)r.style.strokeDashoffset=2*Math.PI*130*(1-frac);
   if(F.min)miniTick();
 }
@@ -2660,12 +2704,12 @@ document.addEventListener('click',ev=>{
   mpick(){mday=t.dataset.k;render();dayCard(t.dataset.k)},
   dprev(){mday=dkey(addDays(parse(mday),-1));render()},
   dnext(){if(mday<dkey(TODAY)){mday=dkey(addDays(parse(mday),1));render()}},
-  fmin(){F.mins=+t.dataset.m;render()},
+  fmin(){if(F.state==='run')return;F.mins=+t.dataset.m;render()},
   fstart(){if(F.state==='run'){F.min=false;miniSync();layer.innerHTML=focusRun();return}F={mins:F.mins,start:Date.now(),el:0,state:'run'};layer.innerHTML=focusRun();clearInterval(fTimer);fTimer=setInterval(fTick,250)},
-  fquit(){endFocus()},
+  fquit(){F.mins?endFocus():fTick(true)},
   fhide(){F.min=true;layer.innerHTML='';render()},
   fopen(){F.min=false;miniSync();layer.innerHTML=focusRun()},
-  fminix(){$('#fconf')?.remove();const c=document.createElement('div');c.id='fconf';c.innerHTML=`<div class="box"><img src="${IMG('mood_2')}" alt=""><h3>Exit the timer?</h3><p>Are you sure you want to exit the timer? If you stop early, you won’t earn this flower.</p><button class="pb" data-act="fconfno">No, keep going</button><button class="pb grey" data-act="fconfyes">Yes, exit timer</button></div>`;$('#phone').appendChild(c)},
+  fminix(){if(!F.mins){fTick(true);return}$('#fconf')?.remove();const c=document.createElement('div');c.id='fconf';c.innerHTML=`<div class="box"><img src="${IMG('mood_2')}" alt=""><h3>Exit the timer?</h3><p>Are you sure you want to exit the timer? If you stop early, you won’t earn this flower.</p><button class="pb" data-act="fconfno">No, keep going</button><button class="pb grey" data-act="fconfyes">Yes, exit timer</button></div>`;$('#phone').appendChild(c)},
   fconfno(){$('#fconf')?.remove()},
   fconfyes(){$('#fconf')?.remove();endFocus()},
   fclose(){F={mins:F.mins,state:'idle'};layer.innerHTML='';tab='focus';sub=null;render();$('#app .screen')?.scrollTo(0,0)},
@@ -2689,7 +2733,7 @@ document.addEventListener('click',ev=>{
   })[a]?.();
 });
 
-$('#sReset').onclick=()=>{S=sample();S.authed=true;S.onboarded=true;save();clearInterval(fTimer);F={mins:25,state:'idle'};sub=null;layer.innerHTML='';tab='home';mday=dkey(TODAY);jm={y:TODAY.getFullYear(),m:TODAY.getMonth()};render();toast('Sample data restored')};
+$('#sReset').onclick=()=>{S=sample();S.authed=true;S.onboarded=true;save();clearInterval(fTimer);F={mins:0,state:'idle'};sub=null;layer.innerHTML='';tab='home';mday=dkey(TODAY);jm={y:TODAY.getFullYear(),m:TODAY.getMonth()};render();toast('Sample data restored')};
 $('#sOnb').onclick=()=>{S.authed=false;S.onboarded=false;ob=0;obAna=null;obPad=false;S.profile={...P0,journeys:[]};sub=null;layer.innerHTML='';save();render()};
 $('#sMiss').onclick=()=>{const y=dkey(addDays(TODAY,-1)),t=dkey(TODAY);const nz=x=>x.date!==y&&x.date!==t;S.entries=S.entries.filter(nz);S.grat=S.grat.filter(nz);S.moods=S.moods.filter(nz);S.focus=S.focus.filter(nz);save();sub=null;layer.innerHTML='';tab='home';render();toast('Yesterday is now a missed day')};
 $('#sProf').onclick=()=>{if(!S.onboarded||!S.authed)return;sub='profile';layer.innerHTML='';render()};

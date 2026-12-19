@@ -1831,6 +1831,7 @@ function placeFrame(S,H,t,dt){
  D.message='';
  if(D.mode){
   D.age+=dt;H.walking=false;
+  if(D.mode==='meditation')return true;
   if(D.mode==='boat'){
    const u=D.age,angle=Math.max(0,u-2)*.095;
    const heading=angle-2.27,r=136.3+33*Math.min(1,u/2);
@@ -1910,7 +1911,122 @@ function startSport(S,key){
  takeControl();R.ptr.clear();
  S.sport=IslandGames.open(T,S,R,key,soundscape.note,id=>startSport(S,id))
 }
+// Camera bearing points from the seat back toward the viewer. Elevated
+// switchbacks use the trail mesh's actual Y, independent of the active path.
+const retreats=[
+ ['Sanjeevani Summit',40.53,-85.2,Math.PI,31.28,'Look beyond the last bend in the trail.','Which step today took courage?','Let the open sky hold that memory.'],
+ ['Spring Lookout',64,-47,-1.3,12.25,'Follow the water with your eyes.','Where could you soften your grip today?','Let the current carry one worry away.'],
+ ['Mandir Terrace',0,-40,0,null,'Rest your gaze on the temple.','If you like, say Ram quietly to yourself.','Listen for the quiet after the sound.'],
+ ['Harbour Light',-93,-93,2.3,-.98,'Watch how the boat rests on the water.','What helps you feel anchored?','Return to the gentle rise of your breath.'],
+ ['Sunset Ridge',-104,-22,1.57,null,'Find the line where sky meets sea.','What part of your day can you let go of?','Let the horizon widen your view.'],
+ ['Ravine Edge',-31,-50,3.14,null,'Look along the bridge, one plank at a time.','What small step feels possible today?','For now, you can stay right here.'],
+ ['Stillwater Pond',-51,-11,1.57,null,'Look for a ripple on the pond.','A thought can come and go like that.','Wait for the water to settle.'],
+ ['Seva Overlook',-50,35,0,null,'Notice the rooftops of the village.','Who made your day a little easier?','Offer them a quiet thank you.'],
+ ['Lotus Bank',-32,46,3.14,null,'Let your eyes rest on a lotus.','What is slowly opening up in your life?','Let it unfold in its own time.'],
+ ['Seashell Beach',-85,95,2.4,null,'Watch a wave approach the sand.','Notice a thought without chasing it.','Let it recede with the water.'],
+ ['Setu Shore',0,119,3.14,null,'Look out toward the far shore.','Remember one small effort you made today.','One stone at a time is enough.'],
+ ['Stargazing Hill',48,91,2.5,null,'Notice how far the sky stretches.','Can you name that feeling gently?','There is space here for that feeling.'],
+ ['Ram Naam Garden',39,41,0,null,'Notice the bells among the flowers.','Try a silent Ram on your next exhale.','Rest in the pause before the next breath.'],
+ ['Cascade Pool',72,14.5,-.19,null,'Follow the falling water down to the pool.','Notice where you are holding tension.','Let your shoulders drop a little.'],
+ ['Eastern Cape',105,47,-1.94,null,'Find a patch of light in the distance.','What brought you a moment of joy today?','Stay with that memory for one breath.']
+];
+function makeRetreats(S){
+ const sites=retreats.map(([name,x,z,angle,level,...lines])=>{
+  let y=level??S.island.height(x,z);
+  if(level==null)for(let i=0;i<12;i++)y=Math.max(y,S.island.height(x+1.18*Math.sin(i*TAU/12),z+1.18*Math.cos(i*TAU/12)));
+  return {name,x,z,y:y+.23,angle,lines}
+ });
+ const canvas=document.createElement('canvas');canvas.width=canvas.height=512;
+ const c=canvas.getContext('2d');c.translate(256,256);
+ for(const [r,color] of [[256,'#663529'],[247,'#edb453'],[238,'#a94a29'],[211,'#f9cc76'],[205,'#803034']]){
+  c.fillStyle=color;c.beginPath();c.arc(0,0,r,0,TAU);c.fill()
+ }
+ for(let i=0;i<16;i++){
+  c.rotate(TAU/16);c.fillStyle=i%2?'#ffa743':'#ffe6a2';c.beginPath();
+  c.moveTo(0,24);c.bezierCurveTo(-40,94,-34,126,0,194);c.bezierCurveTo(34,126,40,94,0,24);c.fill();
+  c.beginPath();c.arc(0,224,6,0,TAU);c.fill()
+ }
+ const map=new T.CanvasTexture(canvas);map.encoding=T.sRGBEncoding;S.disp.push(map);
+ function layer(geo,mat,offset){
+  const mesh=new T.InstancedMesh(geo,mat,sites.length);
+  sites.forEach(({x,y,z},i)=>mesh.setMatrixAt(i,new T.Matrix4().makeTranslation(x,y+offset,z)));
+  S.scene.add(mesh)
+ }
+ layer(new T.CylinderGeometry(1.31,1.48,1.12,32),new T.MeshLambertMaterial({color:0xa0714b}),-.61);
+ layer(new T.CylinderGeometry(1.36,1.36,.12,32),new T.MeshLambertMaterial({color:0xffc865}),-.065);
+ layer(new T.CircleGeometry(1.34,48).rotateX(-Math.PI/2),new T.MeshBasicMaterial({map}),0);
+ return sites
+}
+function retreatFrame(S,H,host){
+ const g=S.play,D=S.discover,p=H.g.position;
+ if(S.sit){S.sit.tick();return}
+ if(!g.meditate||g.meditate.parentNode!==g.hud){
+  const b=g.meditate=document.createElement('button');b.className='meditate';b.textContent='Meditate';
+  b.onclick=e=>{e.stopPropagation();if(g.seat)openRetreat(S,H,host,g.seat)};
+  g.hud.append(b)
+ }
+ g.seat=!S.observe&&!S.sport&&!D.mode&&!D.cross&&!g.flight&&!g.trip&&!g.returning&&!g.phase&&g.carry===null&&!H.crossing&&!H.sleeping&&!S.life.riding&&H.j<0&&R.orb.tR<=26&&
+  S.retreats.find(q=>Math.abs(q.y-p.y)<1.6&&Math.hypot(p.x-q.x,p.z-q.z)<3.25);
+ g.meditate.hidden=!g.seat;
+ g.meditate.classList.toggle('raised',!!g.task.childElementCount)
+}
+function openRetreat(S,H,host,q){
+ const api=S.opts.play;
+ if(S.sit||!api.canMeditate())return;
+ takeControl();api.quiet();S.play.controller.reset();R.intro=null;
+ const p=H.g.position,origin=p.clone(),yaw=H.yaw;
+ H.walking=false;H.input=null;H.em=null;H.yaw=q.angle+Math.PI;
+ p.set(q.x,q.y,q.z);S.discover.mode='meditation';
+ const pane=document.createElement('div');pane.className='retreat';
+ pane.setAttribute('role','dialog');pane.setAttribute('aria-label',q.name);
+ pane.innerHTML='<div class="sitTitle"><strong></strong><time></time></div><p aria-live="polite"></p><section><b>How long would you like to sit?</b><div class="sitOptions"></div><small>Free counts up. Time is added to Focus.</small><div class="sitActions"><button>Cancel</button><button>Begin</button></div></section>';
+ host.append(pane);pane.querySelector('strong').textContent=q.name;
+ const clock=pane.querySelector('time'),prompt=pane.querySelector('p'),options=pane.querySelector('.sitOptions');
+ const [cancel,start]=pane.querySelectorAll('.sitActions button');
+ let limit=0,began=null,last=-1,finished=false;
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const format=s=>[Math.floor(s/60),s%60].map(n=>String(n).padStart(2,'0')).join(':');
+ for(const minutes of [0,15,30,45,60]){
+  const b=document.createElement('button');b.textContent=minutes?minutes+'m':'Free';options.append(b);
+  b.onclick=()=>{limit=minutes*60;clock.textContent=format(limit);for(const child of options.children)child.setAttribute('aria-pressed',String(child===b))};
+  b.setAttribute('aria-pressed',String(!minutes))
+ }
+ clock.textContent='00:00';
+ const lines=['Settle in. Notice your breathing.',q.lines[0],'How are you feeling right now?',...q.lines.slice(1),'Stay here as long as you like.'];
+ const elapsed=()=>began===null?0:(performance.now()-began)/1000;
+ function finish(){
+  if(finished)return;
+  finished=true;
+  const seconds=began===null?0:Math.min(limit||Infinity,Math.floor(elapsed()));
+  S.sit=null;S.discover.mode='';S.play.last='';p.copy(origin);H.yaw=yaw;
+  pane.remove();takeControl();
+  if(seconds>0)api.recordMeditation(seconds,q.name)
+ }
+ cancel.onclick=finish;
+ start.onclick=()=>{
+  if(began!==null)return finish();
+  began=performance.now();pane.classList.add('sitting');start.textContent='Finish';start.focus()
+ };
+ pane.onkeydown=e=>{if(e.key==='Escape')finish()};
+ pane.addEventListener('click',e=>e.stopPropagation());
+ start.focus({preventScroll:true});
+ S.sit={q,finish,drift:0,tick(){
+  const t=Math.floor(elapsed());
+  this.drift=reduced?0:Math.sin(elapsed()*.18)*.135;
+  if(began===null||t===last)return;
+  last=t;if(limit&&t>=limit)return finish();
+  clock.textContent=format(limit?limit-t:t);
+  const i=Math.floor((t-10)/5),message=lines[i]||'';
+  if(prompt.textContent!==message){
+   prompt.textContent=message;
+   prompt.getAnimations().forEach(a=>a.cancel());
+   if(message&&!reduced)prompt.animate([{opacity:0},{opacity:1,offset:.13},{opacity:1,offset:.86},{opacity:0}],{duration:5000,fill:'forwards'})
+  }
+ }};
+}
+
 function islandPlay(S){
+ S.retreats=makeRetreats(S);
  S.sports=window.IslandGames?.stations(T,S,gltfL)||[];
  S.sportsTroupe=()=>{
    if(!S.extraTeam){
@@ -2246,6 +2362,7 @@ function adventureFrame(S,H,t,dt,host){
    }
  }else{g.checked=0;g.buttons('none',[])}
  landmarkFrame(S,H,t,dt);
+ retreatFrame(S,H,host);
  window.IslandGames?.nearby(S,H,t,id=>startSport(S,id));
  g.talk.classList.toggle('troupe',!!(near&&message));
  if(g.talk.textContent!==message)g.talk.textContent=message
@@ -2561,7 +2678,8 @@ function gameStep(S,dt,now,cam){
      steps?21.13+1.89*clamp((-43.2-pos.z)/4.26,0,1):deck;
     const floor=visit.mode==='boat'?null:Math.abs(pos.x-72)<1.06&&Math.abs(pos.z-8)<1.06?1.187:
      harbor(pos.x,pos.z)?-.98:null;
-    const ground=(H.bridge??floor??H.deck??(flying?Math.max(-.4,S.island.height(pos.x,pos.z)):S.island.height(pos.x,pos.z)))+(H.setuHop||0);
+    const platform=S.retreats.find(q=>Math.abs(pos.y-q.y)<1.65&&Math.abs(pos.x-q.x)<1.35&&Math.hypot(pos.x-q.x,pos.z-q.z)<1.35);
+    const ground=(platform?.y??H.bridge??floor??H.deck??(flying?Math.max(-.4,S.island.height(pos.x,pos.z)):S.island.height(pos.x,pos.z)))+(H.setuHop||0);
     H.sh.position.set(pos.x,ground+.14,pos.z);H.sh.visible=!S.play.trip&&H.lift<.3;
     if(H.sleeping)face=H.away+Math.PI;else if(S.play.near&&!walking)face=Math.atan2(-44-pos.x,-10-pos.z);
     H.rest=clamp((H.rest||0)+dt*(H.sleeping&&H.j<0?1.65:-3),0,1);
@@ -2569,6 +2687,15 @@ function gameStep(S,dt,now,cam){
     if(H.act){H.act.timeScale+=((walking&&!flying?(S.observe ? .85 : 1.725*(H.input?.speed||1)):0)-H.act.timeScale)*Math.min(1,dt*8);if(!walking&&H.act.timeScale<.05){H.act.timeScale=0;H.act.time+=(0-H.act.time)*(-Math.expm1(-dt*6.32))}H.mixer.update(dt)}
     let d=face-H.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));H.yaw-=d*Math.expm1(-dt*(walking?7.4:2.24));
     animatePose(H,now,dt,walking,d,flying,S.life.riding);
+    if(S.sit){
+     H.yaw=S.sit.q.angle+Math.PI;
+     for(const side of ['Left','Right']){
+      const thigh=H.joints?.[side+'UpLeg'];
+      thigh?.rotateX(-1.36);thigh?.rotateZ(side==='Left' ? .65 : -.65);
+      H.joints?.[side+'Leg']?.rotateX(1.85);
+      H.joints?.[side+'ForeArm']?.rotateX(-.42)
+     }
+    }
     let y=0,sx=1,sy=1,spin=0;
     if(H.j>=0){H.j+=dt;const p=H.j/1.05;
       if(p<.15){const q=p/.15;sy=1-.22*Math.sin(q*Math.PI/2);sx=1+.12*Math.sin(q*Math.PI/2)}
@@ -2586,7 +2713,7 @@ function gameStep(S,dt,now,cam){
     else{H.hop-=dt;sy=1+Math.sin(now*2.2)*.018;sx=1-Math.sin(now*2.2)*.01;
       if(H.hop<0&&!H.walker){const q=-H.hop/.5;if(q<1){y=Math.sin(q*Math.PI)*.22}else H.hop=5+Math.random()*5}}
     const rest=easeIO(H.rest);
-    H.g.position.y=ground+y+rest*(.44+.022*Math.sin(now*2));
+    H.g.position.y=S.sit?S.sit.q.y-(H.walker ? .32 : 0):ground+y+rest*(.44+.022*Math.sin(now*2));
     H.g.rotation.order='YXZ';H.g.rotation.y=H.yaw+spin;
     H.g.rotation.x=-rest*1.49;
     if(H.zz){H.zz.visible=!!H.sleeping&&rest>.5;H.zz.position.copy(pos);H.zz.position.y+=.98+.085*Math.sin(now*2.4)}
@@ -2777,7 +2904,7 @@ function observeIsland(r,S,dt){
  if(!H||H.input||!g||S.discover?.mode||S.discover?.cross||S.life.riding||r.orb.tR>26||!S.opts.play.flags.observe||r.ptr.size||H.sleeping||H.crossing||g.phase||g.flight||g.trip||g.returning||g.carry!==null||S.landmarks.inside){
   takeControl();return
  }
- if(performance.now()-lastInput<15000)return;
+ if(performance.now()-lastInput<10000)return;
  const p=H.g.position,I=S.island,o=r.orb;
  if(!S.observe){
   S.opts.play.quiet();
@@ -2904,23 +3031,48 @@ function drawIsland(r,S,lens){
 function islandLens(r,S,H){
  const o=r.orb,L=S.life,a=S.observe,view=r.view||(r.view=r.cam.clone());
  if(!H||!L)return r.cam;
+ if(S.sit){
+  const {q,drift}=S.sit,angle=q.angle+drift;
+  view.copy(r.cam);view.clearViewOffset();view.fov=61;
+  const d=6.25+drift;
+  view.position.set(q.x+d*Math.sin(angle),q.y+(q.y>30?3.55:2.65)+drift*.4,q.z+d*Math.cos(angle));
+  view.lookAt(q.x,q.y+1.55,q.z);view.updateProjectionMatrix();return view
+ }
  if(S.discover?.mode==='boat'){
   view.copy(r.cam);const target=H.g.position.clone();target.y+=.36;
   view.position.setFromSphericalCoords(14,1.15,o.th).add(target);view.lookAt(target);return view
  }
  if(a){
   const elapsed=(performance.now()-a.start)/1000,u=elapsed%5;
-  const shots=[
-   ()=>[H.g.position,.87,7.8,o.th,1.24],
-
-   ()=>[S.landmarks.peacock.position,1.23,12,0,1.4],
-   ()=>[new T.Vector3(0,21,-43),3.64,23,.12,1.36],
-   ()=>[new T.Vector3(72,4.7,10),0,23,.145,1.47],
-   ()=>[new T.Vector3(-62,0,-11),.1,12,1.51,.48],
-   ()=>[L.mango.position,2.22,15,-.68,1.21]
-  ];
-  if(L.cow)shots.splice(1,0,()=>[L.cow.position,.89,8,L.cow.rotation.y+.43,1.28]);
-  if(S.play.troupe.length)shots.splice(3,0,()=>[new T.Vector3(-44,1,-10),1,16,Math.atan2(H.g.position.x+44,H.g.position.z+10),1.17]);
+  // Build the tour once per idle session. Moving subjects keep live positions.
+  if(!a.shots){
+   const fixed=(x,y,z,d,angle,tilt)=>{
+    const shot=[new T.Vector3(x,y,z),0,d,angle,tilt];
+    return ()=>shot
+   };
+   const ground=(x,z,h,...camera)=>fixed(x,S.island.height(x,z)+h,z,...camera);
+   a.shots=[
+    ()=>[H.g.position,.87,7.8,o.th,1.24],
+    L.cow&&(()=>[L.cow.position,.89,8,L.cow.rotation.y+.43,1.28]),
+    ground(-49,25,2.5,26,.24,.87), // Seva Village rooftops
+    ()=>[S.landmarks.peacock.position,1.23,12,0,1.4],
+    fixed(-32,.62,52.3,8,3.03,1.08), // lotus pond
+    S.play.troupe.length?()=>[new T.Vector3(-44,1,-10),1,16,Math.atan2(H.g.position.x+44,H.g.position.z+10),1.17]:null,
+    fixed(-31,1.32,-38,12,.04,1.04), // hanging bridge
+    fixed(0,24.64,-43,23,.12,1.36),
+    fixed(-104.3,-1,-87.7,13,-.91,1.18), // boat at the jetty
+    fixed(39,3.36,31.52,11,.08,1.39), // Ram Naam bells
+    fixed(72,4.7,10,23,.145,1.47),
+    ground(-68,19,1.85,15,.28,1.23), // cottage
+    fixed(42,34,-91,25,-.48,1.05), // Sanjeevani summit
+    fixed(-62,.1,-11,12,1.51,.48),
+    fixed(-102,1,-102,17,.79,1.25), // floating library
+    ()=>[L.mango.position,2.22,15,-.68,1.21],
+    ground(48,86,1.9,16,.32,1.16), // observatory
+    ground(10,2,2.1,12,.09,1.31) // Journal pavilion
+   ].filter(Boolean)
+  }
+  const shots=a.shots;
   const index=Math.floor(elapsed/5)%shots.length;
   const [target,h,d,theta,phi]=shots[index]();
   if(a.shot!==index){
@@ -3108,7 +3260,7 @@ function islandVisibility(scene){
 
 function frame(ts){
   const r=R;if(!r)return;
-  if(!r.canvas.isConnected||document.hidden){r.S?.play?.controller?.reset();if(!r.canvas.isConnected)r.S?.sport?.close();soundscape.pause();document.getElementById("phone")?.classList.remove("islandMap");takeControl();r.last=0;r.raf=0;return}
+  if(!r.canvas.isConnected||document.hidden){r.S?.play?.controller?.reset();if(!r.canvas.isConnected){r.S?.sit?.finish();r.S?.sport?.close()}soundscape.pause();document.getElementById("phone")?.classList.remove("islandMap");takeControl();r.last=0;r.raf=0;return}
   r.raf=requestAnimationFrame(frame);
   if(r.S?.play?.reading?.isConnected){r.last=0;soundscape.pause();return}
   const open=!!document.querySelector('#layer>:not(.toast),#gold,#game,#fconf'); // hide under sheets/pop-ups (not toasts) so iOS taps reach them
@@ -3160,23 +3312,24 @@ function frame(ts){
   // Keep silhouettes at map distance. Draw individual blossoms and
   // ornamental leaves only when the camera can resolve them.
   if(S.G)S.scene.fog.far=Math.max(S.scene.fog.far,90);
+  const lens=islandLens(r,S,actor);
+  const subject=S.observe?.audioTarget||tgt;
   if(S.village){
-   const d=Math.hypot(tgt.x+49,tgt.z-25);
+   const d=Math.hypot(subject.x+49,subject.z-25);
    S.village.visible=o.r>35||d<66;
    for(const part of S.villageDetails||[])part.visible=d<26&&o.r<40
   }
   if(S.mandir){
-   const d=Math.hypot(tgt.x,tgt.z+53);
+   const d=Math.hypot(subject.x,subject.z+53);
    S.mandir.visible=o.r>35||d<78;
    for(const part of S.groveDetails||[])part.visible=d<24&&o.r<40
   }
   if(S.mountain?.group){
-   const distance=Math.hypot(tgt.x-45,tgt.z+40);
+   const distance=Math.hypot(subject.x-45,subject.z+40);
    S.mountain.group.visible=distance<79||o.r>35;
    S.mountain.details.visible=distance<34&&o.r<42;
    S.scene.fog.far+=65*(1-smooth(24,58,distance));
   }
-  const lens=islandLens(r,S,actor);
   if(lens!==r.cam)CAMU.value.copy(lens.position);
   if(S.life){
    const overhead=o.r>35;
@@ -3203,7 +3356,7 @@ window.Tree3D={
   mount(el,opts){
     takeControl();
     const r=ensure();if(!r)return false;
-    r.S?.play?.controller?.reset();r.S?.sport?.close();
+    r.S?.sit?.finish();r.S?.play?.controller?.reset();r.S?.sport?.close();
     // Reuse the current island for travel instead of rebuilding its meshes.
     const current=r.S,h=current?.G?.hanu,play=current?.play;
     const target=arrivals[opts.visit];
