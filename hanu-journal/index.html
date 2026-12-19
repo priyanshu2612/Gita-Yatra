@@ -873,7 +873,7 @@ input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;bac
 .trailUI .altitude button:last-child{font-size:13px;width:56px}
 #phone:has(.trailUI .task button:nth-child(2)) .hbr{bottom:calc(max(16%,112px) + 60px)}
 .trailUI .task:has(button:nth-child(3)) button{padding-inline:clamp(5px,2vw,10px)}
-#phone.observing :is(.immtop,.hbr,#tabs,.trailUI,.hdlg,.hemo,.chestHint){opacity:0!important;visibility:hidden;transition:opacity .65s,visibility 0s .65s}
+#phone.observing :is(.immtop,.hbr,#tabs,.trailUI,.hdlg,.hemo,.chestHint){opacity:0!important;visibility:hidden}
 #phone.observing :is(.immtop,.hbr,#tabs,.trailUI,.hdlg,.hemo,.chestHint),#phone.observing :is(.immtop,.hbr,#tabs,.trailUI,.hdlg,.hemo,.chestHint) *{pointer-events:none!important}
 .trailUI .task{position:absolute;bottom:max(16%,112px);left:50%;transform:translateX(-50%);display:flex;width:max-content;max-width:calc(100% - 20px);gap:8px;justify-content:center;flex-wrap:wrap;row-gap:12px}
 .trailUI .talk{position:absolute;top:34%;left:50%;transform:translateX(-50%);width:max-content;max-width:78%;padding:12px 16px;background:#fff8ea;color:#3a2614;font-size:14px;line-height:1.4;font-weight:700;border:3px solid #5b3a1e;border-radius:18px;box-shadow:0 4px 0 #5b3a1e,0 10px 18px #0002}
@@ -1170,7 +1170,7 @@ let visitSpot=new URLSearchParams(location.search).has('sanjeevani')?'spring':''
 const optionsList=[
  ['sounds','Island sounds','Water, birds, footsteps, wind and bells.'],
  ['music','Flute music','A gentle melody while you explore.'],
- ['observe','Observation mode','After 10 idle seconds, the camera tours the island. Tap to take control.'],
+ ['observe','Observation mode','See Hanu on arrival and after 10 idle seconds. Tap to take control.'],
  ['monkeys','Monkey dance','Meet the troupe beside the flower trail.'],
  ['daisies','Move white flowers','Pick a nearby daisy and plant it elsewhere.'],
  ['stones','Place my golden stone','Carry it to Ram Setu after all four activities.'],
@@ -1844,7 +1844,7 @@ async function loadTree3D(){
   const style=paintedMeadow;
   if(!window.THREE)await loadSceneScript('vendor/three.min.js');
   await loadSceneScript(style?'painted-island.js?v=yatra2':'island.js?v=yatra2');
-  if(!window.Tree3D)await loadSceneScript('tree3d.js?v=lotus1');
+  if(!window.Tree3D)await loadSceneScript('tree3d.js?v=moments1');
 }
 /* Immersive home: the month's 3D meadow fills the screen behind the Home cards */
 /* focus flowers for the 3D meadow: this month's finished sessions, or a preview of N days (never saved) */
@@ -1895,7 +1895,6 @@ function hanuTapped(){const now=Date.now();
     if(Math.random()<.22){const st=HANU_STORY[Math.floor(Math.random()*HANU_STORY.length)];hanuDialog(['Want a tiny story? Tap this message and I’ll tell you one!'],{emo:'📖',onDone:()=>hanuStorySheet(st)});return}
     hanuDialog([pickR(HANU_SAY)],{emo:HANU_EMO[Math.floor(Math.random()*HANU_EMO.length)],auto:5000})},430)}
 function hanuWalked(){if(HD&&HD.el)return;if(Math.random()<.45)hanuDialog([HANU_WALK[Math.floor(Math.random()*HANU_WALK.length)]],{emo:['♪','🌼','😄','!'][Math.floor(Math.random()*4)],auto:1500})}
-function hanuLines(){const t=actN(dkey(TODAY)),nm=(S.profile&&S.profile.name)||'mitra';const h=new Date().getHours();return [`${h<12?'Shubh prabhat':h<17?'Namaste':'Shubh sandhya'}, ${nm}! Jai Shri Ram! Tap this message for today’s update.`,HANU_LINE[Math.min(t,4)]]}
 function mountHome3D(){const el=$('#h3d');if(!el)return;
   const y=TODAY.getFullYear(),m=TODAY.getMonth(),ents=monthEntries(y,m),by={};ents.forEach(e=>by[e.date]=(by[e.date]||0)+1);
   let days=Object.keys(by).sort().map(k=>({k,d:parse(k).getDate(),n:by[k]}));let c0=ents.length;
@@ -1908,7 +1907,7 @@ function mountHome3D(){const el=$('#h3d');if(!el)return;
   loadTree3D().then(()=>{if(!el.isConnected)return;
     const visit=visitSpot,sport=pendingSport;visitSpot='';pendingSport='';
     const setu=stones().map(({n},i)=>({n,width:stoneW(n),offset:setuOffset(i)}));
-    try{if(window.Tree3D.mount(el,{visit,sport,play:adventureOptions(),sky:skyChoice,painted:paintedMeadow,valley,setu,key:(valley?'valley:':'')+(Math.max(best(),streak())>=7?'cow':'')+(window.HB?.user?.()?.id||'demo')+JSON.stringify(prefs())+(delivery?.day||'')+(paintedMeadow?'painted:':'original:')+setu.map(s=>s.n).join('')+'g'+skyChoice+y+'-'+m+':'+days.map(d=>d.k+'x'+d.n).join(',')+':'+hanu+':f'+(FSIM===null?'':'s'+FSIM)+':c'+c+fl.map(f=>f.mins).join('.')+':d'+dyN,count:c,streak:dyN,days,flowers:fl,onFlower:f=>toast(f.sim?`Preview: a ${f.mins}-minute focus flower`:`${f.mins}-minute focus on ${parse(f.date).getDate()} ${MON[parse(f.date).getMonth()].slice(0,3)}. Shabash, mitra!`),month:m,hanu,game:true,hanu3d:true,noteSrc:IMG('note_folded'),shiftY:.20,camR:13,onDay:k=>{if(FSIM!==null)toast('Preview note: your real entries are unchanged');else openDay(k)},onHanu:hanuTapped,onWalk:hanuWalked,found:S.islandFinds||{},onChest:claimChest}))el.classList.add('on');if(!sport&&!visit&&!delivery&&!prefs().flight&&!sessionStorage.getItem('hanuHi')){sessionStorage.setItem('hanuHi','1');setTimeout(()=>{if(el.isConnected&&!el.querySelector(".sportsHUD")&&!HD&&!el.querySelector(".talk:not(:empty)"))hanuDialog(hanuLines())},3800)}}catch(e){console.warn('3D off',e)}
+    try{if(window.Tree3D.mount(el,{visit,sport,play:adventureOptions(),sky:skyChoice,painted:paintedMeadow,valley,setu,key:(valley?'valley:':'')+(Math.max(best(),streak())>=7?'cow':'')+(window.HB?.user?.()?.id||'demo')+JSON.stringify(prefs())+(delivery?.day||'')+(paintedMeadow?'painted:':'original:')+setu.map(s=>s.n).join('')+'g'+skyChoice+y+'-'+m+':'+days.map(d=>d.k+'x'+d.n).join(',')+':'+hanu+':f'+(FSIM===null?'':'s'+FSIM)+':c'+c+fl.map(f=>f.mins).join('.')+':d'+dyN,count:c,streak:dyN,days,flowers:fl,onFlower:f=>toast(f.sim?`Preview: a ${f.mins}-minute focus flower`:`${f.mins}-minute focus on ${parse(f.date).getDate()} ${MON[parse(f.date).getMonth()].slice(0,3)}. Shabash, mitra!`),month:m,hanu,game:true,hanu3d:true,noteSrc:IMG('note_folded'),shiftY:.20,camR:13,onDay:k=>{if(FSIM!==null)toast('Preview note: your real entries are unchanged');else openDay(k)},onHanu:hanuTapped,onWalk:hanuWalked,found:S.islandFinds||{},onChest:claimChest}))el.classList.add('on')}catch(e){console.warn('3D off',e)}
   }).catch(()=>{toast('The 3D meadow could not load on this device')})}
 /* immersive Home: same-size frosted glass widgets for the top carousel */
 function immWidgets(){
