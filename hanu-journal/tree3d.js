@@ -1809,7 +1809,8 @@ function placeFrame(S,H,t,dt){
  for(const f of D.lotuses)if(!f.visible&&t>f.userData.regrow)f.visible=true;
  if(D.offering.visible){D.offering.position.z=-20.37-(t-D.offer)*.57;D.offering.position.y=.59;if(t-D.offer>6){D.offering.visible=false;D.offering.position.z=-20.37}}
  D.bamboo.forEach((b,i)=>{
-  b.visible=dist(b.position.x,b.position.z)<47||!!S.observe||R.orb.r>30;
+  const bySwing=S.observe?.moment?.[0]==='swing'&&Math.hypot(b.position.x+36,b.position.z+15)<2.6;
+  b.visible=!bySwing&&(dist(b.position.x,b.position.z)<47||!!S.observe||R.orb.r>30);
   if(b.visible)b.rotation.z=.047*Math.sin(t*1.22+b.position.z*.22)+.029*Math.sin(t*.64+i)
  });
  D.lotuses.forEach((f,i)=>f.position.y=.49+.027*Math.sin(t*1.84+i));
@@ -2263,7 +2264,7 @@ function islandLife(S,H,t,dt){
   fish.position.set(x,.066+.032*Math.sin(a*6)+(1-d)*.117*Math.max(0,Math.sin(a*8)),z);
   const crumb=L.crumbs[i],q=Math.min(1,6-L.feed);
   crumb.visible=L.feed>1.1+.43*i;
-  crumb.position.set(-56.5-q*(4.8+.68*Math.cos(i)),.13+1.18*(1-q)+2*Math.sin(q*Math.PI),-11+q*Math.sin(i))
+  crumb.position.set(S.observe?.moment?.[0]==='fish'?-59-q*(2.3+.68*Math.cos(i)):-56.5-q*(4.8+.68*Math.cos(i)),.13+1.18*(1-q)+2*Math.sin(q*Math.PI),-11+q*Math.sin(i))
  });
  L.shake=Math.max(0,L.shake-dt);
  const q=3-L.shake;
@@ -2293,7 +2294,7 @@ function islandLife(S,H,t,dt){
   const turn=(d<10?Math.atan2(p.x-c.x,p.z-c.z):.83)-cow.rotation.y;
   cow.rotation.y+=Math.atan2(Math.sin(turn),Math.cos(turn))*dt*2;
   L.legs.forEach((leg,i)=>leg.rotation.x=walking ? .4*Math.sin(t*7+(i===0||i===3?0:Math.PI)):0);
-  L.muzzle.rotation.x+=((walking||d<3||S.observe?.shot===1 ? .1 :.7+.61*Math.sin(t*1.27))-L.muzzle.rotation.x)*dt*3;
+  L.muzzle.rotation.x+=((walking||d<3||(S.observe&&!S.observe.moment&&S.observe.shot===0) ? .1 :.7+.61*Math.sin(t*1.27))-L.muzzle.rotation.x)*dt*3;
   L.tail.rotation.z=.46*Math.sin(t*2.6)
  }
  if(g.phase||g.flight||g.returning||H.crossing||H.sleeping||g.carry!==null)return false;
@@ -2935,7 +2936,7 @@ let lastInput=performance.now(),wakePointer=null;
 function takeControl(e){
  lastInput=performance.now();
  const S=R?.S;
- if(e?.type==='pointerdown')wakePointer=S?.observe?e.pointerId:null;
+ if(e?.type==='pointerdown'){wakePointer=S?.observe?e.pointerId:null;if(R?.canvas===e.target)firstVisit=false}
  if(!S?.observe)return;
  R.orb.tTh=S.observe.angle;
  const H=S.G.hanu;
@@ -2946,49 +2947,246 @@ function takeControl(e){
 for(const type of ['pointerdown','pointerup','pointercancel','wheel','keydown','visibilitychange','click'])
  document.addEventListener(type,takeControl,{capture:true,passive:true});
 window.addEventListener('blur',takeControl);
-function observeIsland(r,S,dt){
-
- const H=S.G?.hanu,g=S.play;
- if(!H||H.input||!g||S.discover?.mode||S.discover?.cross||S.life.riding||r.orb.tR>26||!S.opts.play.flags.observe||r.ptr.size||H.sleeping||H.crossing||g.phase||g.flight||g.trip||g.returning||g.carry!==null||S.landmarks.inside){
-  takeControl();return
- }
- if(performance.now()-lastInput<10000)return;
- const p=H.g.position,I=S.island,o=r.orb;
- if(!S.observe){
-  S.opts.play.quiet();
-  document.getElementById('phone')?.classList.add('observing');
-  S.observe={start:performance.now(),x:p.x,z:p.z,time:0,next:0,index:0,angle:o.tTh};
- }
- const a=S.observe;
- a.time+=dt;
- o.tTh=a.angle+.36*Math.sin(a.time*.21);
- if(a.time<a.next)return;
- const n=a.index++;
- H.walking=false;
- if(n%2===0){
-  const temple=Math.hypot(p.x,p.z+43)<7;
-  H.em={k:temple?'nod':['wiggle','bounce','nod','spin'][n/2%4],t:0,d:1.9};
-  a.heading=temple?Math.atan2(1.43-p.x,-44.84-p.z):o.th;
-  if(temple)S.landmarks.blessing=2.6;
-  if(Math.hypot(p.x-43,p.z-7)<6)S.landmarks.display();
-  a.next=a.time+3;
-  return
- }
- // Check the whole short path before letting the normal walker take it.
- a.next=a.time+2;
- for(let i=0;i<12;i++){
-  const angle=n*1.74+i*.524,x=a.x+2.1*Math.sin(angle),z=a.z+2.1*Math.cos(angle);
-  const dx=x-p.x,dz=z-p.z,d=Math.hypot(dx,dz);
-  if(d<1.2)continue;
-  let ok=true;
-  for(let j=1;j<=12;j++){
-   const u=p.x+dx*j/12,v=p.z+dz*j/12;
-   if(!plantable(I,u,v)||v< -64||Math.hypot(u-43,v-7)<1.35||
-    (Math.abs(u-72)<8&&v<10&&v>1)||(Math.abs(u)<4&&v< -40.6&&v> -50)||
-    I.trees.some(([tx,tz,radius])=>Math.hypot(u-tx,v-tz)<radius+1.25)){ok=false;break}
+// Five-second island vignettes. Apply only for rendering, after gameplay has
+// stepped. The camera never moves the player or completes a real activity.
+const moments=[
+ // action, x, z, facing, camera bearing, distance, polar angle, focus height
+ ['swing',-36,-15,0,.02,7.25,1.38,1.23],
+ ['fish',-58.8,-11,-1.57,-.05,9,.62,.34],
+ ['nap',-1.8,1.8,.85,1.42,4.8,1.08,.57],
+ ['monkeys',-44,-8.25,0,.06,9.6,1.28,1.12],
+ ['waterfall',72,14.5,Math.PI,-.17,6.5,1.36,1.15],
+ ['mango',-33,13,-.18,.25,4.8,1.32,.95],
+ ['reading',10,4,0,-.38,5.2,1.28,.87],
+ ['butterfly',39,3,-.53,.25,4.9,1.28,1.04],
+ ['kite',0,114,0,3.14,10,1.49,2.62],
+ ['diya',-32,66,-Math.PI,1.6,10.2,.71,.55],
+ ['prayer',0,-40,Math.PI,.04,8.7,1.39,1.47],
+ ['flowers',-29,42.5,-.38,.32,5.1,1.31,.77],
+ ['bird',-36,32,-.45,.42,4.8,1.33,1.04],
+ ['stones',-92,91,-.78,2.56,8.9,.98,.46],
+ ['fireflies',-32,46,-.2,.25,6,1.34,1.05]
+];
+let firstVisit=true;
+function chooseMoment(S,opening){
+ const pool=moments.filter(([id])=>id!=='monkeys'||S.play.troupe.length);
+ const key=opening?'hanuOpenings':'hanuInterludes';
+ let seen=[];
+ try{const value=JSON.parse(localStorage.getItem(key));if(Array.isArray(value))seen=value}catch{}
+ let choices=pool.filter(([id])=>!seen.includes(id));
+ if(!choices.length){choices=pool.filter(([id])=>id!==seen.at(-1));seen=[]}
+ const preferred=choices.filter(([id])=>id!==S.lastMoment);
+ if(preferred.length)choices=preferred;
+ const chosen=choices[Math.floor(Math.random()*choices.length)];
+ S.lastMoment=chosen[0];
+ try{localStorage.setItem(key,JSON.stringify([...seen,chosen[0]]))}catch{}
+ return chosen
+}
+function momentProps(S,id){
+ const root=new T.Group();S.scene.add(root);
+ const part=(geo,color,x,y,z,lit=true)=>{
+  const mat=lit?new T.MeshLambertMaterial({color,side:T.DoubleSide}):new T.MeshBasicMaterial({color,side:T.DoubleSide});
+  if(lit){mat.emissive.setHex(color);mat.emissiveIntensity=.28}
+  const m=new T.Mesh(geo,mat);m.position.set(x,y,z);root.add(m);return m
+ };
+ const oval=(c,x,y,z,w,h,d,lit)=>{const m=part(new T.SphereGeometry(1,14,10),c,x,y,z,lit);m.scale.set(w,h,d);return m};
+ const box=(c,x,y,z,w,h,d)=>part(new T.BoxGeometry(w,h,d),c,x,y,z);
+ const gold=0xffbb33,red=0xad3028;
+ if(id==='mango'){
+  oval(0xffa71b,0,0,0,.14,.2,.13).rotation.z=-.4;
+  oval(0x52952d,-.03,.18,0,.125,.03,.05).rotation.z=.29
+ }else if(id==='reading'){
+  for(const side of [-1,1]){
+   box(red,.175*side,0,0,.36,.065,.45).rotation.z=.16*side;
+   box(0xffedc2,.17*side,.055,0,.34,.055,.42).rotation.z=.16*side;
+   for(let i=0;i<5;i++)box(0x965226,.17*side,.086,-.14+i*.064,.25,.006,.009).rotation.z=.16*side
   }
-  if(ok){a.heading=Math.atan2(-dx,-dz);H.walking=true;a.next=a.time+d/1.15;break}
+  root.page=box(0xfff6d7,0,.066,0,.33,.007,.41);root.page.geometry.translate(.165,0,0)
+ }else if(id==='butterfly'||id==='bird'){
+  root.friend=id==='bird'?makeBird(0x279bc6):makeButterfly(0xffae16);root.add(root.friend)
+ }else if(id==='flowers'){
+  const bloom=new T.Mesh(meadowBloom(0xff7492,.37,.16,true),new T.MeshLambertMaterial({vertexColors:true}));root.add(bloom)
+ }else if(id==='kite'){
+  for(const side of [-1,1]){
+   const shape=new T.Shape();shape.moveTo(0,.86);shape.lineTo(.69*side,0);shape.lineTo(0,-1);shape.closePath();
+   part(new T.ShapeGeometry(shape),side>0?0xff8c1a:0xde2540,0,0,0,false)
+  }
+  box(0xffea91,0,0,0,1.38,.034,.042);box(0xffea91,0,-.07,0,.03,1.88,.04);
+  for(let i=0;i<6;i++)box(i%2?gold:red,0,-1.1-i*.2,0,.23,.12,.04);
+  const line=root.line=new T.Line(new T.BufferGeometry().setFromPoints(Array.from({length:16},()=>new T.Vector3())),new T.LineBasicMaterial({color:0x4d3424}));
+  line.frustumCulled=false;root.add(line)
+ }else if(id==='diya'||id==='fireflies'){
+  if(id==='diya'){
+   oval(0xa8491c,0,0,0,.26,.113,.21);
+   oval(gold,0,.07,0,.228,.055,.18);
+   oval(0xffed97,0,.22,0,.057,.16,.057,false)
+  }
+  for(let i=0;i<(id==='diya'?1:14);i++){
+   const spark=new T.Sprite(new T.SpriteMaterial({map:S.G.glowO,transparent:true,depthWrite:false,blending:T.AdditiveBlending}));
+   spark.position.y=.26;spark.scale.setScalar(id==='diya'?1.3:.22);root.add(spark)
+  }
+ }else if(id==='stones'){
+  root.rock=oval(0x867660,0,0,0,.11,.065,.106);
+  root.rings=[0,1,2].map(()=>{const m=part(new T.RingGeometry(.94,1,32),0xceffff,0,0,0,false);m.rotation.x=-Math.PI/2;return m})
  }
+ return root
+}
+function momentLens(S,H,view,shot,t,now){
+ const [id,x,z,yaw,theta,d,phi,h]=shot,L=S.life,a=S.observe;
+ const stand=S.retreats.find(q=>Math.hypot(q.x-x,q.z-z)<.8);
+ const y=id==='fish' ? .34 : id==='diya' ? .85 : stand?.y??S.island.height(x,z);
+ const target=new T.Vector3(x,y+h,z),body=H.g;
+ a.audioTarget=target;
+ view.clearViewOffset();view.fov=48;
+ view.position.setFromSphericalCoords(d-.11*Math.sin(t*.65),phi,theta+.105*Math.sin(.65*t-1.6)).add(target);
+ view.position.y=Math.max(view.position.y,S.island.height(view.position.x,view.position.z)+.36);
+ view.updateProjectionMatrix();
+ if(id==='fish')target.x-=1.16;
+ if(id==='diya')target.z-=1.21;
+ if(id==='stones')target.add(new T.Vector3(-1,0,1));
+ view.lookAt(target);a.focus=view.position.distanceTo(target);
+ const cache=S.momentCache??=new Map();
+ if(!cache.has(id))cache.set(id,momentProps(S,id));
+ const props=cache.get(id);props.visible=true;
+ const {sin,cos,PI}=Math,beat=sin(t*2.5),pulse=.5-.5*cos(t*2.5);
+ body.position.set(x,y,z);body.rotation.set(0,yaw,0,'YXZ');body.scale.setScalar(1);
+ H.sh.position.set(x,y+.055,z);
+ const bones=H.joints||{};
+ const sit=['swing','reading','waterfall','flowers','diya'].includes(id);
+ if(sit){
+  body.position.y-=.29;
+  for(const side of ['Left','Right']){
+   const thigh=bones[side+'UpLeg'];thigh?.rotateX(-1.36);
+   if(id!=='swing')thigh?.rotateZ(side==='Left'?.65:-.65);
+   bones[side+'Leg']?.rotateX(id==='swing'?1.1+.38*beat:1.85)
+  }
+ }
+ const point=(dx,dy,dz)=>new T.Vector3(x+dx*cos(yaw)+dz*sin(yaw),y+dy,z+dz*cos(yaw)-dx*sin(yaw));
+ const arm=(side,raise,spread=0)=>{
+  const sign=side==='Left'?1:-1;
+  const upper=bones[side+'Arm'],fore=bones[side+'ForeArm'];
+  if(upper&&fore){
+   // Point the upper arm and forearm along the gesture in world space.
+   const aim=(bone,end,angle)=>{
+    const from=bone.getWorldPosition(new T.Vector3()),v=end.getWorldPosition(new T.Vector3()).sub(from).normalize();
+    const dir=new T.Vector3(sign*spread,-cos(angle),sin(angle)).applyAxisAngle(new T.Vector3(0,1,0),yaw).normalize();
+    const turn=new T.Quaternion().setFromUnitVectors(v,dir);
+    const q=bone.parent.getWorldQuaternion(new T.Quaternion());
+    bone.quaternion.premultiply(q.clone().invert().multiply(turn).multiply(q))
+   };
+   aim(upper,fore,raise);
+   const hand=fore.children[0];
+   if(hand){aim(fore,hand,raise+.45);return hand.getWorldPosition(new T.Vector3())}
+  }
+  return point(sign*.33,.7,.43)
+ };
+ const left=(angle,spread)=>arm('Left',angle,spread);
+ const right=(angle,spread)=>arm('Right',angle,spread);
+ const head=(nod,turn=0)=>{bones.Head?.rotateX(nod);bones.Head?.rotateY(turn)};
+ if(id==='swing'){
+  const u=.36*sin(t*1.83);
+  L.pivot.rotation.x=u;body.position.set(x,y+3.45-2.97*cos(u),z-2.97*sin(u));
+  body.rotation.x=u*.64;left(1.76,1);right(1.67,1);head(-.11*beat)
+ }else if(id==='fish'){
+  if(t<.2&&L.feed<1)L.feed=6
+  left(1.35+.74*beat);head(.24,.17*beat)
+ }else if(id==='nap'){
+  body.rotation.x=-1.48;body.position.y+=.49+.018*beat;head(.08,-.18);
+  body.rotateY(-1.72);H.zz.visible=true;H.zz.position.set(x-.66,y+1.75+.09*beat,z-.68)
+ }else if(id==='monkeys'){
+  const j=Math.max(0,sin(now*5+.45));
+  body.position.y+=.63*j*j;body.rotation.z=.11*sin(now*5);
+  left(.74+j*1.45,.97);right(.74+j*1.45,.97);
+  for(const m of S.play.troupe)m.body.rotation.y=Math.atan2(x-m.body.position.x,z-m.body.position.z)
+ }else if(id==='waterfall'){
+  head(.12+.04*beat);body.scale.y=1+.018*sin(t*1.35);
+  left(.9,.16);right(.98,.14)
+ }else if(id==='prayer'){
+  const bow=.5-.5*cos(t*TAU/5);
+  body.rotation.x=.29*bow;head(.28*bow);left(1.68,-.58);right(1.74,-.6)
+ }else if(id==='mango'){
+  const bite=Math.pow(pulse,.63);
+  props.position.copy(left(1.23+.79*bite,-.32));props.position.y+=.045;
+  props.rotation.z=-.2+.4*bite;head(.14*bite,.17);right(.6+.38*bite,-.15)
+ }else if(id==='reading'){
+  const flip=clamp((t-1.7)/1.3,0,1);
+  props.position.copy(point(-.075,.34,.62));props.rotation.x=-.88;
+  props.page.rotation.z=.17+2.8*easeIO(flip);
+  left(1.37+.4*sin(flip*PI),-.22);right(1.28,-.19);head(.26,.16*beat)
+ }else if(id==='butterfly'||id==='bird'){
+  const bird=id==='bird',flight=Math.pow(1-clamp((t-.2)/2.1,0,1),2);
+  props.position.copy(left(1.54+.09*beat,1.02));
+  props.position.x+=(bird ? .07 : .24)+flight*(bird ? .95 : .8);props.position.y+=(bird ? .13 : .27)+flight*(1.2+.21*sin(t*9));
+  props.position.z+=flight*.62;props.rotation.y=bird?-1.17:.38;head(.04-.24*flight,.42);
+  const wings=bird?props.friend.userData.wings:props.friend.userData.w;
+  wings.forEach((w,i)=>w.rotation.z=(i?1:-1)*sin(t*19)*(bird?flight:1.05))
+ }else if(id==='kite'){
+  const hand=left(2.06+.24*beat,.38);head(-.33,.22*beat);
+  props.position.copy(point(sin(t*1.35)*1.3,5.45+.46*beat,4.42));props.rotation.y=theta;props.rotation.z=.28*cos(t*1.35);
+  for(let i=0;i<6;i++)props.children[i+4].position.x=.12*sin(t*5-i*.64);
+  const end=props.worldToLocal(hand),pos=props.line.geometry.attributes.position;
+  for(let i=0;i<16;i++){const u=i/15;pos.setXYZ(i,end.x*u,end.y*u-.34*sin(PI*u),end.z*u)}
+  pos.needsUpdate=true
+ }else if(id==='diya'){
+  const u=easeIO(clamp(t/4,0,1));body.rotation.x=.23*sin(t*1.4);
+  left(1.33);right(1.34);props.position.copy(point(-.18+.21*u,0,.69+u*1.72));props.position.y=.55+.019*beat;
+  props.children[3].material.opacity=.75+.16*sin(t*16)
+ }else if(id==='flowers'){
+  props.position.copy(left(.93+.52*pulse,.51));props.rotation.z=.35*beat;head(.27,.34*beat)
+ }else if(id==='stones'){
+  const u=clamp((t-1.3)/3.2,0,1),throwing=easeIO(clamp((t-.68)/.72,0,1));
+  body.rotation.y+=.4-.75*throwing;head(.11);
+  const hand=left(-.65+2.1*throwing,.63);
+  props.rock.visible=u<1;props.rock.position.copy(hand).lerp(point(0,0,15),u);
+  props.rock.position.y=lerp(hand.y,-2.25,Math.min(1,u*3))+Math.abs(sin(u*3*PI))*(1-u)*.64;
+  props.rings.forEach((ring,i)=>{const age=(t-1.3)*3/3.2-i-1;ring.visible=age>=0&&age<.92;
+   if(ring.visible){ring.position.copy(point(0,0,5*(i+1)));ring.position.y=-2.22;ring.scale.setScalar(.08+age*.8)}})
+ }else if(id==='fireflies'){
+  head(.08-.32*pulse,.32*beat);left(1.39+.46*pulse,-.17);right(1.36+.5*pulse,-.26);
+  props.children.forEach((f,i)=>{
+   const u=easeIO(clamp((t-1-i*.035)/2.7,0,1));
+   f.position.copy(point(.13*cos(i)+u*1.68*sin(i*4+t),.71+.07*sin(i)+u*(1.58+.82*cos(i+t)),.51+u*cos(i+t)));
+   f.material.opacity=(.36+.52*u)*(.77+.23*sin(t*4+i))
+  })
+ }
+ return props
+}
+
+// A visit opens with one vignette. Later, alternate character moments
+// with the existing scenic shots. Never simulate a user action to do so.
+function observeIsland(r,S,dt){
+ const H=S.G?.hanu,g=S.play;
+ if(!H||!g)return;
+ if(H.input||S.discover?.mode||S.discover?.cross||S.life.riding||r.orb.tR>26||!S.opts.play.flags.observe||r.ptr.size||H.sleeping||H.crossing||H.j>=0||g.phase||g.flight||g.trip||g.returning||g.carry!==null||S.landmarks.inside){
+  firstVisit=false;takeControl();return
+ }
+ const opening=firstVisit;
+ if(!S.observe&&!opening&&performance.now()-lastInput<10000)return;
+ if(!S.observe){
+  firstVisit=false;
+  S.opts.play.quiet();
+  H.walking=false;H.em=null;
+  document.getElementById('phone')?.classList.add('observing');
+  S.observe={start:performance.now(),angle:r.orb.tTh,opening}
+ }
+ const a=S.observe,elapsed=(performance.now()-a.start)/1000;
+ if(a.opening&&elapsed>=5){takeControl();return}
+ const cut=Math.floor(elapsed/5);
+ if(a.cut!==cut){
+  a.cut=cut;
+  a.moment=cut%2===0?chooseMoment(S,a.opening):null;
+  if(a.moment?.[0]==='fish')S.life.feed=6
+ }
+}
+function renderMoment(S,H,view,now){
+ const a=S.observe,b=H.g,p=b.position.clone(),rot=b.rotation.clone(),scale=b.scale.clone();
+ const shadow=H.sh.position.clone(),zz=H.zz.visible;
+ const props=momentLens(S,H,view,a.moment,((now-a.start/1000)%5),now);
+ a.restore=()=>{
+  b.position.copy(p);b.rotation.copy(rot);b.scale.copy(scale);H.sh.position.copy(shadow);H.zz.visible=zz;
+  props.visible=false;restorePose(H);a.restore=null
+ }
+ return view
 }
 // A separate lens keeps the player's aim and zoom intact through camera cuts.
 // Blur only pixels outside the featured subject's focus range on WebGL2.
@@ -3092,6 +3290,7 @@ function islandLens(r,S,H){
  }
  if(a){
   const elapsed=(performance.now()-a.start)/1000,u=elapsed%5;
+  if(a.moment)return renderMoment(S,H,view,performance.now()/1000);
   // Build the tour once per idle session. Moving subjects keep live positions.
   if(!a.shots){
    const fixed=(x,y,z,d,angle,tilt)=>{
@@ -3100,7 +3299,6 @@ function islandLens(r,S,H){
    };
    const ground=(x,z,h,...camera)=>fixed(x,S.island.height(x,z)+h,z,...camera);
    a.shots=[
-    ()=>[H.g.position,.87,7.8,o.th,1.24],
     L.cow&&(()=>[L.cow.position,.89,8,L.cow.rotation.y+.43,1.28]),
     ground(-49,25,2.5,26,.24,.87), // Seva Village rooftops
     ()=>[S.landmarks.peacock.position,1.23,12,0,1.4],
@@ -3121,11 +3319,11 @@ function islandLens(r,S,H){
    ].filter(Boolean)
   }
   const shots=a.shots;
-  const index=Math.floor(elapsed/5)%shots.length;
+  const index=Math.floor(elapsed/10)%shots.length;
   const [target,h,d,theta,phi]=shots[index]();
   if(a.shot!==index){
    a.shot=index;
-   if(target===S.landmarks.peacock.position)S.landmarks.display()
+   if(target===S.landmarks.peacock.position)S.landmarks.dance=6
   }
   a.audioTarget=target;const look=target.clone();look.y+=h;
   const angle=theta+(u-2.5)*.069;
@@ -3390,10 +3588,10 @@ function frame(ts){
   }
   if(S.island)S.island.update(dt,lens,S.G?.hanu?.g.position);
   if(S.island){S.island.cull??=islandVisibility(S.island.scene);S.island.cull(lens)}
-  if(S.chests)chestStep(S,r,actor,dt);
+  if(S.chests&&!S.observe)chestStep(S,r,actor,dt);
   soundscape.mix(S,lens);
   S.bookFrame?.(lens,now);
-  drawIsland(r,S,lens);
+  try{drawIsland(r,S,lens)}finally{S.observe?.restore?.()}
 }
 
 function resize(){const r=R;if(!r||!r.canvas.parentNode)return;const el=r.canvas.parentNode;const w=el.clientWidth,h=el.clientHeight;if(!w||!h)return;
@@ -3428,6 +3626,7 @@ window.Tree3D={
      Object.assign(r.orb,{th,tTh:th,ph,tPh:ph,r:dist,tR:dist})
     }
     if(opts.game&&!r.S.mountain)addMountain(r.S);
+    if(opts.visit||opts.sport||opts.shorePreview)firstVisit=false;
     r.S.pendingSport=opts.sport;
     el.appendChild(r.canvas);soundscape.mount(r.S);
     if(opts.game&&!el.querySelector('.t3fx')){const fx=document.createElement('div');fx.className='t3fx';fx.innerHTML='<i></i><i></i><i></i><b></b>';el.appendChild(fx)}
@@ -3447,5 +3646,9 @@ window.Tree3D={
   _dbg(){const gl=R.renderer.getContext();const p=R.renderer.info.programs.find(p=>p.cacheKey.endsWith('cf9'));const sh=p&&gl.getAttachedShaders(p.program);return {cam:R.cam.position.toArray().map(v=>+v.toFixed(1)),src:sh?sh.map(s=>{const t=gl.getShaderSource(s);const i=t.indexOf('cf');return t.slice(Math.max(0,i-80),i+300)}):null}},
   _orbit(th,ph,rr){if(R){Object.assign(R.orb,{th,tTh:th,ph,tPh:ph,r:rr,tR:rr})}}
 };
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&R&&R.canvas.isConnected&&!R.raf){R.last=0;R.raf=requestAnimationFrame(frame)}});
+let awayAt=0;
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden){awayAt=Date.now();return}
+ if(awayAt&&Date.now()-awayAt>60000&&R?.canvas.isConnected&&!R.S?.sport&&!R.S?.play?.reading&&!R.S?.discover?.mode)firstVisit=true;
+ if(!document.hidden&&R&&R.canvas.isConnected&&!R.raf){R.last=0;R.raf=requestAnimationFrame(frame)}});
 })();
