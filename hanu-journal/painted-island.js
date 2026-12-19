@@ -5,18 +5,32 @@ let seed=357,r=()=> (seed=seed*16807%2147483647)/2147483647
 const smooth=t=>t*t*(3-2*t),mix=(a,b,t)=>a+(b-a)*t,hash=Array.from({length:65536},r),at=(a,b)=>hash[(a&255)+256*(b&255)]
 function noise(x,z){let i=floor(x),j=floor(z),a=smooth(x-i),b=smooth(z-j);return mix(mix(at(i,j),at(i+1,j),a),mix(at(i,j+1),at(i+1,j+1),a),b)}
 function lake(x,z){return hypot((x+67)/9.3,(z+11)/12.8)}
-function radius(a){return 87+3*cos(4*a)+2*sin(7*a)+1.3*cos(11*a)}
+const radius=window.IslandPlan.coast;
 function shore(x,z){return radius(M.atan2(x,-z))-hypot(x,z)}
+function streamZ(x){return 11+3.6*sin((x-75)*.157)+.7*sin((x-75)*.32)}
+function streamHeight(x){return 1.085-3.42*max(0,min(1,(x-75)/70))}
 function H(x,z){const y=islandH(x,z)*smooth(max(0,min(1,(hypot(x,z)-9.6)/7)));
- const hill=smooth(max(0,min(1,(18.5-hypot(x-20,z+15)+1.55*sin(.43*x+.23*z)+.84*sin(.62*z)-.45*cos(x*.86))/11)));
- const basin=smooth(max(0,min(1,(11-hypot(x+19,z-6))/4)));
- let h=mix(mix(y,9,hill),1,basin)
- const plateau=(x0,z0,r,height)=>{h=mix(h,height,smooth(max(0,min(1,(r+3-hypot(x-x0,z-z0))/3))))}
- plateau(16,18,4.7,1.1);plateau(-16,21,4.6,1.1)
- plateau(31,27,4+.62*sin(x*.87+z*.38),5)
- const ravine=smooth(max(0,min(1,(14-abs(x+31))/6)));
- h=mix(h,1.5,ravine*smooth(max(0,min(1,(11-abs(z-38))/3))))
- h-=ravine*5*smooth(max(0,min(1,(7-abs(z-38))/4)))
+ const slope=(t)=>smooth(max(0,min(1,t)))
+ let h=y
+ const plateau=(x0,z0,r,height,edge=4)=>{h=mix(h,height,slope((r+edge-hypot(x-x0,z-z0))/edge))}
+ // A low meadow rises into the northern temple terrace. Keep the west
+ // approach below it for the bridge and the east approach for the falls.
+ const rim=hypot(max(0,abs(x)-12),max(0,abs(z+51)-11))
+ h=mix(h,21,slope((26-rim)/23)*slope((25-abs(x))/11))
+ plateau(-104,-22,6,14,22)
+ plateau(48,86,7,16,21)
+ plateau(72,6,8,1)
+ plateau(-49,25,14.5,1.4)
+ plateau(-68,19,4.7,1.4)
+ plateau(-44,-10,6,1)
+ plateau(39,34,7,1.1)
+ plateau(42,5,6,1.2)
+ plateau(-32,68,2,.84,1.5)
+ plateau(-29,41,6,1)
+ plateau(-4,17,3,.4)
+ const ravine=slope((14-abs(x+31))/6)
+ h=mix(h,1.5,ravine*slope((12-abs(z+38))/4))
+ h-=ravine*5*slope((7-abs(z+38))/4)
  if(x>38&&z< -8&&z> -24)h=mix(h,.43,smooth(max(0,min(1,(7-abs(x-45))/5)))*smooth(min(1,(-8-z)/7)))
  // Grade the trailhead into the island and excavate the plunge pool.
  if(x>22&&z< -17){
@@ -24,15 +38,17 @@ function H(x,z){const y=islandH(x,z)*smooth(max(0,min(1,(hypot(x,z)-9.6)/7)));
   const pool=smooth(max(0,min(1,(12-hypot(x-55,z+35))/2)))
   h=mix(h,.43-1.7*pool,apron)
  }
- // Support the grove, forecourt and carved foundations on one hill.
- const rim=hypot(max(0,abs(x-20)-10),max(0,abs(z+20)-9))
- const eastSlope=smooth(max(0,min(1,(x-25)/6)))*smooth(max(0,min(1,(-z-18)/7)))
- h=mix(h,9,smooth(max(0,min(1,(10-rim)/7)))*(1-eastSlope))
- plateau(49,19,14.4,1.4)
+ // Keep dry trails walkable through the lower valleys.
+ if(shore(x,z)>15&&lake(x,z)>1.07&&hypot(x+32,z-58)>9&&!(abs(x+31)<14&&abs(z+38)<7)&&!(x>25&&x<76&&z< -23))h=max(-.39,h)
+ if(x>74&&x<148){
+  const river=abs(z-streamZ(x))
+  const mask=slope((x-74)/3)*slope((148-x)/6)*slope((5-river)/2)
+  h=mix(h,streamHeight(x)-.44+.71*slope((river-1.2)/1.4),mask)
+ }
  return h}
 function islandH(x,z){let b=shore(x,z);return mix(-2.4+b*.125,inner(x,z),smooth(max(0,min(1,(b-7)/12))))}
-function inner(x,z){let d=hypot(x+26,z+29)-9;if(d<2)return mix(.46+d*.38,hill(x,z),smooth(max(0,d/2)));let l=lake(x,z);return mix((l-1)*2.15+.06,hill(x,z),smooth(max(0,min(1,(l-1.01)*3.8))))}
-function hill(x,z){return -4*(1-smooth(min(1,hypot(x+26,z+29)/10)))+ .72*sin(x*.115+z*.054)+.68*cos(.134*z)+.065*sin(x*.31+z*.18)+1.17*noise(x*.055,z*.055)+max(0,hypot(x,z)-65)*.054}
+function inner(x,z){let d=hypot(x+32,z-58)-9;if(d<2)return mix(.46+d*.38,hill(x,z),smooth(max(0,d/2)));let l=lake(x,z);return mix((l-1)*2.15+.06,hill(x,z),smooth(max(0,min(1,(l-1.01)*3.8))))}
+function hill(x,z){return -4*(1-smooth(min(1,hypot(x+32,z-58)/10)))+ .72*sin(x*.115+z*.054)+.68*cos(.134*z)+.065*sin(x*.31+z*.18)+1.17*noise(x*.055,z*.055)+max(0,hypot(x,z)-97)*.038}
 const data=new Uint8Array(256*256);for(let i=0;i<data.length;i++)data[i]=hash[i]*255
 let tex=new T.DataTexture(data,256,256,T.RedFormat);tex.wrapS=tex.wrapT=T.RepeatWrapping;tex.magFilter=tex.minFilter=T.LinearFilter;tex.needsUpdate=true
 let uni={valley:{value:0},touch:U.touch,rip:U.rip,clock:U.time,dawn:{value:0},night:{value:0},time:{value:0},tex:{value:tex},stone:{value:new V()},shade:{value:null}}
@@ -122,7 +138,7 @@ col=mix(col,vec3(1.,.797,.677),(.61-.56*valley)*(1.-smoothstep(.0,.41,yy)));col=
 function plane(size,count,height){let g=new T.PlaneGeometry(size,size,count,count);g.rotateX(-M.PI/2);let a=g.attributes.position;for(let i=0;i<a.count;i++)a.setY(i,height(a.getX(i),a.getZ(i)));g.computeVertexNormals();return g}
 const coastal=`
 float tide(vec2 p,float time){return 1.32+1.57*sin(time*1.36+.11*p.x+.14*p.y+.47*sin(.55*p.x-.31*p.y))+.24*sin(time*2.63+.9*p.y+.51*p.x);}
-float beach(vec2 p){float a=atan(p.x,-p.y);return 87.+3.*cos(4.*a)+2.*sin(7.*a)+1.3*cos(11.*a)-length(p);}
+float beach(vec2 p){float a=atan(p.x,-p.y);return 126.+20.*sin(a)*sin(a)+3.*cos(4.*a)+2.*sin(7.*a)+1.3*cos(11.*a)-length(p);}
 `
 let sea=add(new T.PlaneGeometry(790,790,360,360).rotateX(-M.PI/2),mat('p.y=-2.37+.125*max(0.,beach(p.xz))+.042*sin(time*1.5+p.z*.54);if(beach(p.xz)>8.)p.y=-4.;',`
 float depth=-beach(P.xz);
@@ -148,28 +164,14 @@ float sparkle=pow(max(0.,dot(direction,normalize(mix(vec2(.71,-.7),vec2(.75,-.66
 col+=(night*vec3(.39,.65,.94)+dawn*vec3(1.,.65,.27))*sparkle*smoothstep(.42,.69,fb(P.xz*vec2(3.,6.)+time*.74));
 gl_FragColor=`)
 sea.material.vertexShader=coastal+sea.material.vertexShader;sea.material.fragmentShader=coastal+sea.material.fragmentShader
-let map=document.createElement('canvas');map.width=map.height=1024;let ctx=map.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,1024,1024);ctx.scale(1024/180,1024/180);ctx.translate(90,90)
+let map=document.createElement('canvas');map.width=map.height=1024;let ctx=map.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,1024,1024);ctx.scale(1024/320,1024/320);ctx.translate(160,160)
 function shadow(x,z,w,h){ctx.save();ctx.translate(x,z);ctx.rotate(-.55);ctx.scale(w,h);let g=ctx.createRadialGradient(0,0,0,0,0,1);g.addColorStop(0,'#000e');g.addColorStop(.65,'#0009');g.addColorStop(1,'#0000');ctx.fillStyle=g;ctx.fillRect(-1,-1,2,2);ctx.restore()}
 function geo(name){let [v,f,c]=models[name],g=new T.BufferGeometry;g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.setIndex(f);g.computeVertexNormals();g.setAttribute('color',new T.Float32BufferAttribute(c.flatMap(h=>[h>>16,h>>8&255,h&255].map(i=>i/255)),3));return g}
 let trees=[],groups=Array.from({length:5},()=>[])
 // World-space trail map shared by soil, grass, saplings and wildflowers.
-const lanes=[
- [[31,30],[37,31],[43,29],[48,26],[48,19],[49,15]],
- [[48,26],[52,27],[55.7,25.7]],
- [[13,1],[21,3],[32,1],[39,-6],[45,-15],[45,-23]],
- [[3,1],[8,2],[13,1],[18,-3],[20,-8],[20,-12]],
- [[-1,12],[-7,13],[-12,15],[-17,14],[-19,11],[-19,8]],
- [[-12,15],[-10,21],[-12,25],[-16,25],[-16,23]],
- [[-17,14],[-24,14],[-29,17],[-31,22],[-31,31]],
- [[-31,45],[-31,49],[-27,53],[-19,54],[-9,51],[3,51]],
- [[-16,25],[-22,26],[-28,24],[-31,24]],
- [[-2,20],[6,22],[11,24],[15,24],[16,21]],
- [[15,24],[21,27],[24,31],[28,32],[31,30],[31,27]],
- [[3,51],[2,59],[-3,66],[-2,74],[0,83]],
- [[-31,22],[-39,18],[-47,11],[-54,4],[-62,4],[-67,3]]
-]
+const lanes=window.IslandPlan.paths
 const route=document.createElement('canvas');route.width=route.height=1024
-const brush=route.getContext('2d');brush.translate(512,512);brush.scale(5,5)
+const brush=route.getContext('2d');brush.translate(512,512);brush.scale(3.2,3.2)
 brush.strokeStyle='#fff';brush.lineCap='round';brush.lineJoin='round'
 for(const pts of lanes){
  brush.beginPath();brush.moveTo(...pts[0])
@@ -181,19 +183,28 @@ for(const pts of lanes){
 }
 const routePixels=brush.getImageData(0,0,1024,1024).data
 const trailMap=new T.CanvasTexture(route);trailMap.flipY=false;uni.trailMap={value:trailMap}
-function pathAt(x,z){return routePixels[4*(floor(512+x*5)+1024*floor(512+z*5))+3]>40}
+function pathAt(x,z){return routePixels[4*(floor(512+x*3.2)+1024*floor(512+z*3.2))+3]>40}
 // Ground contact and soft canopy shadows on the walking surface.
-for(const [x,z,w,h] of [[20,-15,6,4],[18,-11,2,1.45],[16,18,5,3.9],[-16,21,5,3.9],[-19,6,10,7],[-6,3,1.4,.85],[-31,38,3,8],[31,27,4,3]]){
+for(const [x,z,w,h] of [[0,-46,12,9],[-2,-42,2,1.45],[-68,19,5,3.9],[-49,23,9,7],[72,6,10,7],[43,7,1.4,.85],[-31,-38,3,8],[48,86,4,3]]){
  shadow(x,z,w,h);shadow(x+.42*w,z-.35*h,w*1.08,h*.94)
 }
 function trailX(z){return .55-3*sin((z-6)*.118)}
-function onTrail(x,z,width=2){return hypot(x-49,z-19)<14.5||hypot((x-20)*.78,z+20)<14||(x>24&&x<76&&z< -22)||pathAt(x,z)||z>4&&z<59&&abs(x-trailX(z))<width}
-function plant(i,x,z,s){if((abs(x-16)<5&&z>=20&&z<40)||(abs(x+26)<5&&z>-21&&z< -9)||hypot(x-16,z-18)<7||hypot(x+16,z-21)<7||hypot(x-31,z-27)<7||abs(x+31)<5&&z>14&&z<49||hypot(x+67,z-3)<6||hypot(x,z-84)<6||hypot(x+82,z)<10){r();return}if(hypot(x+57,z+11)<7||hypot(x-11,z-4)<6||hypot(x+11,z+3)<6){r();return}if(hypot(x-20,z+15)<10||hypot(x+19,z-6)<10||abs(x+19)<5&&z>10&&z<34){r();return}if((z<0&&abs(x-5)<2.3)||onTrail(x,z,3.4)||abs(x)<9&&z>15&&z<33){r();return}groups[i].push(new T.Matrix4().makeRotationY(r()*6.28).scale(new V(s,s,s)).setPosition(x,H(x,z),z));if(i!=4){trees.push([x,z,s*.34]);shadow(x+2*s,z-1.4*s,4.9*s,2.6*s);shadow(x,z,s,s)}else shadow(x,z,s*1.6,s)}
+function onTrail(x,z,width=2){
+ return hypot(x+49,z-25)<14.6||hypot(x+68,z-19)<5||hypot(x*.8,z+51)<16||
+  hypot(x-72,z-6)<8||hypot(x-39,z-34)<7||hypot(x-48,z-86)<6||
+  (x>23&&x<77&&z< -22&&z> -102)||pathAt(x,z)||z>4&&z<59&&abs(x-trailX(z))<width
+}
+function plant(i,x,z,s){if(abs(x-z)<4&&x< -79||abs(x)<5&&z>52||onTrail(x,z,3.4)||hypot(x+57,z+11)<7||hypot(x+44,z+10)<5||hypot(x-42,z-5)<4||hypot(x+31,z+38)<11||hypot(x+32,z-58)<10||hypot(x,z)<10||abs(x)<4&&z>50){r();return}groups[i].push(new T.Matrix4().makeRotationY(r()*6.28).scale(new V(s,s,s)).setPosition(x,H(x,z),z));if(i!=4){trees.push([x,z,s*.34]);shadow(x+2*s,z-1.4*s,4.9*s,2.6*s);shadow(x,z,s,s)}else shadow(x,z,s*1.6,s)}
 const tau=M.PI*2,rad=a=>51+5*cos(4*a)+3*sin(3*a),road=(a,d=0)=>{let x=-(rad(a)+d)*cos(a),z=-(rad(a)+d)*sin(a);return new V(x,H(x,z),z)}
-for(let i=0;i<210;i++){let a=r()*tau,d=(r()<.6?-1:1)*(10+r()*29),p=road(a,d);if(shore(p.x,p.z)<17||lake(p.x,p.z)<1.12||hypot(p.x+26,p.z+29)<10||abs(p.x)<21&&abs(p.z)<21||abs(p.z)<19&&p.x<-35)continue;plant(i%4,p.x,p.z,.55+r()*.7)}
+for(let i=0;i<330;i++){let a=r()*tau,d=(r()<.6?-1:1)*(10+r()*63),p=road(a,d);if(shore(p.x,p.z)<17||lake(p.x,p.z)<1.12||hypot(p.x+32,p.z-58)<10||abs(p.x)<21&&abs(p.z)<21||abs(p.z)<19&&p.x<-35)continue;plant(i%4,p.x,p.z,.55+r()*.7)}
+for(const [cx,cz] of [[-44,-10],[-52,25],[-88,-31],[42,5],[39,34],[-32,58],[0,-46],[48,86]]){
+ for(let j=0;j<20;j++){
+  const d=8+8*r();plant(j%3,cx+d*cos(j*2.4),cz+d*sin(j*2.4),.6+r()*.65)
+ }
+}
 for(let i=0;i<52;i++){
  const angle=i*2.4,d=29+12*sin(i*37),x=d*sin(angle),z=d*cos(angle);
- if(hypot(x+26,z+29)>12&&abs(x)>9&&abs(z)>6)plant(i%4,x,z,.45+.18*sin(i))
+ if(hypot(x+32,z-58)>12&&abs(x)>9&&abs(z)>6)plant(i%4,x,z,.45+.18*sin(i))
 }
 uni.shade.value=new T.CanvasTexture(map);uni.shade.value.flipY=false
 let wood=mat(`p=(instanceMatrix*vec4(p,1.)).xyz;N=mat3(instanceMatrix)*normal;K=color;
@@ -226,7 +237,7 @@ uniform sampler2D trailMap;
 float trail(vec2 p){
   float x=.55-3.*sin((p.y-6.)*.118);
   float side=abs(p.x-x)+.19*sin(p.y*.91)+.35*(fb(p*1.6)-.5);
-  float lane=texture2D(trailMap,.5+p/204.8).a;
+  float lane=texture2D(trailMap,.5+p/320.).a;
   return max(smoothstep(.06,.94,lane+.21*(fb(p*1.7)-.5)),smoothstep(3.,5.,p.y)*(1.-smoothstep(59.,60.,p.y))*(1.-smoothstep(.95,1.97,side)));
 }
 float grassCover(vec2 p){
@@ -244,10 +255,12 @@ float grassCover(vec2 p){
 }
 `;
 let meadow=`
-float a=fb(P.xz*vec2(.19,.29));float sh=texture2D(shade,P.xz/180.+.5).r;
+float a=fb(P.xz*vec2(.19,.29));float sh=texture2D(shade,P.xz/320.+.5).r;
 col=mix(vec3(.15,.51,.275),mix(vec3(.895,.955,.387),vec3(.53,.817,.23),valley),smoothstep(.14,.84,a+.08*sin(P.x*.48+time*.7+P.z*.75)));
 float u=atan(-P.z,-P.x);
 float edge=abs(length(P.xz)-51.-5.*cos(4.*u)-3.*sin(3.*u));
+edge+=5.*(1.-smoothstep(12.,16.,length(P.xz-vec2(-49.,25.))));
+edge+=5.*(1.-smoothstep(14.,18.,length(P.xz-vec2(0.,-51.))));
 float rock=n(P.xz*24.);
 vec3 soil=mix(vec3(.602,.504,.351),vec3(1.,.939,.704),fb(P.xz*2.)*.74+rock*.26);
 soil*=1.-.16*(1.-smoothstep(.05,.4,abs(edge-.87)))*smoothstep(3.,5.,length(P.xz));
@@ -256,7 +269,7 @@ float fleck=step(.87,n(P.xz*54.));col*=1.+.091*(sin(P.x*.69+P.z*.35-time*2.54)+.
 col=groveLight(col,P.xz,sh);
 col*=.68+.32*smoothstep(.01,.58,abs(edge-2.76)+.47*fb(P.xz*4.));
 `
-let ground=add(plane(204,432,H),mat('',meadow+`
+let ground=add(plane(320,552,H),mat('',meadow+`
 float bank=beach(P.xz);
 vec3 sand=mix(vec3(.77,.694,.556),vec3(1.,.904,.711),smoothstep(2.64,3.96,bank+.43*n(P.xz*2.)+.24*sin(time*1.36)));
 sand+=.054*(fb(P.xz*2.)-.5)+.025*(rock-.5);
@@ -274,7 +287,7 @@ function beam(a,b,w,c){batch(box,c,a.clone().lerp(b,.5),w,a.distanceTo(b),w,new 
 let low=new T.IcosahedronGeometry(1,0)
 for(let i=0;i<196;i++){
 let a=i*tau/196,p=road(a,2.78),q=road(a+tau/196,2.78)
-if(!(abs(p.x+31)<4&&abs(p.z-38)<12)&&!onTrail(p.x,p.z,3)&&!onTrail(q.x,q.z,3)&&i%48<32&&lake(p.x,p.z)>1.42){batch(box,0x764528,p,.15,1.98,.15);for(let h of [.34,.78])beam(p.clone().addScaledVector(up,h),q.clone().addScaledVector(up,h),.107,0xaa7141)}
+if(!(abs(p.x+31)<4&&abs(p.z+38)<12)&&!onTrail(p.x,p.z,3)&&!onTrail(q.x,q.z,3)&&i%48<32&&lake(p.x,p.z)>1.42){batch(box,0x764528,p,.15,1.98,.15);for(let h of [.34,.78])beam(p.clone().addScaledVector(up,h),q.clone().addScaledVector(up,h),.107,0xaa7141)}
 }
 function daisyHead(detail=0){
   const pts=[];
@@ -310,14 +323,14 @@ for(let i=0;i<5700;i++){
 if(i===5400)var savedRoadSeed=seed;
 let a=r()*tau,d=(r()<.27?1:-1)*(2.59+r()**1.65*6.8);if(i<5400&&a>.44&&sin(a*6)<-.35)continue
 let p=road(a,d),h=.93+r()*.93,q=p.clone().addScaledVector(up,h),s=.73+r()*.56
-if(hypot(p.x+26,p.z+29)<9.52||lake(p.x,p.z)<1.21||d>0&&a<.36&&a>.019)continue
+if(hypot(p.x+32,p.z-58)<9.52||lake(p.x,p.z)<1.21||d>0&&a<.36&&a>.019)continue
 if(i>=5400){
   p=borderPoint(i-5400,300,false);h=.88+.69*r();s=.83+.37*r();
   const fade=borderFade(p.z,i%2?1:-1,false);
   if(hash[i+1850]>fade){for(let n=0;n<24;n++)r();continue}
   h*=.41+.59*fade;s*=.6+.4*fade;
   q=p.clone().addScaledVector(up,h);a=i%2?1.57:-1.57;
-}else if(onTrail(p.x,p.z,2.3)||(abs(p.x+31)<3.5&&p.z>14&&p.z<48)){for(let n=0;n<24;n++)r();continue}
+}else if(onTrail(p.x,p.z,2.3)||(abs(p.x+31)<3.5&&p.z< -14&&p.z> -48)){for(let n=0;n<24;n++)r();continue}
 headRoots.push(p.x,p.z,h)
 stalks.push(new T.Matrix4().makeScale(.011,h,.011).setPosition(p.x,p.y+h/2,p.z))
 for(let j=0;j<7;j++){leafRoots.push(p.x,p.z,h*(.16+j*.11));batch(leaf,0x536624,p.clone().addScaledVector(up,h*(.16+j*.11)),.75+r()*.55,1,1,new T.Quaternion().setFromEuler(new T.Euler(.2,a+j*2.4+r(),r()*.85-.21)))}
@@ -341,7 +354,7 @@ float g=wind(p.xz);
 float age=clock-rip.z;
 float wave=exp(-4.*abs(distance(p.xz,rip.xy)-age*3.))*rip.w;
 p.xz+=layer*(.28*touch.w*exp(-distance(p.xz,touch.xz)*2.)*(p.xz-touch.xz)+.09*wave*normalize(p.xz-rip.xy+.0001));
-p.y=texture2D(heights,(p.xz+102.)/204.).r;
+p.y=texture2D(heights,(p.xz+160.)/320.).r;
 p.y+=layer*(.142+.119*valley+.048*sin(p.x*2.1+p.z*1.4)+.017*g)-.014;
 p.x-=layer*layer*(.078*g+.023+valley*(.073*g+.039));p.z+=layer*layer*.034*g;`,`
 float range=length(K.xy-stone.xz);if(range>15.)discard;
@@ -349,8 +362,11 @@ if(n(floor(K.xy*67.))<smoothstep(5.,15.,range))discard;
 float hair=n(K.xy*mix(81.,32.,valley))*.67+.33*n(K.xy*19.);
 if(A>hair*1.15+.11)discard;
 float edge=abs(length(K.xy)-51.-5.*cos(4.*atan(-K.y,-K.x))-3.*sin(3.*atan(-K.y,-K.x)));
+edge+=5.*(1.-smoothstep(12.,16.,length(K.xy-vec2(-49.,25.))));
+edge+=5.*(1.-smoothstep(14.,18.,length(K.xy-vec2(0.,-51.))));
 float bank=beach(K.xy);
-if(edge<2.32||bank<9.6||length((K.xy+vec2(67.,11.))/vec2(9.3,12.8))<1.02||length(K.xy+vec2(26.,29.))<9.12)discard;
+if(K.x>74.&&abs(K.y-(11.+3.6*sin((K.x-75.)*.157)+.7*sin((K.x-75.)*.32)))<2.25)discard;
+if(edge<2.32||bank<9.6||length((K.xy+vec2(67.,11.))/vec2(9.3,12.8))<1.02||length(K.xy+vec2(32.,-58.))<9.12)discard;
 float cover=grassCover(K.xy)*(1.-trail(K.xy));
 float density=pow(cover,.68)*smoothstep(2.32,2.69,edge)*smoothstep(9.6,11.6,bank+2.*(fb(K.xy*.7)-.5));
 if(A>density*(hair*1.15+.11))discard;
@@ -360,7 +376,7 @@ float lit=smoothstep(.15,.83,a+.13*(hair-.5));
 col=mix(vec3(.15,.51,.275),vec3(.895,.955,.387),lit);
 col=mix(vec3(.53,.49,.23),col,smoothstep(.02,.78,cover));col*=.85+.29*A+.095*sin(P.x*.69+P.z*.35-time*2.54);
 col+=vec3(.062,.065,.021)*A*A;
-col=groveLight(col,K.xy,texture2D(shade,K.xy/180.+.5).r);
+col=groveLight(col,K.xy,texture2D(shade,K.xy/320.+.5).r);
 if(valley>.5){
  float value=col.g+.07*(hair-.5);
  vec3 meadow=mix(vec3(.095,.263,.185),vec3(.214,.53,.228),smoothstep(.24,.46,value));
@@ -370,7 +386,7 @@ if(valley>.5){
 }
 `,{side:T.DoubleSide})
 let elev=new Float32Array(1024*1024)
-for(let i=0;i<elev.length;i++)elev[i]=H(((i%1024)+.5)*204/1024-102,(floor(i/1024)+.5)*204/1024-102)
+for(let i=0;i<elev.length;i++)elev[i]=H(((i%1024)+.5)*320/1024-160,(floor(i/1024)+.5)*320/1024-160)
 let heightTex=new T.DataTexture(elev,1024,1024,T.RedFormat,T.FloatType);heightTex.needsUpdate=true
 uni.heights={value:heightTex}
 turf.vertexShader='uniform sampler2D heights;'+turf.vertexShader
@@ -395,15 +411,15 @@ function makeBrushGrass(){
  vec2 right=vec2(viewMatrix[0].x,viewMatrix[2].x);
  float height=(.17+.26*seed.z)*(1.-smoothstep(6.,9.4,length(root-stone.xz)));
  vec2 offset=right*(p.x*(.018+.03*seed.y)+A*.12*(seed.x-.5));
- p=vec3(root.x,texture2D(heights,(root+102.)/204.).r-.035,root.y);
+ p=vec3(root.x,texture2D(heights,(root+160.)/320.).r-.035,root.y);
  p.xz+=offset+A*height*vec2(-.31*wind(root)-.12,.12);
  p.y+=height*A;
  `,`
- if(beach(K.xy)<10.||length(K.xy+vec2(26.,29.))<9.4||length((K.xy+vec2(67.,11.))/vec2(9.3,12.8))<1.04)discard;
+ if(beach(K.xy)<10.||length(K.xy+vec2(32.,-58.))<9.4||length((K.xy+vec2(67.,11.))/vec2(9.3,12.8))<1.04)discard;
  if(grassCover(K.xy)*(1.-trail(K.xy))<.26+.45*K.z)discard;
  float tone=fb(K.xy*.63)+.24*A+.17*(K.z-.5);
  col=mix(vec3(.12,.4,.19),vec3(.54,.794,.223),smoothstep(.31,.94,tone));
- col=groveLight(col,K.xy,texture2D(shade,K.xy/180.+.5).r);
+ col=groveLight(col,K.xy,texture2D(shade,K.xy/320.+.5).r);
  `,{side:T.DoubleSide});
  paint.vertexShader='uniform sampler2D heights;'+paint.vertexShader;
  paint.fragmentShader=coastal+clearingMask+paint.fragmentShader;
@@ -419,7 +435,7 @@ roots.push(x,z,v)}
 for(let j of [0,1,2,2,1,3,2,3,4])ids.push(base+j)}
 for(let i=0;i<7800;i++){
 let a=r()*tau,d=(2.29+r()**2*5.5)*(r()>.5?1:-1),p=road(a,d)
-if(hypot(p.x+26,p.z+29)<9.18||lake(p.x,p.z)<1.01)continue
+if(hypot(p.x+32,p.z-58)<9.18||lake(p.x,p.z)<1.01)continue
 let h=.14+r()**2*.21,w=.004+r()*.006
 for(let j=0;j<9;j++){
 let x=p.x+r()*.32-.16,z=p.z+r()*.32-.16
@@ -440,10 +456,10 @@ p.x-=h*(g*.095+flutter*.019);p.z+=h*(g*.084+.046*cos(color.x*3.+time*3.));p.y-=h
 K=vec3(g,flutter,fract(sin(dot(color.xy,vec2(12.4,36.8)))*812.));`,`
 float shadeG=fb(P.xz*.68);
 col=mix(vec3(.17,.534,.218),vec3(.874,.954,.326),shadeG*.64+A*.26+K.z*.1);
-col=groveLight(col,P.xz,texture2D(shade,P.xz/180.+.5).r);col+=A*(.11*K.x+.037*K.y)+.13*pow(A,4.);col*=.68+.32*smoothstep(0.,.4,A);
+col=groveLight(col,P.xz,texture2D(shade,P.xz/320.+.5).r);col+=A*(.11*K.x+.037*K.y)+.13*pow(A,4.);col*=.68+.32*smoothstep(0.,.4,A);
 `+fog,{side:T.DoubleSide,vertexColors:true}))
 const roadside=daisyHead();
-for(let i=0;i<5200;i++){let p=road(r()*tau,(r()<.5?-1:1)*(2.48+r()**2*3));if(hypot(p.x+26,p.z+29)<9.12||lake(p.x,p.z)<1.)continue;p.y+=r()*.2;if(!onTrail(p.x,p.z))batch(roadside,i%3?0xfff3cc:0xff9288,p,.07,.07,.07)}
+for(let i=0;i<5200;i++){let p=road(r()*tau,(r()<.5?-1:1)*(2.48+r()**2*3));if(hypot(p.x+32,p.z-58)<9.12||lake(p.x,p.z)<1.)continue;p.y+=r()*.2;if(!onTrail(p.x,p.z))batch(roadside,i%3?0xfff3cc:0xff9288,p,.07,.07,.07)}
 // Preserve the layout of the remaining scenery.
 for(let i=0;i<1217;i++)r();
 for(let i=0;i<1950;i++){
@@ -479,9 +495,21 @@ batch(pad,i%2?0x72ac50:0x97bc53,new V(x,y+.023+r()*.018,z),size,.036,size*.88)
 if(i%3===0){
 batch(roadside,0xffb6d0,new V(x,y+.09,z),.19,.19,.19)
 batch(bud,0xffcf46,new V(x,y+.125,z),.05,.05,.05)}}}
+// The eastern cascade drains into a channel with animated shallows.
+const channel=new T.PlaneGeometry(1,1,168,12);
+const edgeVerts=channel.attributes.position;
+for(let i=0;i<edgeVerts.count;i++){
+ const x=75+70*(edgeVerts.getX(i)+.5),t=edgeVerts.getY(i)*2
+ edgeVerts.setXYZ(i,x,streamHeight(x),streamZ(x)+2.3*t)
+}
+channel.computeVertexNormals()
+add(channel,mat('p.y+=.022*sin(p.x*4.-time*3.);',`
+ float flow=fb(P.xz*vec2(.76,2.3)-vec2(time*1.15,0.));
+ col=mix(vec3(.05,.49,.55),vec3(.48,.91,.83),flow)+.35*smoothstep(.72,.82,flow);
+`+fog,{side:T.DoubleSide}))
 let pondSeed=seed
 gardenPond(-67,.06,-11,9.3,12.8,true)
-gardenPond(-26,.46,-29,9,9,false)
+gardenPond(-32,.46,58,9,9,false)
 seed=pondSeed
 for(let j=0;j<3;j++){
 let x=-64-j*1.25,z=-9+j*.51
@@ -494,7 +522,7 @@ rooted(leaf,leafPaint,leafRoots)
 let localSeed=seed
 const rockGeo=new T.IcosahedronGeometry(1,1),pebble=new T.IcosahedronGeometry(1,2)
 function beachPoint(a,inset){let l=radius(a)-inset,x=l*sin(a),z=-l*cos(a);return new V(x,H(x,z),z)}
-function palm(p,h,angle){trees.push([p.x,p.z,h*.032])
+function palm(p,h,angle){if(onTrail(p.x,p.z)||abs(p.x)<5&&p.z>100)return;trees.push([p.x,p.z,h*.032])
 let path=t=>p.clone().add(new V(cos(angle)*h*.42*sin(t*1.6),t*h-.22,sin(angle)*h*.42*sin(t*1.6)))
 for(let j=0;j<13;j++){
 let a=path(j/13),b=path((j+1)/13),w=h*(.032-.0012*j)
@@ -523,7 +551,7 @@ for(let j=0;j<33;j++){
 let a=j*tau/33+.014
 if(j===1)continue
 let p=beachPoint(a,12+r()*3)
-if(lake(p.x,p.z)<1.18)continue
+if(lake(p.x,p.z)<1.18||onTrail(p.x,p.z))continue
 plant(j%2,p.x,p.z,.74+r()*.42);cluster(p,1.05)
 if(j%2==0){let v=beachPoint(a-.034,13);plant(0,v.x,v.z,.69)}
 if(j%3!==0)cluster(beachPoint(a+.043,1+r()*3),1.3)}
@@ -531,7 +559,7 @@ for(let i=0;i<90;i++){
 let p=beachPoint(i===0?.085:r()*tau,3+r()*6)
 for(let k=0;k<5;k++){let a=k*tau/5;batch(rockGeo,i%2?0xf77c36:0xf0616c,p.clone().add(new V(.115*sin(a),.036,.115*cos(a))),.067,.048,.17,new T.Quaternion().setFromAxisAngle(up,a))}}
 for(let j=0;j<10;j++){
-let a=.38+j*tau/10,l=142+r()*40,p=new V(l*sin(a),-2.68,-l*cos(a))
+let a=.38+j*tau/10,l=190+r()*40,p=new V(l*sin(a),-2.68,-l*cos(a))
 batch(pebble,0xffe6b1,p,18,.93,12)
 for(let k=0;k<17;k++){
 let h=2+r()*10,base=p.clone().add(new V(r()*22-11,0,r()*11-5))
@@ -567,7 +595,7 @@ uni.shade.value.needsUpdate=true;seed=localSeed
 // The heart of the island
 
 const perches=[];shadow(.15,0,1.45,1.18);shadow(3.2,-2.7,6.9,4.85);shadow(-2,-4.6,3.3,2.2);uni.shade.value.needsUpdate=true
-const beds=[[-5.8,-4.8],[6.8,-2.5]];
+const beds=[[42,5],[-29,41]];
 const [bx,bz]=beds[0];
 let flowerSeed=seed
 const stemWhite=new T.CylinderGeometry(1,1,1,5,4),petalWhite=new T.IcosahedronGeometry(1,1),buttonWhite=new T.IcosahedronGeometry(1,0)
@@ -601,8 +629,8 @@ let petalRoot
 for(let i=0;i<5670;i++){
 let p=i<2650?beachPoint(r()*tau,11.4+r()*10):road(r()*tau,(r()>.5?1:-1)*(2.4+r()*12))
 if(i>=5170)p=borderPoint(i-5170,500,true);else if(i>=4900){let [x,z]=beds[i%2],u=r()*tau,l=M.sqrt(r())*(2.62+.44*sin(u*3));p=new V(x+1.14*l*sin(u),0,z+.86*l*cos(u));p.y=H(p.x,p.z)}
-if(lake(p.x,p.z)<1.06||hypot(p.x+26,p.z+29)<9.4||shore(p.x,p.z)<10.8)continue
-if(i<5170&&onTrail(p.x,p.z)){r();r();continue}petalRoot=p;let h=.225+r()*.193,w=.069+r()*.072
+if(lake(p.x,p.z)<1.06||hypot(p.x+32,p.z-58)<9.4||shore(p.x,p.z)<10.8)continue
+if(i<4900&&onTrail(p.x,p.z)){r();r();continue}petalRoot=p;let h=.225+r()*.193,w=.069+r()*.072
 if(i>=5170){
   const fade=borderFade(p.z,i%2?1:-1,true);
   if(hash[i+3100]>fade)continue;
@@ -662,7 +690,7 @@ const aviary=[],swarm=[]
 function wingMesh(points,color){
 let g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(points.flat(),3));g.computeVertexNormals()
 return new T.Mesh(g,new T.MeshStandardMaterial({color,side:T.DoubleSide}))}
-const feedingSpots=[[4.9,5.35],[-55,-5],[14,-84],[22,13],[-19,6],[5.97,4.27],[4.25,6.65]]
+const feedingSpots=[[4.9,5.35],[-55,-5],[14,-84],[22,13],[42,8],[5.97,4.27],[4.25,6.65]]
 function islandBird(i){
 let bird=new T.Group(),head=new T.Group(),wings=[],skyBird=i>=12&&i<21,plume=[0x50b6dd,0xffad43,0x4cbcab,0xe78285][i%4]
 bird.add(head);head.position.set(0,.134,.156)
