@@ -24,6 +24,11 @@ function H(x,z){const y=islandH(x,z)*smooth(max(0,min(1,(hypot(x,z)-9.6)/7)));
   const pool=smooth(max(0,min(1,(12-hypot(x-55,z+35))/2)))
   h=mix(h,.43-1.7*pool,apron)
  }
+ // Support the grove, forecourt and carved foundations on one hill.
+ const rim=hypot(max(0,abs(x-20)-10),max(0,abs(z+20)-9))
+ const eastSlope=smooth(max(0,min(1,(x-25)/6)))*smooth(max(0,min(1,(-z-18)/7)))
+ h=mix(h,9,smooth(max(0,min(1,(10-rim)/7)))*(1-eastSlope))
+ plateau(49,19,14.4,1.4)
  return h}
 function islandH(x,z){let b=shore(x,z);return mix(-2.4+b*.125,inner(x,z),smooth(max(0,min(1,(b-7)/12))))}
 function inner(x,z){let d=hypot(x+26,z+29)-9;if(d<2)return mix(.46+d*.38,hill(x,z),smooth(max(0,d/2)));let l=lake(x,z);return mix((l-1)*2.15+.06,hill(x,z),smooth(max(0,min(1,(l-1.01)*3.8))))}
@@ -119,6 +124,8 @@ function geo(name){let [v,f,c]=models[name],g=new T.BufferGeometry;g.setAttribut
 let trees=[],groups=Array.from({length:5},()=>[])
 // World-space trail map shared by soil, grass, saplings and wildflowers.
 const lanes=[
+ [[31,30],[37,31],[43,29],[48,26],[48,19],[49,15]],
+ [[48,26],[52,27],[55.7,25.7]],
  [[13,1],[21,3],[32,1],[39,-6],[45,-15],[45,-23]],
  [[3,1],[8,2],[13,1],[18,-3],[20,-8],[20,-12]],
  [[-1,12],[-7,13],[-12,15],[-17,14],[-19,11],[-19,8]],
@@ -150,7 +157,7 @@ for(const [x,z,w,h] of [[20,-15,6,4],[18,-11,2,1.45],[16,18,5,3.9],[-16,21,5,3.9
  shadow(x,z,w,h);shadow(x+.42*w,z-.35*h,w*1.08,h*.94)
 }
 function trailX(z){return .55-3*sin((z-6)*.118)}
-function onTrail(x,z,width=2){return (x>24&&x<76&&z< -22)||pathAt(x,z)||z>4&&z<59&&abs(x-trailX(z))<width}
+function onTrail(x,z,width=2){return hypot(x-49,z-19)<14.5||hypot((x-20)*.78,z+20)<14||(x>24&&x<76&&z< -22)||pathAt(x,z)||z>4&&z<59&&abs(x-trailX(z))<width}
 function plant(i,x,z,s){if((abs(x-16)<5&&z>=20&&z<40)||(abs(x+26)<5&&z>-21&&z< -9)||hypot(x-16,z-18)<7||hypot(x+16,z-21)<7||hypot(x-31,z-27)<7||abs(x+31)<5&&z>14&&z<49||hypot(x+67,z-3)<6||hypot(x,z-84)<6||hypot(x+82,z)<10){r();return}if(hypot(x+57,z+11)<7||hypot(x-11,z-4)<6||hypot(x+11,z+3)<6){r();return}if(hypot(x-20,z+15)<10||hypot(x+19,z-6)<10||abs(x+19)<5&&z>10&&z<34){r();return}if((z<0&&abs(x-5)<2.3)||onTrail(x,z,3.4)||abs(x)<9&&z>15&&z<33){r();return}groups[i].push(new T.Matrix4().makeRotationY(r()*6.28).scale(new V(s,s,s)).setPosition(x,H(x,z),z));if(i!=4){trees.push([x,z,s*.34]);shadow(x+2*s,z-1.4*s,4.9*s,2.6*s);shadow(x,z,s,s)}else shadow(x,z,s*1.6,s)}
 const tau=M.PI*2,rad=a=>51+5*cos(4*a)+3*sin(3*a),road=(a,d=0)=>{let x=-(rad(a)+d)*cos(a),z=-(rad(a)+d)*sin(a);return new V(x,H(x,z),z)}
 for(let i=0;i<210;i++){let a=r()*tau,d=(r()<.6?-1:1)*(10+r()*29),p=road(a,d);if(shore(p.x,p.z)<17||lake(p.x,p.z)<1.12||hypot(p.x+26,p.z+29)<10||abs(p.x)<21&&abs(p.z)<21||abs(p.z)<19&&p.x<-35)continue;plant(i%4,p.x,p.z,.55+r()*.7)}

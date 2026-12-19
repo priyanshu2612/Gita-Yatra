@@ -947,8 +947,57 @@ function addMountain(S){
  }
  load().catch(e=>{if(!S.dead){console.warn(e);S.opts.play.notify('Mountain trail unavailable. Reload to retry.')}})
 }
+async function islandModel(S,name,attach){
+ try{
+  const [response]=await Promise.all([fetch('models/'+name+'.bin?v=1'),gltfL()]);
+  if(!response.ok)throw Error(name+' download failed');
+  let bytes=await response.arrayBuffer();
+  if(new Uint8Array(bytes)[0]===31)bytes=await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+  if(S.dead)return;
+  const asset=await new Promise((resolve,reject)=>new T.GLTFLoader().parse(bytes,'',resolve,reject));
+  if(!S.dead)attach(asset.scene)
+ }catch(e){if(!S.dead){console.warn(e);S.opts.play.notify('Scenery unavailable. Reload to retry.')}}
+}
+function villageBlocked(x,z){
+ const u=x-49,v=z-19;
+ if(Math.abs(u)>14||Math.abs(v)>15)return false;
+ return Math.hypot(u+2.35,v)<1.38||Math.hypot(u+9.84,v-1.52)<2.45||
+  Math.hypot(u+4.93,v+10.59)<2.65||Math.hypot(u-4.56,v+11.11)<2.65||
+  (Math.abs(u+6)<2.68&&Math.abs(v+4.8)<2.12)||
+  (Math.abs(u-.42)<2.68&&Math.abs(v+7.36)<2.12)||
+  (Math.abs(u-7)<3.31&&Math.abs(v+5)<3.01)||
+  (Math.hypot((u-5)/4.22,(v-3.04)/3.42)<1&&Math.abs(u-6.7)>.68)
+}
 function sacredPlaces(S){
  const root=new T.Group();S.scene.add(root);
+ islandModel(S,'seva-huts',scene=>{
+  const oak=S.island.oak();
+  oak.setMatrixAt(0,new T.Matrix4().makeScale(1.2,1.2,1.2).setPosition(42.86,1.4,21));
+  oak.instanceMatrix.needsUpdate=true;
+  root.add(oak);
+  scene.position.set(49,1.4,19);
+  scene.traverse(m=>{
+   if(!m.isMesh)return;
+   if(/buds|sun|rose|olive|lime\.|sage|leaf/.test(m.name))(S.villageDetails??=[]).push(m);
+   m.material.side=T.DoubleSide;
+   const water=m.name.startsWith('Seva_pool');
+   if(!water&&!/slate|sand|cream|teak|reed|flax|limewash|clay|plaster|tile/.test(m.name))return;
+   m.material.customProgramCacheKey=()=>water?'villagePool':'villageSurface';
+   m.material.onBeforeCompile=shader=>{
+    shader.uniforms.sevaTime=S.U.time;
+    shader.vertexShader='varying vec3 localP;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nlocalP=position;');
+    shader.fragmentShader='varying vec3 localP;uniform float sevaTime;\n'+grain+shader.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n'+(water?`
+      vec2 q=localP.xz*vec2(3.,9.);
+      float ripple=grainAt(q+vec2(sevaTime*.42,sevaTime*.31));
+      diffuseColor.rgb=mix(vec3(.012,.24,.26),vec3(.08,.68,.56),ripple)+.46*smoothstep(.78,.96,ripple);
+    `:`
+      vec2 q=localP.xy+localP.z*vec2(.56,.9);
+      diffuseColor.rgb*=.65+.44*grainAt(q*5.)+.29*grainAt(q*79.);
+    `));
+   };
+  });
+  root.add(scene);S.village=scene;
+ });
  const mats=new Map(),ball=new T.SphereGeometry(1,16,12),cube=new T.BoxGeometry(1,1,1),rock=new T.DodecahedronGeometry(1,0);
  function group(parent,x,y,z){const g=new T.Group();parent.add(g);g.position.set(x,y,z);return g}
  function shape(parent,geo,color,x,y,z,w=1,h=1,d=1){
@@ -993,6 +1042,38 @@ function sacredPlaces(S){
  }
  // Reclining Nandi with folded legs, a raised hump and a flower collar.
  const bull=group(temple,-2.15,.12,3.65);bull.rotation.y=1.12;
+ const fallbackTemple=temple.children.filter(c=>c!==bull&&c!==bell&&!smoke.some(s=>s.puff===c));
+ islandModel(S,'ram-grove',scene=>{
+   fallbackTemple.forEach(c=>c.visible=false);
+   temple.children.filter(c=>c.userData.oldStone).forEach(c=>c.visible=false);
+   scene.scale.setScalar(2.1);
+   scene.position.set(0,.13,-7.5);
+   scene.traverse(m=>{
+    if(!m.isMesh)return;
+    m.material.side=T.DoubleSide;
+    if(/buds|sun|rose|lichen|orange|red|ivory|lime|shade/.test(m.name))(S.groveDetails??=[]).push(m);
+    if(m.name.includes('flag')){
+     m.material.onBeforeCompile=shader=>{
+      shader.uniforms.groveTime=S.U.time;
+      shader.vertexShader='uniform float groveTime;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n transformed.z+=.09*sin(position.x*5.-groveTime*3.);')
+     }
+    }
+    if(/sand|cream|honey|bark|teak/.test(m.name)){
+     m.material.onBeforeCompile=shader=>{
+      shader.vertexShader='varying vec3 slab;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n slab=position;');
+      shader.fragmentShader='varying vec3 slab;\n'+grain+shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+       vec2 q=slab.xy+slab.z*vec2(.4,.8);
+       float worn=.48*grainAt(q*3.7)+.31*grainAt(q*13.)+.21*grainAt(q*46.);
+       float grainFine=grainAt(q*117.);
+       diffuseColor.rgb*=.46+.72*smoothstep(.25,.73,worn)+.36*(grainFine-.5);
+       float moss=smoothstep(.59,.79,worn+.12*grainFine)*(1.-smoothstep(.05,1.68,slab.y));
+       diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.14,.17,.037),moss*.74);
+      `);
+     };
+    }
+   });
+   temple.add(scene);S.mandir=scene
+ });
  column(bull,stone,0,0,0,1.43,1.5,.25,16).scale.x=.73;
  oval(bull,ivory,0,.73,0,.666,.61,1.12);
  oval(bull,ivory,0,1.11,.41,.5,.54,.53);
@@ -1028,6 +1109,7 @@ function sacredPlaces(S){
    const ravine=mesh.name==='Ravine',peak=['Crest','Summits'].includes(mesh.name),carved=mesh.name==='Sandstone';
    if(mesh.name==='Banks')mesh.position.set(-31,1.52,38);
    const parent=peak||mesh.name==='Banks'?root:mesh.name==='Ravine'?cave:temple;
+   if(parent===temple){mesh.userData.oldStone=true;mesh.visible=!S.mandir}
    parent.add(mesh);
    const mat=mesh.material;
    mat.side=T.DoubleSide;
@@ -1529,6 +1611,8 @@ function landmarkFrame(S,H,t,dt){
 
 // [approach x, approach z, camera azimuth, elevation from vertical, radius]
 const arrivals={
+ temple:[20,-8.1,-.07,1.49,24],
+ seva:[48,26,0,1.08,17],
  spring:[45,-20,-.25,1.26,16],
  lotus:[-26,-18.8,0,.94,12],jetty:[0,83,Math.PI,1.12,15],
  cottage:[16,22,0,1.36,16],bridge:[-31,46,.11,1.19,13],
@@ -2091,7 +2175,7 @@ function gameify(S){
   const k=S.key;
   const placeHanu=(g,extra)=>{if(arrivals[S.opts.visit]){
      const [x,z]=arrivals[S.opts.visit];g.position.set(x,S.island.height(x,z),z)
-    }else if(S.opts.visit==='temple')g.position.set(20,9,-8.1);
+    }
     else if(S.opts.visit==='pond')g.position.set(-56,S.island.height(-56,-11),-11);
     else if(S.opts.visit==='mango')g.position.set(9.45,S.island.height(9.45,7),7);
     else if(S.opts.visit==='swing')g.position.set(-11,S.island.height(-11,-.9),-.9);
@@ -2343,8 +2427,8 @@ function gameStep(S,dt,now,cam){
       const dx=-Math.sin(face),dz=-Math.cos(face),step=dt*(S.observe?1.15:flying?7:3.3)*(H.input?.speed||1);
       face+=Math.PI;
       const I=S.island,x=pos.x+dx*step,z=pos.z+dz*step;
-      if(S.mountain?.step(pos,x,z)){ /* constrained to the mountain paths */ }else if(!flying&&((Math.abs(x+31)<13&&Math.abs(z-38)<6.8&&Math.abs(x+31)>1.04)||
-        (Math.abs(x+19)<7&&z>2&&z<9.45&&(Math.abs(x+19)>2.55||z<3.75))||(Math.abs(x-20)<3.1&&Math.abs(z+17.2)<.4))){
+      if(S.mountain?.step(pos,x,z)){ /* constrained to the mountain paths */ }else if(!flying&&(S.village&&villageBlocked(x,z)||(Math.abs(x+31)<13&&Math.abs(z-38)<6.8&&Math.abs(x+31)>1.04)||
+        (Math.abs(x+19)<7&&z>2&&z<9.45&&(Math.abs(x+19)>2.55||z<3.75))||(S.mandir?Math.abs(x-20)<8.7&&z< -16.52&&z> -28.6:Math.abs(x-20)<3.1&&Math.abs(z+17.2)<.4))){
         H.walking=walking=false;
       }else if(flying){
         if(I.shore(x,z)>1){pos.x=x;pos.z=z}else walking=H.walking=false
@@ -2366,10 +2450,13 @@ function gameStep(S,dt,now,cam){
     }
     const onBridge=Math.abs(pos.x+31)<1.15&&Math.abs(pos.z-38)<7.1;
     const deck=onBridge&&!flying?1.59-.92*Math.cos((pos.z-38)*Math.PI/14):null;
-    H.bridge=deck;
+    const footbridge=S.village&&Math.abs(pos.x-55.7)<.72&&pos.z>=18.3&&pos.z<=25.7;
+    const steps=S.mandir&&Math.abs(pos.x-20)<4.12&&pos.z< -12.2&&pos.z>=-16.53;
+    H.bridge=flying?null:footbridge?1.555+1.05*Math.sin(Math.PI*(pos.z-18.3)/7.4):
+     steps?9.13+1.89*clamp((-12.2-pos.z)/4.26,0,1):deck;
     const floor=visit.mode==='boat'?null:Math.abs(pos.x+19)<1.06&&Math.abs(pos.z-8)<1.06?1.187:
      Math.abs(pos.x)<1.15&&pos.z>82.9&&pos.z<91.15?-1.08:null;
-    const ground=(deck??floor??H.deck??(flying?Math.max(-.4,S.island.height(pos.x,pos.z)):S.island.height(pos.x,pos.z)))+(H.setuHop||0);
+    const ground=(H.bridge??floor??H.deck??(flying?Math.max(-.4,S.island.height(pos.x,pos.z)):S.island.height(pos.x,pos.z)))+(H.setuHop||0);
     H.sh.position.set(pos.x,ground+.14,pos.z);H.sh.visible=!S.play.trip&&H.lift<.3;
     if(H.sleeping)face=H.away+Math.PI;else if(S.play.near&&!walking)face=Math.atan2(4.7-pos.x,12.6-pos.z);
     H.rest=clamp((H.rest||0)+dt*(H.sleeping&&H.j<0?1.65:-3),0,1);
@@ -2965,10 +3052,22 @@ function frame(ts){
     r.cam.position.y=Math.max(r.cam.position.y,S.island.height(r.cam.position.x,r.cam.position.z)+.65);
     r.cam.lookAt(tgt);CAMU.value.copy(r.cam.position);
   }
+  // Keep silhouettes at map distance. Draw individual blossoms and
+  // ornamental leaves only when the camera can resolve them.
+  if(S.village){
+   const d=Math.hypot(tgt.x-49,tgt.z-19);
+   S.village.visible=o.r>35||d<45;
+   for(const part of S.villageDetails||[])part.visible=d<26&&o.r<40
+  }
+  if(S.mandir){
+   const d=Math.hypot(tgt.x-20,tgt.z+22);
+   S.mandir.visible=o.r>35||d<52;
+   for(const part of S.groveDetails||[])part.visible=d<24&&o.r<40
+  }
   if(S.mountain?.group){
    const distance=Math.hypot(tgt.x-45,tgt.z+40);
    S.mountain.group.visible=distance<79||o.r>35;
-   S.mountain.details.visible=distance<50;
+   S.mountain.details.visible=distance<34&&o.r<42;
    S.scene.fog.far+=65*(1-smooth(24,58,distance));
   }
   const lens=islandLens(r,S,actor);
@@ -2999,7 +3098,17 @@ window.Tree3D={
     takeControl();
     const r=ensure();if(!r)return false;
     r.S?.play?.controller?.reset();r.S?.sport?.close();
-    if(opts.visit||r.key!==opts.key){if(r.S?.G?.hanu)restorePose(r.S.G.hanu);dispose(r.S);r.S=build(opts);r.key=opts.key}else r.S.opts=opts;
+    // Reuse the current island for travel instead of rebuilding its meshes.
+    const current=r.S,h=current?.G?.hanu,play=current?.play;
+    const target=arrivals[opts.visit];
+    if(target&&h&&play&&r.key===opts.key&&!current.discover?.mode&&!current.life?.riding&&
+       !play.phase&&!play.trip&&!play.returning&&play.carry===null&&!h.crossing){
+     const [x,z]=target;
+     h.g.position.set(x,current.island.height(x,z),z);
+     Object.assign(h,{walking:false,sleeping:false,input:null,deck:null,bridge:null,j:-1,lift:0,rest:0});
+     play.flight=false;current.landmarks.arrived=false;
+     current.opts=opts;
+    }else if(opts.visit||r.key!==opts.key){if(r.S?.G?.hanu)restorePose(r.S.G.hanu);dispose(r.S);r.S=build(opts);r.key=opts.key}else r.S.opts=opts;
     if(!opts.visit&&r.orb.tR>26)r.orb.tR=r.orb.r=16;
     if(opts.camR&&!r.camSet){r.camSet=1;Object.assign(r.orb,{r:opts.camR,tR:opts.camR})}
     if(opts.game&&!r.introDone){r.introDone=1;Object.assign(r.orb,opts.shorePreview&&r.S.setu?{th:0,tTh:0,ph:.96,tPh:.96,r:12,tR:12}:{th:.70,tTh:.70,ph:1.15,tPh:1.15,r:16,tR:16})}
@@ -3008,7 +3117,7 @@ window.Tree3D={
      if(r.valley||!opts.shorePreview)r.orb.ph=r.orb.tPh=r.valley?1.34:1.15
     }
     if(opts.visit){
-     const [th,ph,dist]=arrivals[opts.visit]?.slice(2)||({monkeys:[Math.PI,1.18,15],pond:[Math.PI/2,.8,13],mango:[0,1.31,15],swing:[.24,1.32,13],cow:[.12,1.28,13],falls:[-.4,1.34,16],temple:[-.07,1.35,18],peacock:[.05,1.32,12]})[opts.visit]||[0,1.46,16];
+     const [th,ph,dist]=arrivals[opts.visit]?.slice(2)||({monkeys:[Math.PI,1.18,15],pond:[Math.PI/2,.8,13],mango:[0,1.31,15],swing:[.24,1.32,13],cow:[.12,1.28,13],falls:[-.4,1.34,16],peacock:[.05,1.32,12]})[opts.visit]||[0,1.46,16];
      Object.assign(r.orb,{th,tTh:th,ph,tPh:ph,r:dist,tR:dist})
     }
     if(opts.game&&!r.S.mountain)addMountain(r.S);
