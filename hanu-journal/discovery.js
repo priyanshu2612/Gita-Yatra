@@ -4,7 +4,8 @@ window.IslandBook=(()=>{
  /** @typedef {[string,string,string,string,number?,number?,number?]} Listing */
  /** @type {Listing[]} */
  const listings=[
- ['temple','Hilltop temple','Ring the temple bell','🔔',20,-12,7],
+ ['seva','Seva Village','Walk to the courtyard well','🏘️',46.65,19,9],
+ ['temple','Ram Naam Mandir','Ring the temple bell','🔔',20,-12,7],
  ['falls','Waterfall','Step through the falling water','💧',-19,12,6],
  ['breathe','Meditation cave','Finish four guided breaths','🕯️',-19,8,2],
  ['bridge','Hanging bridge','Cross the ravine','🌉',-31,38,9],
@@ -29,7 +30,7 @@ window.IslandBook=(()=>{
  ['cow','Gauri','Pet Gauri after a 7-day streak','🐄']
  ];
  /** @type {Array<[string,string,string,string,number,number?,number?,number?]>} */
- const entries=listings.map(([id,name,goal,icon,x,z,r],i)=>[id,name,goal,icon,i<18?0:1,x,z,r]);
+ const entries=listings.map(([id,name,goal,icon,x,z,r],i)=>[id,name,goal,icon,i<19?0:1,x,z,r]);
  for(const [key,name,icon,x,z] of window.IslandGames.sports)
    entries.push([key,name,'Finish a round',icon,2,x,z,4]);
  // Only an unseen entry earns a banner. The book also knows about pre-existing saves.
@@ -154,7 +155,7 @@ window.IslandBook=(()=>{
    const discover=(id,v=1)=>{if(record(S,id,v))changed=true};
    for(const [id,,,,,x,z,r] of entries){
     if(x==null||id==='monkeys'&&!g.troupe.length||id==='setu'&&!S.setu)continue;
-    if(Math.hypot(p.x-x,p.z-z)<r)discover(id,id==='bamboo'?2:1)
+    if(Math.hypot(p.x-x,p.z-z)<r)discover(id,id==='bamboo'||(id==='seva'&&Math.hypot(p.x-x,p.z-z)<3)?2:1)
    }
    if(S.near)discover('treasure');
    if(g.carry!=null||g.last?.startsWith("flower")&&g.last!=="flower-1")discover('daisy');
