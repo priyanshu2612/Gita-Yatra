@@ -1914,27 +1914,28 @@ function startSport(S,key){
 // Camera bearing points from the seat back toward the viewer. Elevated
 // switchbacks use the trail mesh's actual Y, independent of the active path.
 const retreats=[
- ['Sanjeevani Summit',40.53,-85.2,Math.PI,31.28,'Look beyond the last bend in the trail.','Which step today took courage?','Let the open sky hold that memory.'],
- ['Spring Lookout',64,-47,-1.3,12.25,'Follow the water with your eyes.','Where could you soften your grip today?','Let the current carry one worry away.'],
- ['Mandir Terrace',0,-40,0,null,'Rest your gaze on the temple.','If you like, say Ram quietly to yourself.','Listen for the quiet after the sound.'],
- ['Harbour Light',-93,-93,2.3,-.98,'Watch how the boat rests on the water.','What helps you feel anchored?','Return to the gentle rise of your breath.'],
- ['Sunset Ridge',-104,-22,1.57,null,'Find the line where sky meets sea.','What part of your day can you let go of?','Let the horizon widen your view.'],
- ['Ravine Edge',-31,-50,3.14,null,'Look along the bridge, one plank at a time.','What small step feels possible today?','For now, you can stay right here.'],
- ['Stillwater Pond',-51,-11,1.57,null,'Look for a ripple on the pond.','A thought can come and go like that.','Wait for the water to settle.'],
- ['Seva Overlook',-50,35,0,null,'Notice the rooftops of the village.','Who made your day a little easier?','Offer them a quiet thank you.'],
- ['Lotus Bank',-32,46,3.14,null,'Let your eyes rest on a lotus.','What is slowly opening up in your life?','Let it unfold in its own time.'],
- ['Seashell Beach',-85,95,2.4,null,'Watch a wave approach the sand.','Notice a thought without chasing it.','Let it recede with the water.'],
- ['Setu Shore',0,119,3.14,null,'Look out toward the far shore.','Remember one small effort you made today.','One stone at a time is enough.'],
- ['Stargazing Hill',48,91,2.5,null,'Notice how far the sky stretches.','Can you name that feeling gently?','There is space here for that feeling.'],
- ['Ram Naam Garden',39,41,0,null,'Notice the bells among the flowers.','Try a silent Ram on your next exhale.','Rest in the pause before the next breath.'],
- ['Cascade Pool',72,14.5,-.19,null,'Follow the falling water down to the pool.','Notice where you are holding tension.','Let your shoulders drop a little.'],
- ['Eastern Cape',105,47,-1.94,null,'Find a patch of light in the distance.','What brought you a moment of joy today?','Stay with that memory for one breath.']
+ ['sit-summit','Sanjeevani Summit',40.53,-85.2,Math.PI,31.28,'Look beyond the last bend in the trail.','Which step today took courage?','Let the open sky hold that memory.'],
+ ['sit-spring','Spring Lookout',64,-47,-1.3,12.25,'Follow the water with your eyes.','Where could you soften your grip today?','Let the current carry one worry away.'],
+ ['sit-mandir','Mandir Terrace',0,-40,0,null,'Rest your gaze on the temple.','If you like, say Ram quietly to yourself.','Listen for the quiet after the sound.'],
+ ['sit-harbour','Harbour Light',-93,-93,2.3,-.98,'Watch how the boat rests on the water.','What helps you feel anchored?','Return to the gentle rise of your breath.'],
+ ['sit-sunset','Sunset Ridge',-104,-22,1.57,null,'Find the line where sky meets sea.','What part of your day can you let go of?','Let the horizon widen your view.'],
+ ['sit-ravine','Ravine Edge',-31,-50,3.14,null,'Look along the bridge, one plank at a time.','What small step feels possible today?','For now, you can stay right here.'],
+ ['sit-pond','Stillwater Pond',-51,-11,1.57,null,'Look for a ripple on the pond.','A thought can come and go like that.','Wait for the water to settle.'],
+ ['sit-seva','Seva Overlook',-50,35,0,null,'Notice the rooftops of the village.','Who made your day a little easier?','Offer them a quiet thank you.'],
+ ['sit-lotus','Lotus Bank',-32,46,3.14,null,'Let your eyes rest on a lotus.','What is slowly opening up in your life?','Let it unfold in its own time.'],
+ ['sit-beach','Seashell Beach',-85,95,2.4,null,'Watch a wave approach the sand.','Notice a thought without chasing it.','Let it recede with the water.'],
+ ['sit-setu','Setu Shore',0,119,3.14,null,'Look out toward the far shore.','Remember one small effort you made today.','One stone at a time is enough.'],
+ ['sit-stars','Stargazing Hill',48,91,2.5,null,'Notice how far the sky stretches.','Can you name that feeling gently?','There is space here for that feeling.'],
+ ['sit-garden','Ram Naam Garden',39,41,0,null,'Notice the bells among the flowers.','Try a silent Ram on your next exhale.','Rest in the pause before the next breath.'],
+ ['sit-cascade','Cascade Pool',72,14.5,-.19,null,'Follow the falling water down to the pool.','Notice where you are holding tension.','Let your shoulders drop a little.'],
+ ['sit-cape','Eastern Cape',105,47,-1.94,null,'Find a patch of light in the distance.','What brought you a moment of joy today?','Stay with that memory for one breath.']
 ];
+window.IslandBook?.registerRetreats(retreats);
 function makeRetreats(S){
- const sites=retreats.map(([name,x,z,angle,level,...lines])=>{
+ const sites=retreats.map(([id,name,x,z,angle,level,...lines])=>{
   let y=level??S.island.height(x,z);
   if(level==null)for(let i=0;i<12;i++)y=Math.max(y,S.island.height(x+1.18*Math.sin(i*TAU/12),z+1.18*Math.cos(i*TAU/12)));
-  return {name,x,z,y:y+.23,angle,lines}
+  return {id,name,x,z,y:y+.23,angle,lines,blooms:[]}
  });
  const canvas=document.createElement('canvas');canvas.width=canvas.height=512;
  const c=canvas.getContext('2d');c.translate(256,256);
@@ -1957,7 +1958,44 @@ function makeRetreats(S){
  layer(new T.CircleGeometry(1.34,48).rotateX(-Math.PI/2),new T.MeshBasicMaterial({map}),0);
  return sites
 }
-function retreatFrame(S,H,host){
+// Reuse the Focus flower shapes. One instanced batch per duration and site
+// keeps repeated visits from adding a draw call for every individual bloom.
+function plantRetreatFlower(S,q,mins,fresh){
+ if(!S.retreatArt){
+  const geo=flowerGeos(),mat=new T.MeshLambertMaterial({vertexColors:true,emissive:0x2a2420});
+  S.retreatArt={geo,mat};S.disp.push(...geo,mat)
+ }
+ const tier=ftier(mins),art=S.retreatArt;
+ let batch=q.blooms[tier];
+ if(!batch||batch.count===batch.instanceMatrix.count){
+  const next=new T.InstancedMesh(art.geo[tier],art.mat,batch?batch.count*2:8);
+  next.count=batch?.count||0;
+  if(batch){
+   next.instanceMatrix.array.set(batch.instanceMatrix.array);
+   S.scene.remove(batch);batch.dispose()
+  }
+  next.position.set(q.x,q.y,q.z);S.scene.add(next);q.blooms[tier]=batch=next
+ }
+ const i=q.blooms.reduce((sum,b)=>sum+b.count,0);
+ // First flowers flank the seat. Stagger later rings around the rim.
+ const ring=Math.floor(i/18),a=q.angle+1.94+(i*7%18)*TAU/18+ring*.19;
+ const ledge=q.y>25||q.id==='sit-harbour';
+ const radius=ledge?1.22-(ring%3)*.11:1.54+Math.sqrt(ring)*.42;
+ const x=Math.sin(a)*radius,z=Math.cos(a)*radius;
+ const floor=ledge?q.y:S.island.height(q.x+x,q.z+z);
+ const size=1.36+tier*.12;
+ const matrix=new T.Matrix4().makeRotationY(a).scale(new T.Vector3(size,size,size)).setPosition(x,floor-q.y,z);
+ const slot=batch.count++;
+ batch.setMatrixAt(slot,matrix);batch.instanceMatrix.needsUpdate=true;
+ if(fresh)S.newBloom={batch,slot,matrix,age:0}
+}
+function retreatFrame(S,H,host,dt){
+ if(S.newBloom){
+  const f=S.newBloom,k=1-Math.pow(1-Math.min(1,(f.age+=dt)/.85),3);
+  f.batch.setMatrixAt(f.slot,f.matrix.clone().scale(new T.Vector3(k,k,k)));
+  f.batch.instanceMatrix.needsUpdate=true;
+  if(k===1)S.newBloom=null
+ }
  const g=S.play,D=S.discover,p=H.g.position;
  if(S.sit){S.sit.tick();return}
  if(!g.meditate||g.meditate.parentNode!==g.hud){
@@ -2000,7 +2038,13 @@ function openRetreat(S,H,host,q){
   const seconds=began===null?0:Math.min(limit||Infinity,Math.floor(elapsed()));
   S.sit=null;S.discover.mode='';S.play.last='';p.copy(origin);H.yaw=yaw;
   pane.remove();takeControl();
-  if(seconds>0)api.recordMeditation(seconds,q.name)
+  const credit=seconds>0&&api.recordMeditation(seconds,q.id);
+  if(credit){
+   // Mark before updating the in-memory tally so the first visit gets a banner.
+   window.IslandBook?.meditation(S,q.id,credit);
+   api.meditations.push({site:q.id,mins:seconds/60});
+   plantRetreatFlower(S,q,seconds/60,true)
+  }
  }
  cancel.onclick=finish;
  start.onclick=()=>{
@@ -2027,6 +2071,10 @@ function openRetreat(S,H,host,q){
 
 function islandPlay(S){
  S.retreats=makeRetreats(S);
+ for(const {site,mins} of S.opts.play.meditations){
+  const q=S.retreats.find(q=>q.id===site);
+  if(q)plantRetreatFlower(S,q,mins,false)
+ }
  S.sports=window.IslandGames?.stations(T,S,gltfL)||[];
  S.sportsTroupe=()=>{
    if(!S.extraTeam){
@@ -2362,7 +2410,7 @@ function adventureFrame(S,H,t,dt,host){
    }
  }else{g.checked=0;g.buttons('none',[])}
  landmarkFrame(S,H,t,dt);
- retreatFrame(S,H,host);
+ retreatFrame(S,H,host,dt);
  window.IslandGames?.nearby(S,H,t,id=>startSport(S,id));
  g.talk.classList.toggle('troupe',!!(near&&message));
  if(g.talk.textContent!==message)g.talk.textContent=message

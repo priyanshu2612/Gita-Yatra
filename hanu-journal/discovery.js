@@ -1,6 +1,6 @@
 // Discovery is stored with the owner's existing island save. 1 = found, 2 = done.
 window.IslandBook=(()=>{
- const chapters=['Places','Friends','Games'];
+ const chapters=['Places','Friends','Games','Meditation'];
  /** @typedef {[string,string,string,string,number?,number?,number?]} Listing */
  /** @type {Listing[]} */
  const listings=[
@@ -39,19 +39,38 @@ window.IslandBook=(()=>{
  const entries=listings.map(([id,name,goal,icon,x,z,r],i)=>[id,name,goal,icon,i<listings.findIndex(row=>row[0]==='swing')?0:1,x,z,r]);
  for(const [key,name,icon,x,z] of window.IslandGames.sports)
    entries.push([key,name,'Finish a round',icon,2,x,z,4]);
+ // No proximity coordinates here. Only a recorded session unlocks a seat.
+ function registerRetreats(sites){
+  for(const [id,name] of sites){
+   if(!entries.some(row=>row[0]===id))entries.push([id,name,'Meditate here to unlock','🪷',3])
+  }
+ }
+ function meditationCounts(S){
+  const counts=new Map();
+  for(const {site} of S.opts.play.meditations||[])counts.set(site,(counts.get(site)||0)+1);
+  return counts
+ }
  // Only an unseen entry earns a banner. The book also knows about pre-existing saves.
- function record(S,id,value){
+ function record(S,id,value,credit){
   const d=S.opts.play.discovery,old=d.book?.[id]||0;
   if(old>=value)return false;
   if(!old&&!state(S)[id]){
    const entry=entries.find(row=>row[0]===id);
-   if(entry)(S.unlocks??=[]).push(entry)
+   if(entry)(S.unlocks??=[]).push({entry,credit})
   }
   d.book={...d.book,[id]:value};
   return true
  }
  function mark(S,id,value=2){
   if(record(S,id,value))S.opts.play.persistDiscovery(S.opts.play.discovery)
+ }
+ function meditation(S,id,credit){
+  if(record(S,id,2,credit)){
+   S.opts.play.persistDiscovery(S.opts.play.discovery)
+  }else{
+   const entry=entries.find(row=>row[0]===id);
+   if(entry)(S.unlocks??=[]).push({entry,credit,repeat:true})
+  }
  }
  function announce(S,t){
   const g=S.play,queue=S.unlocks;
@@ -70,11 +89,16 @@ window.IslandBook=(()=>{
    if(g.remaining<=0){g.banner.remove();g.banner=null;queue.shift()}
    return
   }
-  const entry=queue[0],[,name,,icon]=entry;
+  const {entry,credit,repeat}=queue[0],[,name,,icon]=entry;
+  const title=repeat?'Meditation complete':'New discovery unlocked';
   const b=g.banner=document.createElement('button');
   b.className='unlockToast';b.type='button';
-  b.setAttribute('aria-label','New discovery unlocked. Open '+name+' in the discovery book');
-  b.innerHTML='<i aria-hidden="true">'+icon+'</i><span><small>New discovery unlocked</small><b>'+name+'</b></span><svg width="17" height="20" viewBox="0 0 17 20" aria-hidden="true"><path d="m5 4 6 6-6 6" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"/></svg>';
+  b.setAttribute('aria-label',title+'. Open '+name+' in the discovery book');
+  b.innerHTML='<i aria-hidden="true">'+icon+'</i><span><small>'+title+'</small><b>'+name+'</b></span><svg width="17" height="20" viewBox="0 0 17 20" aria-hidden="true"><path d="m5 4 6 6-6 6" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"/></svg>';
+  if(credit){
+   const line=document.createElement('small');line.textContent=credit+' added to Focus';
+   b.querySelector('span').append(line)
+  }
   g.remaining=5;g.bannerTime=t;g.holding=false;
   b.onpointerdown=()=>{g.holding=true};
   b.onpointerup=b.onpointercancel=b.onpointerleave=()=>{g.holding=false};
@@ -92,6 +116,7 @@ window.IslandBook=(()=>{
   if(d.shells&&!out.shells)out.shells=1;
   if(d.flowers&&!out.lotus)out.lotus=1;
   for(const key of Object.keys(d.records||{}))out[key]=2;
+  for(const id of meditationCounts(S).keys())out[id]=2;
   return out
  }
  function open(S,selected){
@@ -115,13 +140,20 @@ window.IslandBook=(()=>{
     e.preventDefault();buttons[(i+(e.shiftKey?-1:1)+buttons.length)%buttons.length].focus()
    }
   };
+  const counts=meditationCounts(S),intro=overlay.querySelector('p'),defaultHint=intro.textContent;
+  const total=[...counts.values()].reduce((sum,n)=>sum+n,0);
   function page(n,target){
+   intro.textContent=n===3?counts.size+' of '+entries.filter(row=>row[4]===3).length+' spots unlocked · '+total+' meditation'+(total===1?'':'s')+'. Each session grows a flower where you sat.':defaultHint;
    tabs.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===n)));
    list.innerHTML=entries.filter(row=>row[4]===n).map(([id,name,goal,icon])=>{
     const v=seen[id]||0;
+    if(n===3&&v){
+     const sessions=counts.get(id)||0;
+     goal=sessions===1?'1 meditation · 1 flower':sessions+' meditations · '+sessions+' flowers'
+    }
     if(id==='shells'&&v)goal+=' · '+(((S.opts.play.discovery.shells||0)&31).toString(2).split('1').length-1)+'/5';
     if(n===2&&v===2)goal='Best score · '+(Number(S.opts.play.discovery.records?.[id])||0);
-    return '<article class="level'+v+'"'+(target===id?' aria-current="true" tabindex="-1"':'')+'><i aria-hidden="true">'+(v?icon:'🔒')+'</i><div><b>'+name+'</b><span>'+goal+'</span></div><strong>'+(v===2?'✓ Done':v?'Found':'Locked')+'</strong></article>'
+    return '<article class="level'+v+'"'+(target===id?' aria-current="true" tabindex="-1"':'')+'><i aria-hidden="true">'+(v?icon:'🔒')+'</i><div><b>'+name+'</b><span>'+goal+'</span></div><strong>'+(n===3&&v?'✓ Unlocked':v===2?'✓ Done':v?'Found':'Locked')+'</strong></article>'
    }).join('');
    list.scrollTop=0
   }
@@ -170,5 +202,5 @@ window.IslandBook=(()=>{
    if(changed)a.persistDiscovery(d)
   }
  }
- return {build,open,mark,state,entries}
+ return {build,open,mark,state,entries,registerRetreats,meditation}
 })();

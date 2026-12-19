@@ -1077,7 +1077,7 @@ input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;bac
 .fieldCover progress::-webkit-progress-bar{background:#082f2e}
 .fieldCover progress::-webkit-progress-value{background:#ffc854;border-radius:6px}
 .fieldCover nav{display:flex;gap:6px;padding:14px 13px 0}
-.fieldCover nav button{flex:1;font-size:13px;padding:10px 2px;border:1px solid #d5b885;border-radius:12px;background:#fffaf0}
+.fieldCover nav button{flex:1 1 auto;min-width:0;font-size:clamp(11px,3.4vw,13px);padding:10px 2px;border:1px solid #d5b885;border-radius:12px;background:#fffaf0}
 .fieldCover nav button[aria-pressed=true]{background:#ffce57;border-color:#995523;box-shadow:0 2px #995523}
 .fieldCover p{margin:12px 18px;font-size:12px;line-height:1.45;color:#77583c}
 .fieldList{overflow-y:auto;overscroll-behavior:contain;padding:0 14px 14px}
@@ -1089,26 +1089,25 @@ input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;bac
 .fieldList strong{margin-left:auto;font-size:11px;color:#816e56;white-space:nowrap}
 .fieldList .level2 strong{color:#13704a}
 .fieldList .level1 strong{color:#a14c0c}
+/* Anchor the notification in the carousel's flow, even when a title wraps. */
+.immtop .unlockLayer{position:relative;inset:auto;height:0;pointer-events:none}
 .trailUI .unlockToast{
- position:absolute;top:calc(var(--st) + 82px);left:50%;translate:-50% 0;z-index:5;
- display:flex;align-items:center;gap:11px;width:min(285px,92%);padding:7px 13px 8px 8px;
- text-align:left;border-radius:19px;animation:unlockIn .44s both;
- background:linear-gradient(105deg,#ffbe3b,#ffe699 36%,#ffd361 85%,#ffbd40);
- box-shadow:inset 0 2px #fff7c9,inset 0 -3px #eda12d,0 4px #58331a,0 9px 18px #31190540
+ position:absolute;top:0;left:50%;translate:-50% 0;
+ display:flex;align-items:center;gap:10px;width:max-content;max-width:calc(100% - 32px);
+ padding:6px 13px 6px 7px;text-align:left;border:2px solid #704320;border-radius:28px;
+ color:#482d19;background:linear-gradient(#fff9df,#ffedb5);text-shadow:none;
+ box-shadow:0 3px #704320,0 6px 12px #39220b35;animation:unlockIn .36s ease-out both
 }
 .trailUI .unlockToast:active{translate:-50% 2px}
-.unlockToast i{flex:none;display:grid;place-items:center;width:43px;height:43px;border:2px solid #ffe591;outline:2px solid #885021;background:radial-gradient(#348976,#124639);border-radius:50%;font:24px sans-serif;text-shadow:none;animation:unlockPop .55s both}
-.unlockToast small{display:block;font-size:11px;line-height:1.4;font-weight:750;color:#784511}
-.unlockToast b{display:block;font-size:16px;line-height:1.24}
-.unlockToast svg{margin-left:auto;flex:none}
-.unlockToast::before,.unlockToast::after{content:'✦';position:absolute;left:-7px;top:-13px;font-size:26px;color:#fff9c5;text-shadow:0 0 5px #ffad17,0 1px 2px #a55600;animation:unlockSpark 1.45s ease-in-out 3}
-.unlockToast::after{left:auto;top:auto;right:-5px;bottom:-12px;font-size:21px;animation-delay:.18s}
+.unlockToast i{flex:none;display:grid;place-items:center;width:36px;height:36px;border:1px solid #e9ab43;background:linear-gradient(#ffe080,#ffbd47);border-radius:50%;font:21px sans-serif;animation:unlockPop .5s both}
+.unlockToast small{display:block;font-size:11px;line-height:1.35;font-weight:650;color:#885317}
+.unlockToast b{display:block;font-size:15px;line-height:1.24}
+.unlockToast svg{margin-left:4px;flex:none;width:13px;color:#875116}
 .fieldList article[aria-current]{border-radius:14px;border-color:transparent;background:#ffea9f;box-shadow:inset 0 0 0 2px #e7a12e;padding-inline:9px;outline:0;animation:entryGlow 1.2s ease-out}
-@keyframes unlockIn{0%{opacity:0;transform:translateY(-20px) scale(.8)}65%{transform:translateY(3px) scale(1.035)}100%{opacity:1;transform:none}}
+@keyframes unlockIn{0%{opacity:0;transform:translateY(7px) scale(.94)}65%{transform:translateY(-1px) scale(1.01)}100%{opacity:1;transform:none}}
 @keyframes unlockPop{0%,18%{transform:scale(.45) rotate(-35deg)}68%{transform:scale(1.14) rotate(9deg)}}
-@keyframes unlockSpark{0%,100%{transform:scale(.6) rotate(-28deg)}50%{transform:scale(1.22) rotate(18deg)}}
 @keyframes entryGlow{from{background:#ffca48}}
-@media(prefers-reduced-motion:reduce){.trailUI .unlockToast,.unlockToast i,.unlockToast::before,.unlockToast::after,.fieldList article[aria-current]{animation:none}}
+@media(prefers-reduced-motion:reduce){.trailUI .unlockToast,.unlockToast i,.fieldList article[aria-current]{animation:none}}
 #phone:has(.retreat) :is(.immtop,.hbr,#tabs,.trailUI,.hdlg,.hemo,.chestHint,.t3fx){display:none!important}
 .trailUI .meditate{position:absolute;bottom:max(16%,112px);left:50%;transform:translateX(-50%);padding-inline:24px}
 .trailUI .meditate.raised{bottom:calc(max(16%,112px) + 55px)}
@@ -1156,7 +1155,7 @@ input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;bac
 <script src="backend.js?v=feature1"></script>
 <script src="island-plan.js?v=yatra2"></script>
 <script src="island-games.js?v=yatra2"></script>
-<script src="discovery.js?v=yatra2"></script>
+<script src="discovery.js?v=lotus1"></script>
 <script>
 {
 let valley=localStorage.getItem('hanuMeadowStyle')==='valley';
@@ -1227,9 +1226,14 @@ function offerDelivery(){
  el.querySelector('#autoGold').onclick=()=>finish(false);
  setTimeout(()=>finish(false),30000)
 }
+// Keep the location alongside the Focus row id in synced profile settings.
+function meditationRows(){
+ const sites=S.meditationSites||{};
+ return S.focus.filter(f=>f.done&&sites[f.id]).map(f=>({site:sites[f.id],mins:focusMinutes(f)}))
+}
 function adventureOptions(){
  const owner=S;
- return {discovery:{...S.discoveries},badges:stAvail().map(([k,label])=>[k,label,IMG('st_'+k)]),
+ return {meditations:meditationRows(),discovery:{...S.discoveries},badges:stAvail().map(([k,label])=>[k,label,IMG('st_'+k)]),
   persistDiscovery(d){if(owner===S){S.discoveries={...d};save()}},
   gauri:Math.max(best(),streak())>=7,mangoes:S.mangoes||0,
   harvest(){if(owner===S){S.mangoes=(S.mangoes||0)+6;save()}return owner.mangoes||0},
@@ -1239,13 +1243,12 @@ function adventureOptions(){
    if(F.state==='run'){toast('Finish your running Focus timer first.');return false}
    return owner===S
   },
-  recordMeditation(seconds,place){
+  recordMeditation(seconds,site){
    if(owner!==S)return;
-   recordFocus(seconds);
+   recordFocus(seconds,site);
    const cards=immWidgets();
    document.querySelectorAll('#icar .islide').forEach((el,i)=>{if(cards[i])el.innerHTML=cards[i]});
-   toast(place+' · '+durationLabel(seconds/60)+' added to Focus');
-   goldCheck()
+   goldCheck();return durationLabel(seconds/60)
   },
   plant(id,x,z){if(owner!==S)return;S.flowerMoves={...S.flowerMoves,[id]:[+x.toFixed(3),+z.toFixed(3)]};save()},
   land(){if(owner!==S)return;S.explore={...prefs(),flight:false};save()},
@@ -1841,7 +1844,7 @@ async function loadTree3D(){
   const style=paintedMeadow;
   if(!window.THREE)await loadSceneScript('vendor/three.min.js');
   await loadSceneScript(style?'painted-island.js?v=yatra2':'island.js?v=yatra2');
-  if(!window.Tree3D)await loadSceneScript('tree3d.js?v=still2');
+  if(!window.Tree3D)await loadSceneScript('tree3d.js?v=lotus1');
 }
 /* Immersive home: the month's 3D meadow fills the screen behind the Home cards */
 /* focus flowers for the 3D meadow: this month's finished sessions, or a preview of N days (never saved) */
@@ -1849,7 +1852,7 @@ let FSIM=(()=>{const v=sessionStorage.getItem('hanuFSim');return v===null?null:+
 function focusFlowers(){const y=TODAY.getFullYear(),m=TODAY.getMonth();
   if(FSIM!==null){const out=[];let sd=FSIM*7+3;const rnd=()=>{sd=(sd*16807)%2147483647;return sd/2147483647};
     for(let d=0;d<FSIM;d++){const n=1+Math.floor(rnd()*2.4);for(let j=0;j<n;j++){const g=d/Math.max(1,FSIM-1);const pool=g<.33?[15,15,25,30]:g<.66?[15,25,30,45,45]:[25,30,45,60,60];out.push({date:'sim'+d,mins:pool[Math.floor(rnd()*pool.length)],done:true,sim:1})}}return out}
-  return (S.focus||[]).filter(f=>f.done&&f.date&&parse(f.date).getFullYear()===y&&parse(f.date).getMonth()===m)}
+  return (S.focus||[]).filter(f=>f.done&&!S.meditationSites?.[f.id]&&f.date&&parse(f.date).getFullYear()===y&&parse(f.date).getMonth()===m)}
 /* game-style Hanu dialogue that floats above the 3D Hanu in the meadow */
 let HD=null;
 function hanuDialog(lines,o){o=o||{};const h3=$('#h3d'),host=h3&&h3.parentElement;if(!host||!window.Tree3D||!Tree3D.hanuScreen)return;closeHanuDialog();
@@ -1953,7 +1956,7 @@ function homeImm(html){
   const H=immHud();
   hdr?.querySelector(".r")?.insertAdjacentHTML("afterbegin",islandVolume());
   return `<div class="h3d" id="h3d">${FSIM!==null?`<button class="fsimp" data-act="fsim" data-n="">Preview: ${FSIM} days of focus <b>✕</b></button>`:""}</div>
-  <div class="immtop ${valley?'valley ':''}${skyChoice}">${hdr?hdr.outerHTML:''}${(()=>{const sl=immWidgets();return `<div class="icar" id="icar">${sl.map(e=>`<div class="islide">${e}</div>`).join('')}</div>`})()}</div><div class="trailUI unlockLayer" aria-live="polite"></div>${H.br}`}
+  <div class="immtop ${valley?'valley ':''}${skyChoice}">${hdr?hdr.outerHTML:''}${(()=>{const sl=immWidgets();return `<div class="icar" id="icar">${sl.map(e=>`<div class="islide">${e}</div>`).join('')}</div>`})()}<div class="trailUI unlockLayer" aria-live="polite"></div></div>${H.br}`}
 const HMB='<svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>';
 function openMenu(){const on=!!S.immersive;
   layer.innerHTML=`<div class="ovl" data-act="close"><div class="box"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><h3 style="margin:0;font-size:19px">Menu</h3><button class="x" data-act="close" aria-label="Close">${ICO.x}</button></div>
@@ -2289,9 +2292,10 @@ function openWhy(){
 // focus
 // Keep integer minutes in focus_sessions. Exact durations for partial
 // minutes travel with the user's synced settings, keyed by the same row id.
-function recordFocus(seconds){
+function recordFocus(seconds,site){
  const id='f'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
  const rec={id,date:dkey(new Date()),mins:Math.max(1,Math.floor(seconds/60)),done:true};
+ if(site)(S.meditationSites??={})[id]=site;
  if(seconds%60)(S.focusSeconds??={})[id]=seconds;
  S.focus.push(rec);save();return rec
 }
@@ -2316,7 +2320,7 @@ function vFocus(){
   return `<div class="fimm"><img class="bg" src="${IMG('focus_bg')}" alt=""><div class="fstage">
    <div class="fhdr"><h2>Focus</h2><span class="glass"><img src="${IMG(done.length?dayBloom(done):bloomId(F.mins))}" style="width:20px;height:20px" alt="">${done.length} today</span></div>
    <div class="island"><img src="${IMG('plot_grass')}" alt="">${plants.slice(0,ISL.length).map((p,i)=>`<img class="pl" src="${IMG(p)}" style="left:${ISL[i][0]}%;top:${ISL[i][1]}%;animation-delay:${i*.08}s" alt="">`).join('')}</div></div>
-  <div class="sec" style="padding-top:0"><div class="card glasscard"><div class="fcta"><img src="${IMG('hanu_meditate')}" alt="Hanu"><p>Shall we focus together?<small>Free counts up from zero. Find 15 lotus platforms around the island to meditate, starting at Ram Naam Mandir.</small></p></div>
+  <div class="sec" style="padding-top:0"><div class="card glasscard"><div class="fcta"><img src="${IMG('hanu_meditate')}" alt="Hanu"><p>Shall we focus together?<small>Free counts up from zero. Meditate at a lotus platform to grow a flower there and unlock the spot in your Discovery Book.</small></p></div>
    <div class="mins">${[[0,'open'],[15,'quick'],[30,'steady'],[45,'deep'],[60,'long']].map(([m,l])=>`<button class="${F.mins===m?'on':''}" data-act="fmin" ${F.state==='run'?'disabled':''} data-m="${m}" style="height:76px"><img style="display:block;width:28px;height:30px;margin:0 auto 2px" src="${IMG(bloomId(m))}" alt="">${m||'Free'}<small>${l}</small></button>`).join('')}</div>
    <button class="pb blue" data-act="fstart">${F.state==='run'?'Return to timer':'Start timer'}</button></div></div></div>
   <div class="sec"><div class="sh"><h3>Today</h3><span class="more">${durationLabel(mins)} focused</span></div>
