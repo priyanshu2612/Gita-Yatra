@@ -16,6 +16,13 @@ const sports=[
 ];
 const PI=Math.PI,clamp=(v,a,b)=>Math.max(a,Math.min(v,b));
 for(const sport of sports)[sport[3],sport[4]]=window.IslandPlan.games[sport[0]];
+const practices=[
+ ['rhythm','Temple Bell Rhythm','🔔',4,-39,'Listen to a pair of bells. Echo them at your own pace as the music slows.'],
+ ['release','Gada Smash · Release','🌄',14,7,'Name what feels heavy. Tap when the light reaches the centre to break each stone. Take as many turns as you like.'],
+ ['herbs','Sanjeevani Herb Hunt','🌿',47,-21,'Find three glowing herbs before the mist rolls in. Tap the matching leaves to bring them home.'],
+ ['dhyana','Dhyana Challenge','🪷',-28,46,'Follow the lotus at a comfortable pace. Hold as it opens, release as it closes. Keep your attention on Hanu through three cycles.']
+];
+sports.push(...practices);
 const find=id=>sports.find(s=>s[0]===id);
 function kit(T){
  const vec=(...p)=>new T.Vector3(...p);
@@ -69,7 +76,12 @@ function stations(T,S,loader){
   pole(mark,wood,0,.57,0,.058,1.25,.078);pole(mark,gold,0,1.2,0,.18,.095);
   const flag=group(mark,0,1.79,0);
   ring(flag,gold,0,0,0,.39,.05);
-  useModel(flag,names[id],{marker:true});
+  if(names[id])useModel(flag,names[id],{marker:true});
+  else for(let i=0;i<8;i++){
+   const a=i*PI/4;
+   const petal=pole(flag,i%2?cream:gold,.19*Math.sin(a),.19*Math.cos(a),0,.014,.29,.07);
+   petal.rotation.z=-a
+  }
   if(['classic','bowling','pots','spear','disc'].includes(id)){
    for(const side of [-1,1]){
     const px=x+side*2.35,pz=z-2.4;
@@ -102,6 +114,7 @@ function nearby(S,H,t,launch){
 }
 function open(T,S,r,id,note,again){
  const spec=find(id);if(!spec)return;
+ const practice=practices.includes(spec);
  const {vec,put,group,mesh,box,oval,pole,line,ring}=kit(T);
  const H=S.G.hanu,opts=S.opts.play,D=opts.discovery;
  opts.quiet();H.walking=false;
@@ -126,6 +139,7 @@ function open(T,S,r,id,note,again){
  }
  function card(title,body,label,fn){
   panel.hidden=false;panel.innerHTML='<div><small>ISLAND GAMES &nbsp; · &nbsp; BEST '+Math.max(score,best)+'</small><h3>'+title+'</h3><p>'+body+'</p></div>';
+  if(practice)panel.querySelector('small').textContent='HANU  ·  '+({rhythm:'FOCUS',release:'RELEASE',herbs:'RECOVER',dhyana:'CALM'})[id];
   button(label,fn,panel.firstChild);
   if(id==='moving'||id==='classic')button(id==='classic'?'Moving targets':'Classic archery',()=>restart(id==='classic'?'moving':'classic'),panel.firstChild);
  }
@@ -134,7 +148,8 @@ function open(T,S,r,id,note,again){
   playing=false;finished=true;
   window.IslandBook?.mark(S,id);
   if(score>best){D.records={...D.records,[id]:score};opts.persistDiscovery(D)}
-  card(score+' points', (score>best?'New personal best! ':'')+text,'Play again',()=>restart(id));
+  if(practice)card(spec[1],text,'Play again',()=>restart(id));
+  else card(score+' points', (score>best?'New personal best! ':'')+text,'Play again',()=>restart(id));
   button('Return to island',close,panel.firstChild);
   footer.hidden=true;note(660)
  }
@@ -337,8 +352,8 @@ function open(T,S,r,id,note,again){
   function strike(){if(!playing||hit>0)return;power=Math.abs(beat-.5);hit=.56;n++;note(155)}
   button('Smash',strike);
   return {down:strike,tick(dt){
-   status((6-n)+' strikes left  ·  '+rocks.length+' rocks');
-   if(!hit){phase+=dt*(3.3+n*.46);beat=.5+.5*Math.sin(phase);marker.style.left=(100*beat)+'%';hammer.rotation.z=-.88;return}
+   status(practice?burden+'  ·  '+rocks.length+' stones':(6-n)+' strikes left  ·  '+rocks.length+' rocks');
+   if(!hit){phase+=dt*(practice?2:3.3+n*.46);beat=.5+.5*Math.sin(phase);marker.style.left=(100*beat)+'%';hammer.rotation.z=-.88;return}
    const old=hit;hit=Math.max(0,hit-dt);
    const swing=Math.sin(PI*(1-hit/.56));
    hammer.rotation.z=-.88-(PI-.88)*swing;
@@ -346,9 +361,10 @@ function open(T,S,r,id,note,again){
    if(old>.28&&hit<=.28){
     const count=Math.min(rocks.length,power<.095?2:power<.235?1:0);
     for(let j=0;j<count;j++){const m=rocks.pop();m.visible=false;burst(m.position,0x96919a)}
-    points(count*50);note(count?110:78);say(['Too far','Good! +50','Perfect! +100'][count],.53)
+    points(count*50);note(count?110:78);say(practice?(count?'Let your shoulders soften':'Wait for the next pass'):['Too far','Good! +50','Perfect! +100'][count],.53)
    }
-   if(!hit&&(!rocks.length||n===6))finish((6-rocks.length)+' of 6 rocks smashed')
+   if(!hit&&practice&&!rocks.length)finish('Take a moment. What would you like to do next?')
+   else if(!hit&&!practice&&(!rocks.length||n===6))finish((6-rocks.length)+' of 6 rocks smashed')
   }}
  }
  function groundShadow(subject,radius){
@@ -538,18 +554,19 @@ function open(T,S,r,id,note,again){
    if(!playing||listen)return;
    play(i);
    if(tune[index++]!==i){
-    tries--;if(!tries)return finish('You completed '+(level-1)+' melodies.');
+    if(!practice&&!--tries)return finish('You completed '+(level-1)+' melodies.');
     say('Listen again');listen=true;index=0;wait=1.25
    }else if(index===tune.length){
-    points(level*50);if(level===5)return finish('All five melodies complete!');
+    points(level*50);if(practice&&level===3)return finish('Let the last note fade. What else can you hear?');
+    if(level===5)return finish('All five melodies complete!');
     level++;say('Beautiful!');sequence()
    }
   }
   return {down(e){const i=Math.round(coords(e,-4).x/1.04+1.5);if(i>=0&&i<4)tap(i)},tick(dt){
    if(playing&&listen&&(wait-=dt)<=0){
-    if(index<tune.length){play(tune[index++]);wait=.72}else{listen=false;index=0}
+    if(index<tune.length){play(tune[index++]);wait=practice?.7+.28*level:.72}else{listen=false;index=0}
    }
-   status('Round '+level+'/5  ·  '+(listen?'Listen':'Your turn '+index+'/'+tune.length)+'  ·  '+tries+' lives');
+   status(practice?level+' / 3  ·  '+(listen?'Listen':'Echo the bells'):'Round '+level+'/5  ·  '+(listen?'Listen':'Your turn '+index+'/'+tune.length)+'  ·  '+tries+' lives');
    bells.forEach(({g,shell},i)=>{
     const f=bells[i].flash=Math.max(0,bells[i].flash-dt);
     g.rotation.z=.34*Math.sin(f*14)*f*2;shell.material.emissive.setScalar(f*2);
@@ -557,16 +574,82 @@ function open(T,S,r,id,note,again){
    })
   }}
  }
- mode=id==='bells'?bells():id==='smash'?smash():id==='bowling'?bowling():air?kite():sea||id==='chase'?runner():range();
+ function herbs(){
+  camera(0,3,8,0,2,-2);
+  const plants=[],targets=new Set();
+  while(targets.size<3)targets.add(Math.floor(Math.random()*9));
+  for(let i=0;i<9;i++){
+   const g=group(stage,(i%3-1)*1.25,.62+Math.floor(i/3)*1.17,-2);
+   const healing=targets.has(i);
+   oval(g,wood,0,-.19,0,.42,.16,.26);
+   for(let j=-2;j<=2;j++){
+    const leaf=oval(g,healing?0x55ffcf:0x689448,j*.15,.22-Math.abs(j)*.055,0,.105,.32,.09);
+    leaf.rotation.z=-j*.52;
+    if(healing)leaf.material.emissive.setHex(0x168d75)
+   }
+   if(healing)ring(g,cream,0,.16,-.1,.48,.018);
+   plants.push(g)
+  }
+  footer.innerHTML='<span>Find the glowing leaves</span>';
+  return {down(e){
+   const p=coords(e,-2);
+   const i=plants.findIndex(g=>g.visible&&Math.hypot(g.position.x-p.x,g.position.y+.13-p.y)<.58);
+   if(i<0)return;
+   if(!targets.delete(i))return say('Look for the golden halo');
+   plants[i].visible=false;burst(plants[i].position,0x71ffd1);note(660);points(1);
+   if(!targets.size)finish('You brought the herbs home. What small act of care could you offer yourself today?')
+  },tick(){
+   status((3-targets.size)+' / 3  ·  '+Math.ceil(35-elapsed)+'s');
+   targets.forEach(i=>plants[i].scale.setScalar(1+.06*Math.sin(clock*3+i)));
+   if(elapsed>=35&&playing){
+    playing=false;
+    card('Mist on the trail','Take another look when you’re ready.','Try again',()=>restart(id));
+    button('Return to island',close,panel.firstChild)
+   }
+  }}
+ }
+ function dhyana(){
+  camera(0,2.5,5,0,1.1,-1);
+  const petals=[],motes=[];
+  for(let i=0;i<12;i++){
+   const a=i*PI/6,g=group(stage,0,.14,-1);
+   g.rotation.y=a;petals.push(oval(g,i%2?0xff93af:0xffd3c4,0,0,.54,.23,.1,.52))
+  }
+  for(let i=0;i<6;i++)motes.push(oval(stage,gold,0,0,-1,.045));
+  footer.innerHTML='<span>Hold anywhere above</span>';
+  let held=false,matched=0,cycle=0,steady=0;
+  return {down(){held=true},up(){held=false},tick(dt){
+   const t=elapsed%8,open=(1-Math.cos(t*PI/4))/2;
+   H.g.visible=true;H.g.position.set(0,.21+.07*open,-1).add(origin);
+   H.g.rotation.set(0,0,0);
+   if(H.act)H.act.timeScale=0;
+   petals.forEach(p=>p.rotation.x=-.65+.64*open);
+   motes.forEach((m,i)=>m.position.set(Math.sin(clock+i)*1.12,1.4+.65*Math.cos(i+clock),-.45));
+   if(!playing)return;
+   if(held)matched+=t<4?dt:-dt;
+   H.g.rotation.z=held===(t<4)?0:.09*Math.sin(clock*3);
+   status(steady+' / 3  ·  '+(t<4?'Breathe in · Hold touch':'Breathe out · Release'));
+   if(Math.floor(elapsed/8)>cycle){
+    cycle++;if(matched>1.8){steady++;points(1);note(440)}else say('Follow the petals again',1.6);
+    matched=0;
+    if(steady===3)finish('Let your breath return to its own rhythm.')
+   }
+  }}
+ }
+ let burden='Doubt';
+ if(practice)get('.sportScore').hidden=true;
+ mode=id==='herbs'?herbs():id==='dhyana'?dhyana():['bells','rhythm'].includes(id)?bells():['smash','release'].includes(id)?smash():id==='bowling'?bowling():air?kite():sea||id==='chase'?runner():range();
  if(!footer.children.length)footer.innerHTML='<span>'+({kite:'Drag to fly',race:'Drag to steer',chase:'Drag to chase',bowling:'Drag to aim · Release to roll'}[id]||(['classic','moving'].includes(id)?'Drag to aim · Release to shoot':'Drag to aim · Release to throw'))+'</span>';
- card(spec[1],spec[4],'Start',()=>{panel.hidden=true;playing=true});
+ const begin=()=>{panel.hidden=true;playing=true};
+ card(spec[1],spec[5],id==='release'?'Doubt':'Start',begin);
+ if(id==='release')for(const word of ['Fear','Anger'])button(word,()=>{burden=word;begin()},panel.firstChild);
  pad.onpointerdown=e=>{
   if(!playing||pointer!==null)return;
   pointer=e.pointerId;pad.setPointerCapture(pointer);mode.down?.(e)
  };
  pad.onpointermove=e=>{if(playing&&pointer===e.pointerId)mode.move?.(e)};
  pad.onpointerup=e=>{if(pointer!==e.pointerId)return;pointer=null;if(playing)mode.up?.(e)};
- pad.onpointercancel=()=>pointer=null;
+ pad.onpointercancel=()=>{pointer=null;if(id==='dhyana')mode.up()};
  return {close,cam,tick(dt){
   delta=dt;clock+=dt;
   const aspect=r.cam.aspect;

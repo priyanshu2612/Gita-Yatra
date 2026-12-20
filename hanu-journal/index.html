@@ -1128,6 +1128,34 @@ input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;bac
 .sitting section{background:none;border:none;box-shadow:none;padding:0;width:125px}
 .sitting section>:not(.sitActions),.sitting .sitActions button:first-child{display:none}
 @media(max-height:650px){.retreat{padding-block:12px}.retreat:not(.sitting) section{padding:7px}.sitTitle time{font-size:26px}.retreat p{font-size:15px;top:22%}.sitOptions,.sitActions{margin-top:5px}}
+.screen.welcome{display:flex;flex-direction:column;gap:16px;padding:calc(var(--st) + 10px) 22px calc(var(--sb) + 22px);background:linear-gradient(165deg,var(--tint),#fffdf8 77%);color:#242537}
+.welcome>*{flex-shrink:0}
+.welcomeBar,.welcomeBar div{display:flex;align-items:center;justify-content:space-between;color:var(--accent);font-size:13px;font-weight:800}
+.welcomeBar>button,.welcomeBar>span{width:42px;height:42px;display:grid;place-items:center}
+.welcomeBar button{background:#ffffffab;border-radius:50%}
+.welcomeBar svg{width:21px}
+.welcomeBar div{gap:5px}
+.welcomeBar i{width:21px;height:6px;background:#fff;border-radius:8px}
+.welcomeBar .filled{background:var(--accent)}
+.welcome main{text-align:center;margin:auto 0}
+.welcome h1{font-size:clamp(25px,7vw,31px);line-height:1.15;letter-spacing:-.8px;text-wrap:balance;margin:0}
+.welcome p{font-size:15px;line-height:1.5;text-wrap:balance;color:#46455a;margin:12px auto 20px}
+.welcome .guide{display:block;object-fit:contain;width:100%;height:min(27vh,210px);margin:0 auto 20px;filter:drop-shadow(0 10px 10px #6431221c)}
+.welcome.step0 .guide{height:min(36vh,270px)}
+.welcome.step4 .guide{height:min(18vh,130px)}
+.welcome .pb{background:var(--accent);box-shadow:0 5px 0 #24192924;font-size:16px}
+.welcome :is(input,textarea){width:100%;padding:16px;background:#ffffffde;border:1px solid #22152524;border-radius:20px;font-size:17px;line-height:1.6;resize:none;outline-color:var(--accent)}
+.welcome small,.newPrompt{display:block;margin:12px auto 0;font-size:14px;font-weight:700;color:var(--accent)}
+.welcome .wishGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.wishGrid button{background:var(--tile);border-radius:20px;padding:10px 6px 12px;position:relative;font-size:14px;font-weight:750;text-wrap:balance;transition:box-shadow .18s}
+.wishGrid img{display:block;margin:0 auto 6px;width:clamp(38px,7vh,59px);height:clamp(38px,7vh,59px);object-fit:contain}
+.wishGrid [aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--accent)}
+.wishGrid [aria-pressed=true]:after{content:'✓';position:absolute;top:8px;right:8px;border-radius:50%;background:var(--accent);color:white;width:22px;line-height:22px}
+.tryStone{display:flex;align-items:center;gap:12px;background:white;border-radius:22px;width:100%;padding:10px 16px;color:var(--accent);font-weight:750;font-size:14px;text-align:left}
+.tryStone img{width:62px;height:56px;object-fit:contain}
+.tryStone.placed{background:#d4f4ec}
+@media(prefers-reduced-motion:no-preference){.tryStone.placed img{animation:pop .5s}.welcome .guide{animation:bob 4s ease-in-out infinite}}
+@media(max-height:680px){.welcome .guide{height:130px}.welcome.step4 .guide{height:76px}.screen.welcome{gap:8px}.welcome p{margin:8px auto 14px}}
 </style>
 </head>
 <body>
@@ -1156,7 +1184,7 @@ input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;bac
 <script src="vendor/supabase.js"></script>
 <script src="backend.js?v=feature1"></script>
 <script src="island-plan.js?v=yatra2"></script>
-<script src="island-games.js?v=yatra2"></script>
+<script src="island-games.js?v=practice1"></script>
 <script src="discovery.js?v=lotus1"></script>
 <script>
 {
@@ -1565,92 +1593,39 @@ function bindLogin(){
 // onboarding
 const P0={name:'',age:null,goals:[],cope:3,freq:null,time:null,imp:null,journeys:[]};
 const GOALS=[['calm','Calm my busy mind','hanu_meditate'],['feel','Understand my feelings','mood_3'],['grat','Feel more grateful','pot_full'],['focus','Focus better','bloom13'],['habit','Show up every day','setu_stone_4'],['sleep','Sleep with a lighter heart','diya_on']];
-const JOURNEYS=[['calm','Calm mind','Breathe, write, let go','hanu_meditate','#E3EEF9'],['grat','Gratitude','Notice the good daily','pot_full','#FFF0DC'],['feel','Know my feelings','Name it to tame it','mood_4','#FCE6EC'],['focus','Deep focus','One flower per session','bloom13','#E5F4E1'],['habit','Daily seva','A stone a day to Lanka','setu_stone_4','#FFF6D6'],['sleep','Lighter nights','Empty your mind before bed','diya_on','#ECE7FA']];
-const OB=[
- {k:'hello',img:'onb_1',t:'Namaste! Let\'s make Hanu yours',s:'Answer a few quick questions and Hanu will shape your journey around you.',cta:'Continue'},
- {k:'promise1',img:'hanu_heart',t:'Growth takes small daily steps. Will you give it a fair shot?',pad:'check',pl:'Promise yourself by drawing a checkmark',cta:'I promise myself'},
- {k:'name',q:1,t:'What should Hanu call you?',input:'name',ph:'Your name'},
- {k:'age',q:2,t:'How old are you?',one:'age',opts:[['u17','17 or younger'],['18','18 to 24'],['25','25 to 29'],['30','30 to 34'],['35','35 to 44'],['45','45 or older']]},
- {k:'goals',q:3,t:'What would you like Hanu to help with?',s:'Pick all that apply.',many:'goals',opts:GOALS},
- {k:'cope',q:4,bub:'hanu_point',say:'When something heavy happens, what do you usually do?',slider:'cope',ends:['I keep it all inside','I talk it out right away']},
- {k:'sci1',sci:1,img:'onb_2',t:'Writing it down helps',big:'Putting feelings on paper can lift the weight.',p:'In James Pennebaker\'s expressive-writing studies, students who wrote about difficult experiences for about 15 minutes on four days made fewer visits to the health centre in the months that followed.',cite:'Pennebaker & Beall (1986), Journal of Abnormal Psychology; Pennebaker (1997), Psychological Science'},
- {k:'freq',q:5,t:'How often do you write about your day now?',one:'freq',opts:[['never','Never, this is new for me','note_folded'],['some','Once in a while','scroll'],['most','Most days','ic_journal']]},
- {k:'time',q:6,t:'When should Hanu check in with you?',one:'time',opts:[['am','Morning, with my chai','st_marigold'],['pm','Afternoon break','st_kite'],['eve','Evening wind-down','st_diya'],['bed','Just before bed','st_bell']]},
- {k:'sci2',sci:1,img:'pot_full',t:'Gratitude changes your lens',big:'Counting blessings, literally, makes a difference.',p:'In Emmons and McCullough\'s study, people who wrote down things they were grateful for each week felt better about their lives as a whole and more optimistic about the week ahead than people who wrote about hassles.',cite:'Emmons & McCullough (2003), Journal of Personality and Social Psychology'},
- {k:'imp',q:7,t:'How important is feeling better to you right now?',one:'imp',opts:[['some','Somewhat important','st_lotus'],['imp','Important','st_conch'],['crit','Really important','st_gada']]},
- {k:'sci3',sci:1,faces:1,t:'Naming a feeling calms it',big:'"I feel anxious" is already a small relief.',p:'In a brain-imaging study at UCLA, simply putting a feeling into words reduced activity in the amygdala, the brain\'s alarm centre. That\'s why Hanu asks how you feel and why.',cite:'Lieberman et al. (2007), Psychological Science, "Putting feelings into words"'},
- {k:'why1',img:'login_4',scene:1,t:'Hanuman forgot his own strength',s:'Standing at the edge of the ocean, Hanuman doubted he could leap to Lanka, until Jambavan reminded him of the power he always had. On hard days, Hanu will remind you of yours.',cta:'Continue'},
- {k:'why2',img:'login_setu',scene:1,t:'Every day you show up, Hanuman gets a stone',s:'The vanar sena built the Ram Setu stone by stone, with Ram\'s name on each. Here, every day you journal, give thanks, check your mood or focus, Hanuman lays one stone on your Akshar Setu. The more you do, the bigger the stone. 100 stones and Ram ji reaches Lanka.',cta:'I\'ll show up for Ram ji'},
- {k:'ana',ana:1},
- {k:'journeys',journeys:1},
- {k:'promise2',img:'hanu_cheer',flag:1,t:'Give change a fair chance: 5 minutes with Hanu for 5 days',s:'Small steps add up. The only way to fail is to give up too quickly.',pad:'face',pl:'Ready to commit? Draw a happy face',cta:'Make my commitment'},
- {k:'splash',splash:1}
+const welcomeSteps=[
+ ['hanu_wave','Namaste, I’m Hanu!','This island is yours to explore. We can write, slow down or just sit by the sea.','Meet Hanu','#d4efff','#205d97'],
+ ['hanu_heart','What should I call you?','A nickname is lovely, too.','Continue','#ffdfdc','#a03950'],
+ ['','What brings you here?','Choose as many as you like.','Continue','#e9e0ff','#604395'],
+ ['hanu_carry_stone','One day, one stone','Each day you write, give thanks, check your mood or focus, I’ll add a stone to Ram Setu.','Write my first page','#c8f2e9','#10645e'],
+ ['hanu_write','Your first page','What’s on your mind today? One line is enough.','Save & enter the island','#ffe7ba','#924316']
 ];
-let ob=0,obPad=false,obAna=null;
-const QN=OB.filter(o=>o.q).length;
-function obOK(o){const P=S.profile;if(o.input)return true;if(o.one)return !!P[o.one];if(o.many)return P[o.many].length>0;if(o.pad)return obPad;if(o.ana)return obAna==='done';return true}
 function vOnb(){
-  S.profile??={...P0,journeys:[]};const o=OB[ob],P=S.profile,pc=Math.round(ob/(OB.length-1)*100);
-  if(o.splash){const nm=P.name?', '+esc(P.name):'';return `<div class="splash"><h2>Welcome aboard${nm}!</h2><p>You're in the right place. Hanu has your journey ready. Let's lay the first stone together.</p>
-   <div class="hn"><img src="${IMG('hanu_cheer')}" alt="Hanu"><i class="sp" style="left:14%;top:18%">✦</i><i class="sp" style="right:16%;top:12%;animation-delay:.5s">✦</i><i class="sp" style="right:10%;bottom:26%;animation-delay:.9s;font-size:16px">✦</i><i class="sp" style="left:20%;bottom:20%;animation-delay:1.2s;font-size:14px">✦</i></div>
-   <button class="pb white" style="color:var(--navy)" data-act="obdone">Let's go</button></div>`}
-  const top=`<div class="bar">${ob?`<button class="x" data-act="obback" aria-label="Back">${ICO.l}</button>`:'<span style="width:40px"></span>'}<div class="pgb"><i style="width:${pc}%"></i></div><span style="width:40px"></span></div>`;
-  const cta=(l,dis)=>`<button class="pb cta" data-act="obnext" ${dis?'disabled':''}>${l}</button>`;
-  let b='';
-  if(o.input)b=`<h2>${o.t}</h2><p class="sub">Hanu will greet you by this name.</p><input class="fld" id="obin" style="margin-top:22px" maxlength="20" value="${esc(P.name)}" placeholder="${o.ph}" autocomplete="given-name"><div style="flex:1"></div>${cta('Continue')}`;
-  else if(o.one||o.many){const key=o.one||o.many;b=`<h2>${o.t}</h2>${o.s?`<p class="sub">${o.s}</p>`:''}<div class="opts">${o.opts.map(([v,l,ic])=>{const on=o.many?P[key].includes(v):P[key]===v;return `<button class="opt ${on?'on':''}" data-act="obpick" data-key="${key}" data-v="${v}" data-many="${o.many?1:''}">${ic?`<img src="${IMG(ic)}" alt="">`:''}${l}${o.many?`<i class="ck">${on?'✓':''}</i>`:''}</button>`}).join('')}</div><div style="flex:1;min-height:16px"></div>${o.one?'':cta('Continue',!obOK(o))}`}
-  else if(o.slider){const v=P.cope,H=[56,80,104,64,120,92,140];b=`<div class="bub"><img src="${IMG(o.bub)}" alt="Hanu"><div>${o.say}</div></div><div class="bars" id="obbars">${H.map((h,i)=>`<i class="${i===v?'on':''}" style="height:${h}px"></i>`).join('')}</div><input type="range" id="obrange" min="0" max="6" value="${v}" aria-label="${o.say}"><div class="ends"><span>${o.ends[0]}</span><span style="text-align:right">${o.ends[1]}</span></div><div style="flex:1"></div>${cta('Continue')}`}
-  else if(o.sci)b=`<div class="art" style="min-height:170px;flex:none;height:190px">${o.faces?`<div style="display:flex;gap:4px">${[1,2,3,4,5].map(i=>`<img src="${IMG('mood_'+i)}" style="width:58px;height:58px;animation:pop .4s ${i*.08}s backwards" alt="">`).join('')}</div>`:`<img src="${IMG(o.img)}" style="max-height:190px" alt="">`}</div><div class="more" style="justify-content:center;width:100%;font-weight:700;color:var(--blue)">The science</div><h2 class="c" style="margin-top:4px">${o.t}</h2><div class="sci"><b class="big">${o.big}</b><p>${o.p}</p><cite>${o.cite}</cite></div><div style="flex:1"></div>${cta('Continue')}`;
-  else if(o.ana)b=`<div class="art" style="flex:none;height:250px"><img src="${IMG('hanu_meditate')}" alt=""></div><h2 class="c">${obAna==='done'?'Your journey is ready':'Analysing your answers…'}</h2><div class="ana">${[['Profile','pa'],['Goals','pg'],['Personalisation','pp']].map(([l,id])=>`<div class="row"><div>${l}<span id="${id}t">0%</span></div><div class="tr"><i id="${id}"></i></div></div>`).join('')}</div><div style="flex:1"></div>${cta('See my journeys',obAna!=='done')}`;
-  else if(o.journeys){const rec=JOURNEYS.filter(x=>P.goals.includes(x[0])),list=rec.length?rec:JOURNEYS.slice(0,4);P.journeys=list.map(x=>x[0]);b=`<h2 class="c" style="margin-top:8px">Recommended for you</h2><p class="sub c">For a healthier mind, these activities are recommended for you.</p>
-   <div style="display:flex;flex-direction:column;gap:10px;margin-top:20px">${list.map(([k,l,d,ic,bg],i)=>`<div style="background:${bg};border-radius:22px;padding:12px 16px;display:flex;align-items:center;gap:14px;animation:fadeup .35s ${i*.07}s backwards"><img src="${IMG(ic)}" style="width:62px;height:62px;object-fit:contain;flex:none" alt=""><div><b style="font-size:16px;display:block">${l}</b><span style="font-size:13px;color:#5b6270">${d}</span></div></div>`).join('')}</div><div style="flex:1;min-height:16px"></div>${cta('Continue')}`}
-  else{b=`${o.flag?'':''}<h2 class="${o.pad||o.img?'c':''}" style="${o.pad?'margin-top:10px':''}">${o.t}</h2>${o.s?`<p class="sub c">${o.s}</p>`:''}<div class="art" style="${o.pad?'min-height:150px':''}"><img src="${IMG(o.img)}" style="${o.scene?'border-radius:28px;max-width:100%;max-height:300px':''}${o.pad?';max-height:170px':''}" alt=""></div>
-   ${o.pad?`<div style="text-align:center;font-weight:700">${o.pl}:</div><div class="pad" id="obpad"><canvas id="obcv"></canvas><span id="obph">${o.pad==='check'?'✓ draw here':'☺ draw here'}</span><button class="x" data-act="obclear" aria-label="Clear">${ICO.x}</button></div>`:''}
-   ${cta(o.cta,o.pad&&!obPad)}`}
-  return `<div class="ob" style="${o.k==='promise2'?'background:linear-gradient(#E8F1FA,#fff 60%)':''}">${top}${b}</div>`;
+ const i=S.introStep||0,[art,title,desc,label,tint,ink]=welcomeSteps[i];
+ const P=S.profile??={...P0,goals:[],journeys:[]};
+ P.goals??=[];
+ const name=esc(P.name||'mitra');
+ let extra='';
+ if(i===1)extra=`<input id="obin" maxlength="32" autocomplete="given-name" aria-label="Your name" placeholder="Your name" value="${esc(P.name)}"><small id="greeting">Jai Shri Ram, ${name}!</small>`;
+ if(i===2)extra='<div class="wishGrid">'+GOALS.map(([key,l,img],j)=>`<button style="--tile:${['#ddedff','#ffe1df','#fff0ce','#d9f4e6','#e5e2ff','#ffdfef'][j]}" data-act="obpick" data-v="${key}" aria-pressed="${P.goals.includes(key)}"><img src="${IMG(img)}" alt="">${l}</button>`).join('')+'</div>';
+ if(i===3)extra=`<button class="tryStone" data-act="tryStone"><img src="${stoneImg(1)}" alt=""><span>Tap to preview your first stone</span></button>`;
+ if(i===4)extra=`<textarea id="wtin" aria-label="First journal entry" placeholder="Today I…" rows="4">${esc(S.wtText)}</textarea><button class="newPrompt" data-act="newPrompt">↻ Another prompt</button>`;
+ return `<div class="screen welcome step${i}" style="--tint:${tint};--accent:${ink}">
+ <div class="welcomeBar">${i?'<button aria-label="Back" data-act="obback">'+ICO.l+'</button>':'<span></span>'}
+ <div>${welcomeSteps.map((_,n)=>'<i class="'+(n<=i?'filled':'')+'"></i>').join('')}</div><span>${i+1}/5</span></div>
+ <main>${art?'<img class="guide" alt="" src="'+IMG(art)+'">':''}
+ <h1>${title}</h1><p id="welcomePrompt">${desc}</p>${extra}</main>
+ <button class="pb" data-act="obnext" ${i===4&&!S.wtText?.trim()?'disabled':''}>${label}</button>
+ </div>`
 }
 function bindOnb(){
-  const o=OB[ob];
-  const inp=$('#obin');if(inp){inp.oninput=()=>{S.profile.name=inp.value.trim();save()};inp.onkeydown=e=>{if(e.key==='Enter')$('[data-act=obnext]').click()}}
-  const r=$('#obrange');if(r)r.oninput=()=>{S.profile.cope=+r.value;$('#obbars').querySelectorAll('i').forEach((b,i)=>b.classList.toggle('on',i===+r.value))};
-  const cv=$('#obcv');if(cv){const pad=$('#obpad'),dpr=devicePixelRatio||1;cv.width=pad.clientWidth*dpr;cv.height=pad.clientHeight*dpr;const c=cv.getContext('2d');c.scale(dpr,dpr);c.lineWidth=5;c.lineCap='round';c.lineJoin='round';c.strokeStyle='#111214';let dn=false,len=0,lx,ly;
-    const pt=e=>{const b=cv.getBoundingClientRect();return[e.clientX-b.left,e.clientY-b.top]};
-    cv.onpointerdown=e=>{dn=true;[lx,ly]=pt(e);cv.setPointerCapture(e.pointerId);$('#obph').style.opacity=0};
-    cv.onpointermove=e=>{if(!dn)return;const[x,y]=pt(e);c.beginPath();c.moveTo(lx,ly);c.lineTo(x,y);c.stroke();len+=Math.hypot(x-lx,y-ly);lx=x;ly=y;if(len>80&&!obPad){obPad=true;const b=$('[data-act=obnext]');b.disabled=false;b.animate([{transform:'scale(1.05)'},{transform:'none'}],{duration:300})}};
-    cv.onpointerup=()=>dn=false;}
-  if(o.ana&&obAna!=='done'&&!obAna){obAna='run';const T=[['pa',100,0],['pg',100,500],['pp',100,1100]];T.forEach(([id,to,d])=>setTimeout(()=>{let v=0;const st=setInterval(()=>{v=Math.min(to,v+4);const i=$('#'+id),t=$('#'+id+'t');if(!i)return clearInterval(st);i.style.width=v+'%';t.textContent=v+'%';if(v>=to){clearInterval(st);if(id==='pp'){obAna='done';save();render()}}},28)},d))}
-  if(o.ana&&obAna==='done')['pa','pg','pp'].forEach(id=>{$('#'+id).style.width='100%';$('#'+id+'t').textContent='100%'});
+ const input=$('#obin'),note=$('#wtin'),next=$('[data-act=obnext]');
+ if(input){
+  input.oninput=()=>{S.profile.name=input.value.trim();$('#greeting').textContent='Jai Shri Ram, '+(S.profile.name||'mitra')+'!'};
+  input.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)next.click()}
+ }
+ if(note)note.oninput=()=>{S.wtText=note.value;next.disabled=!note.value.trim()};
 }
-
-// first-day walkthrough
-const WT_N=4;
-function vWalk(){
-  const w=S.wt,tk=dkey(TODAY),nm=S.profile&&S.profile.name?', '+esc(S.profile.name):'';
-  if(w>=4)return `<div class="splash wtdone"><h2>You're all set${nm}!</h2><p>Your first note is on the tree and your first stone is with Hanu. See you tomorrow, mitra.</p>
-   <div class="hn"><div class="ring"></div><img src="${IMG('hanu_cheer')}" alt="Hanu"><img class="wst" src="${stoneImg(1)}" alt=""><i class="sp" style="left:14%;top:18%">✦</i><i class="sp" style="right:16%;top:12%;animation-delay:.5s">✦</i><i class="sp" style="right:10%;bottom:26%;animation-delay:.9s;font-size:16px">✦</i><i class="sp" style="left:20%;bottom:20%;animation-delay:1.2s;font-size:14px">✦</i></div>
-   <button class="pb white" style="color:var(--navy)" data-act="wtdone">Go to Home</button></div>`;
-  const top=`<div class="bar">${w?`<button class="x" data-act="wtback" aria-label="Back">${ICO.l}</button>`:'<span style="width:40px"></span>'}<div class="pgb"><i style="width:${Math.round((w+1)/WT_N*100)}%"></i></div><span style="width:40px"></span></div><div class="qn">Your first day · ${w+1} of ${WT_N}</div>`;
-  const cta=(l,dis)=>`<button class="pb cta" data-act="wtnext" ${dis?'disabled':''}>${l}</button>`;
-  let b='';
-  if(w===0)b=`<div class="bub"><img src="${IMG('hanu_meditate')}" alt="Hanu"><div>Before we start${nm}, what's on your heart today?</div></div>
-   <h2>Write your first page</h2><p class="sub">Anything at all: how your day went, a worry, a small win. One line is enough.</p>
-   <textarea class="fld" id="wtin" style="margin-top:18px;min-height:150px" placeholder="Today I…">${esc(S.wtText||'')}</textarea><div style="flex:1"></div>${cta('Hang it on my tree',!(S.wtText||'').trim())}`;
-  else if(w===1)b=`<h2 class="c">Your note is on ${esc(S.treeName)}</h2><p class="sub c">Every page you write hangs on this month's tree. A new tree grows each month.</p>
-   <div class="wtree"><img src="${IMG(treeImg(TODAY.getMonth()))}" alt="${esc(S.treeName)}"><div class="wnote"><img src="${IMG('note_folded')}" alt="Your note"><b>${TODAY.getDate()}</b></div><i class="sp" style="left:58%;top:16%">✦</i><i class="sp" style="left:36%;top:30%;animation-delay:.6s;font-size:14px">✦</i></div>
-   <div class="wquote">“${esc((S.wtText||'').slice(0,80))}${(S.wtText||'').length>80?'…':''}”</div><div style="flex:1"></div>${cta('Next')}`;
-  else if(w===2)b=`<h2 class="c">You laid today's stone</h2><p class="sub c">Each day Hanu carries one stone for Ram ji. The more activities you do, the bigger it gets.</p>
-   <div class="card bd" style="margin-top:18px"><div class="sh" style="margin-bottom:10px"><h3 style="font-size:16px">Today's stone</h3><span class="more" style="font-weight:700;color:#3D7A2A">1 of 4 done</span></div>
-   <div class="tstone"><div class="acts">${ACTS.map(([k,l,ic],i)=>`<button class="${k==='journal'?'ok':''}" style="animation:fadeup .35s ${i*.08}s backwards">${k==='journal'?'<i class="tk">✓</i>':`<img src="${IMG(ic)}" alt="">`}${l}</button>`).join('')}</div>
-   <div class="pv"><img src="${stoneImg(1)}" style="animation:pop .6s .4s backwards" alt="">Pebble</div></div></div>
-   <div class="legend" style="margin-top:20px">${[1,2,3,4].map(k=>`<div class="${k===1?'here':''}"><img src="${stoneImg(k)}" alt="">${k} ${k>1?'activities':'activity'}<br><span style="font-weight:600">${STONE_NAME[k]}</span>${k===1?'<em>You</em>':''}</div>`).join('')}</div>
-   <div style="flex:1"></div>${cta('Next')}`;
-  else b=`<h2 class="c">Help Hanu reach Lanka</h2><p class="sub c">Ram ji waits on the shore. Stone by stone, Hanu builds the Akshar Setu across the sea. ${SETU_GOAL} stones reach Lanka, and bigger stones carry him there faster.</p>
-   <div class="art" style="min-height:240px"><img src="${IMG('login_setu')}" style="border-radius:28px;max-width:100%;max-height:300px" alt=""></div>
-   <div class="wgoal"><span><img src="${stoneImg(1)}" alt="">Day 1</span><div class="tr"><i></i></div><span>Lanka<b>${SETU_GOAL}</b></span></div>${cta("Let's build it")}`;
-  return `<div class="ob">${top}${b}</div>`;
-}
-function bindWalk(){const i=$('#wtin');if(i){i.oninput=()=>{S.wtText=i.value;save();const b=$('[data-act=wtnext]');b.disabled=!i.value.trim()};setTimeout(()=>i.focus({preventScroll:true}),300)}
-  if(S.wt>=4){confetti(70);setTimeout(()=>confetti(40),700)}}
 
 // all-four-done celebration
 function goldCheck(){if(!S.authed||!S.onboarded||S.wt!=null)return;const tk=dkey(TODAY);if(actN(tk)<4||S.goldDay===tk)return;S.goldDay=tk;save();const owner=S;setTimeout(()=>{if(S!==owner||!S.authed)return;
@@ -2601,8 +2576,11 @@ function render(){
   renderTabs();
   const app=$('#app');
   if(!S.authed){app.innerHTML=vLogin();bindLogin();return}
-  if(!S.onboarded){app.innerHTML=`<div class="screen" style="padding-bottom:0">${vOnb()}</div>`;bindOnb();return}
-  if(S.wt!=null){app.innerHTML=`<div class="screen" style="padding-bottom:0">${vWalk()}</div>`;bindWalk();return}
+  if(S.wt!=null){
+   if(S.wt===0){S.onboarded=false;S.introStep=4}
+   S.wt=null;save();$('#tabs').classList.toggle('hidden',!S.onboarded)
+  }
+  if(!S.onboarded){app.innerHTML=vOnb();bindOnb();return}
   let v,key=sub||tab;
   if(sub==='profile')v=vProfile();else if(sub==='streaks')v=vStreaks();
   else v={home:vHome,journal:vJournal,jar:vJar,mood:vMood,focus:vFocus,urge:vUrge}[tab]();
@@ -2632,16 +2610,27 @@ document.addEventListener('click',ev=>{
   signin(){if(LIVE)return openAuth('in');clearInterval(slideT);S.authed=true;save();render()},
   async logout(){clearInterval(fTimer);F={mins:F.mins,state:'idle'};await window.HB.signOut();S=blank();tab='home';sub=null;layer.innerHTML='';render();toast('Signed out. Jai Shri Ram!')},
   reload(){location.reload()},
-  obnext(){if(t.disabled)return;obPad=false;ob=Math.min(ob+1,OB.length-1);save();render();if(OB[ob].splash)confetti(50)},
-  obback(){obPad=false;if(OB[ob].ana)obAna=null;ob=Math.max(0,ob-1);render()},
-  obskip(){obPad=false;let n=ob+1;while(OB[n]&&(OB[n].q||OB[n].sci))n++;ob=n;render()},
-  obpick(){const P=S.profile,k=t.dataset.key,v=t.dataset.v;if(t.dataset.many){P[k]=P[k].includes(v)?P[k].filter(x=>x!==v):[...P[k],v];save();render()}else{P[k]=v;save();render();setTimeout(()=>{ob++;render()},260)}},
-  objourney(){const P=S.profile,v=t.dataset.v;if(P.journeys.includes(v))P.journeys=P.journeys.filter(x=>x!==v);else if(P.journeys.length<3)P.journeys=[...P.journeys,v];else{toast('Up to 3 journeys. Remove one first.');return}save();render()},
-  obclear(){obPad=false;render()},
-  obdone(){S.onboarded=true;ob=0;obAna=null;S.wt=0;S.wtText='';S.wtId=null;save();tab='home';render()},
-  wtnext(){if(t.disabled)return;if(S.wt===0){const n=new Date(),txt=S.wtText.trim(),e=S.wtId&&S.entries.find(x=>x.id===S.wtId);if(e)e.text=txt;else{S.wtId='e'+Date.now();S.entries.push({id:S.wtId,date:dkey(TODAY),time:pad(n.getHours())+':'+pad(n.getMinutes()),text:txt,sticker:stLatest(),photo:null})}}S.wt++;save();render()},
-  wtback(){S.wt=Math.max(0,S.wt-1);save();render()},
-  wtdone(){S.wt=null;S.wtText='';save();tab='home';sub=null;render();confetti(30)},
+  obnext(){
+   if(t.disabled||S.onboarded)return;
+   if((S.introStep||0)<4){S.introStep=(S.introStep||0)+1;save();render();return}
+   const text=S.wtText?.trim();if(!text)return;
+   const n=new Date();
+   S.entries.push({id:'e'+Date.now(),date:dkey(TODAY),time:pad(n.getHours())+':'+pad(n.getMinutes()),text,sticker:stLatest(),photo:null});
+   S.profile.journeys=[...S.profile.goals];S.onboarded=true;
+   delete S.introStep;delete S.wtText;delete S.wtId;
+   tab='home';sub=null;save();render();confetti(30)
+  },
+  obback(){S.introStep=Math.max(0,S.introStep-1);save();render()},
+  obpick(){
+   const goals=S.profile.goals,k=t.dataset.v;
+   S.profile.goals=goals.includes(k)?goals.filter(v=>v!==k):[...goals,k];
+   t.setAttribute('aria-pressed',String(S.profile.goals.includes(k)));save()
+  },
+  tryStone(){t.classList.toggle('placed');t.querySelector('span').textContent=t.classList.contains('placed')?'Your first note earns this stone':'Tap to preview your first stone'},
+  newPrompt(){
+   const prompts=['What made you smile today?','What do you wish someone understood?','What’s one thing you’re looking forward to?','What’s on your mind today? One line is enough.'];
+   const p=$('#welcomePrompt');p.textContent=prompts[(prompts.indexOf(p.textContent)+1)%prompts.length]
+  },
   write(){openWrite(!!t.dataset.photo)},
   open(){const e=S.entries.find(x=>x.id===t.dataset.id);e&&openDay(e.date)},
   day(){openDay(t.dataset.k)},
@@ -2739,7 +2728,7 @@ document.addEventListener('click',ev=>{
 });
 
 $('#sReset').onclick=()=>{S=sample();S.authed=true;S.onboarded=true;save();clearInterval(fTimer);F={mins:0,state:'idle'};sub=null;layer.innerHTML='';tab='home';mday=dkey(TODAY);jm={y:TODAY.getFullYear(),m:TODAY.getMonth()};render();toast('Sample data restored')};
-$('#sOnb').onclick=()=>{S.authed=false;S.onboarded=false;ob=0;obAna=null;obPad=false;S.profile={...P0,journeys:[]};sub=null;layer.innerHTML='';save();render()};
+$('#sOnb').onclick=()=>{S.authed=false;S.onboarded=false;S.introStep=0;S.wt=null;S.wtText='';S.profile={...P0,journeys:[]};sub=null;layer.innerHTML='';save();render()};
 $('#sMiss').onclick=()=>{const y=dkey(addDays(TODAY,-1)),t=dkey(TODAY);const nz=x=>x.date!==y&&x.date!==t;S.entries=S.entries.filter(nz);S.grat=S.grat.filter(nz);S.moods=S.moods.filter(nz);S.focus=S.focus.filter(nz);save();sub=null;layer.innerHTML='';tab='home';render();toast('Yesterday is now a missed day')};
 $('#sProf').onclick=()=>{if(!S.onboarded||!S.authed)return;sub='profile';layer.innerHTML='';render()};
 const tick=()=>{const n=new Date();$('#clock').textContent=(n.getHours()%12||12)+':'+pad(n.getMinutes())};tick();setInterval(tick,30000);
