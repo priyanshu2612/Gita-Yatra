@@ -1507,7 +1507,7 @@ function sacredPlaces(S){
 }
 // Island soundscape. One context for the page, unlocked by a user gesture.
 const soundscape=(()=>{
- let ctx,master,fx,music,noise,night,scene,last,step=0,nextBird=0,nextBell=0,nextChirp=0,lastMix=-1,paused=true;
+ let ctx,master,fx,music,noise,night,scene,last,step=0,nextBird=0,nextBell=0,nextChirp=0,lastMix=-1,paused=true,jaapSrc=null,jaapGain=null,jaapActive=false,jaapCount=0,jaapOnCount=null;
  const tracks={},clips={};
  function bus(dest,gain=0){
   const node=ctx.createGain();node.gain.value=gain;node.connect(dest);return node
@@ -1558,6 +1558,7 @@ const soundscape=(()=>{
   if(f.sounds)load('birds')
  }
  function pause(){
+  stopJaap();
   if(!ctx||paused)return;
   paused=true;last=null;step=0;fade(master,0,.045);
   setTimeout(()=>{if(paused&&ctx.state==='running')ctx.suspend().catch(()=>{})},280)
@@ -1639,7 +1640,25 @@ const soundscape=(()=>{
   if(!ctx||!scene?.opts.play?.flags.sounds)return;
   const t=ctx.currentTime;for(const [ratio,v] of [[1,.16],[2,.052],[3.02,.031]])tone(fx,hz*ratio,v,t,.85/ratio)
  }
- return {mix,pause,bell,note,channels(sounds,music){if(!scene?.opts.play)return;pause();Object.assign(scene.opts.play.flags,{sounds,music});resume()},mount(S){pause();scene=S;if(ctx)resume()}}
+ function stopJaap(){
+  jaapActive=false;jaapOnCount=null;
+  if(jaapSrc){try{jaapSrc.stop()}catch(_){}jaapSrc=null}
+  if(jaapGain&&ctx)fade(jaapGain,0,.08);
+ }
+ function playJaap(){
+  if(!jaapActive||!ctx)return;
+  const buf=clips.jaap;if(!buf){return}
+  jaapSrc=ctx.createBufferSource();jaapSrc.buffer=buf;jaapSrc.playbackRate.value=.92;
+  jaapGain??=bus(master,.72);jaapSrc.connect(jaapGain);jaapSrc.start();
+  jaapSrc.onended=()=>{jaapSrc=null;if(!jaapActive)return;jaapCount++;jaapOnCount?.(jaapCount);if(jaapCount<108)setTimeout(playJaap,180);else jaapActive=false}
+ }
+ function startJaap(onCount){
+  if(!ctx)init();if(!ctx)return;
+  stopJaap();jaapActive=true;jaapCount=0;jaapOnCount=onCount;fade(music,0,.12);fade(master,.82,.2);
+  if(clips.jaap){playJaap();return}
+  fetch('audio/ram-jaap.wav').then(r=>r.arrayBuffer()).then(a=>ctx.decodeAudioData(a)).then(b=>{clips.jaap=b;playJaap()}).catch(e=>{jaapActive=false;console.warn('Ram Naam audio',e)})
+ }
+ return {mix,pause,bell,note,startJaap,stopJaap,channels(sounds,music){if(!scene?.opts.play)return;pause();Object.assign(scene.opts.play.flags,{sounds,music});resume()},mount(S){pause();scene=S;if(ctx)resume()}}
 })();
 function chimeTemple(S){
  S.landmarks.ring=1;window.IslandBook?.mark(S,'temple');
@@ -2018,14 +2037,17 @@ function openRetreat(S,H,host,q){
  p.set(q.x,q.y,q.z);S.discover.mode='meditation';
  const pane=document.createElement('div');pane.className='retreat';
  pane.setAttribute('role','dialog');pane.setAttribute('aria-label',q.name);
- pane.innerHTML='<div class="sitTitle"><strong></strong><time></time></div><p aria-live="polite"></p><section><b>How long would you like to sit?</b><div class="sitOptions"></div><small>Free counts up. Time is added to Focus.</small><div class="sitActions"><button>Cancel</button><button>Begin</button></div></section>';
+ const templeJaap=q.id==='sit-mandir';
+ pane.classList.toggle('jaapMode',templeJaap);
+ pane.innerHTML='<div class="sitTitle"><strong></strong><time></time><div class="jaapCount" hidden>Ram Naam · <b>0</b> / 108</div></div><p aria-live="polite"></p><section><b>'+(templeJaap?'108 Ram Naam jaap':'How long would you like to sit?')+'</b><div class="sitOptions"></div><small>'+(templeJaap?'The island music will pause during jaap.':'Free counts up. Time is added to Focus.')+'</small><div class="sitActions"><button>Cancel</button><button>Begin</button></div></section>';
  host.append(pane);pane.querySelector('strong').textContent=q.name;
  const clock=pane.querySelector('time'),prompt=pane.querySelector('p'),options=pane.querySelector('.sitOptions');
+ const jaapCountEl=pane.querySelector('.jaapCount'),jaapNumber=jaapCountEl?.querySelector('b');
  const [cancel,start]=pane.querySelectorAll('.sitActions button');
  let limit=0,began=null,last=-1,finished=false;
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
  const format=s=>[Math.floor(s/60),s%60].map(n=>String(n).padStart(2,'0')).join(':');
- for(const minutes of [0,15,30,45,60]){
+ for(const minutes of (templeJaap?[]:[0,15,30,45,60])){
   const b=document.createElement('button');b.textContent=minutes?minutes+'m':'Free';options.append(b);
   b.onclick=()=>{limit=minutes*60;clock.textContent=format(limit);for(const child of options.children)child.setAttribute('aria-pressed',String(child===b))};
   b.setAttribute('aria-pressed',String(!minutes))
@@ -2037,7 +2059,7 @@ function openRetreat(S,H,host,q){
   if(finished)return;
   finished=true;
   const seconds=began===null?0:Math.min(limit||Infinity,Math.floor(elapsed()));
-  S.sit=null;S.discover.mode='';S.play.last='';p.copy(origin);H.yaw=yaw;
+  soundscape.stopJaap();S.sit=null;S.discover.mode='';S.play.last='';p.copy(origin);H.yaw=yaw;
   pane.remove();takeControl();
   const credit=seconds>0&&api.recordMeditation(seconds,q.id);
   if(credit){
@@ -2050,7 +2072,8 @@ function openRetreat(S,H,host,q){
  cancel.onclick=finish;
  start.onclick=()=>{
   if(began!==null)return finish();
-  began=performance.now();pane.classList.add('sitting');start.textContent='Finish';start.focus()
+  began=performance.now();pane.classList.add('sitting');start.textContent='Finish';start.focus();
+  if(templeJaap){jaapCountEl.hidden=false;soundscape.startJaap(n=>{jaapNumber.textContent=n;if(n===108){prompt.textContent='108 Ram Naam complete. Rest in the quiet.';setTimeout(finish,1200)}})}
  };
  pane.onkeydown=e=>{if(e.key==='Escape')finish()};
  pane.addEventListener('click',e=>e.stopPropagation());
@@ -2125,13 +2148,18 @@ function playerControls(S,H,hud){
    H.sleeping=false;H.em=null;
    if(!g.flight&&!g.near)S.opts.onWalk?.()
   }
-  H.input={angle:Math.atan2(-x,-y),speed:Math.min(1,.18+.82*length)};
+  const full=length>=1;
+  H.input={angle:Math.atan2(-x,-y),speed:full&&H.sprintAt&&performance.now()>=H.sprintAt?1.6:Math.min(1,.18+.82*length)};
   H.walking=true
  }
  function leap(){
   if(blocked()||g.flight||H.j>=0)return;
   takeControl();H.sleeping=false;H.em=null;H.j=0;
   soundscape.note(523)
+ }
+ function fly(){
+  if(blocked()||!g||H.j>=0)return;
+  takeControl();H.sleeping=false;H.em=null;H.walking=false;g.flight=true;g.alt=Math.max(5,g.alt||6);
  }
  const axes={KeyW:[0,-1],ArrowUp:[0,-1],KeyS:[0,1],ArrowDown:[0,1],KeyA:[-1,0],ArrowLeft:[-1,0],KeyD:[1,0],ArrowRight:[1,0]};
  function keyboard(){
@@ -2140,8 +2168,20 @@ function playerControls(S,H,hud){
   steer(x,y)
  }
  g.controller={
-  drag(dx,dy){dragging=true;steer(dx/44,dy/44)},
-  release(){if(dragging){dragging=false;keyboard()}},
+  drag(dx,dy){
+   dragging=true;H.releaseAt=0;
+   const length=Math.hypot(dx,dy);
+   if(length>=44){H.sprintAt??=performance.now()+2000}else H.sprintAt=0;
+   steer(dx/44,dy/44);
+  },
+  release(){if(dragging){dragging=false;H.sprintAt=0;if(H.input){H.releaseAt=performance.now()+240;H.input.speed=Math.min(H.input.speed,.72)}else keyboard()}},
+  travel(x,z){
+   if(blocked()||g.flight)return;
+   const dx=x-H.g.position.x,dz=z-H.g.position.z,d=Math.hypot(dx,dz);
+   if(d<.7)return;
+   H.target={x,z};H.input={angle:Math.atan2(-dx,-dz)-R.orb.th,speed:.72};H.walking=true;H.releaseAt=0;takeControl();H.sleeping=false;H.em=null;S.opts.onWalk?.();
+  },
+  fly,
   key(e){
    if(e.type==='keyup'){if(keys.delete(e.code)&&!dragging)keyboard();return}
    if(blocked()||e.altKey||e.ctrlKey||e.metaKey||document.hidden||!hud.isConnected||!R.visible||R.canvas.style.visibility==='hidden'||e.target.closest?.('input,textarea,select,[contenteditable=true]'))return;
@@ -2152,8 +2192,11 @@ function playerControls(S,H,hud){
     e.preventDefault();if(!keys.has(e.code)){keys.add(e.code);if(!dragging)keyboard()}
    }
   },
-  reset(){dragging=false;keys.clear();steer(0,0)},
-  update(){if((H.input||keys.size||dragging)&&blocked())this.reset()}
+  reset(){dragging=false;keys.clear();H.sprintAt=0;H.target=null;steer(0,0)},
+  update(){
+   if((H.input||keys.size||dragging)&&blocked())this.reset();
+   if(H.releaseAt&&performance.now()>H.releaseAt){H.releaseAt=0;H.input=null;H.walking=false;H.target=null}
+  }
  };
  g.controller.update()
 }
@@ -2689,10 +2732,20 @@ function gameStep(S,dt,now,cam){
     H.lift=lerp(H.lift||0,flying?S.play.alt:0,Math.min(1,dt*4));
     const visit=S.discover;
     if(H.input&&!H.sleeping)H.walking=true;
+    if(H.input&&H.sprintAt&&performance.now()>=H.sprintAt)H.input.speed=1.6;
     if(visit.mode)H.walking=false;
     if(visit.cross&&H.sleeping)visit.cross=0;
     if(visit.cross&&(!H.walking||Math.abs(pos.z+38)>8.4)){if(visit.cross*(pos.z+38)>8.4)window.IslandBook?.mark(S,'bridge');visit.cross=0;H.walking=false}
     let walking=H.walking&&!H.sleeping,face=visit.cross?(visit.cross<0?0:Math.PI):S.observe?.heading??(R.orb.th+(H.input?.angle||0));
+    if(H.target&&!flying){
+      const tx=H.target.x-pos.x,tz=H.target.z-pos.z,td=Math.hypot(tx,tz);
+      if(td<.72){H.target=null;H.walking=false;H.input=null;walking=false}
+      else {face=Math.atan2(-tx,-tz);if(H.input)H.input.angle=face-R.orb.th}
+    }
+    // Keep the follow camera behind the direction of travel. The user still
+    // gets a smooth orbit while stationary, but one-finger movement feels
+    // like steering Hanumanji instead of dragging a separate camera.
+    if(walking&&!flying&&!S.observe)R.orb.tTh=face;
     if(flying&&!walking)face+=Math.PI;
     if(walking||H.crossing&&H.crossing.i!==H.crossing.to){
       const dx=-Math.sin(face),dz=-Math.cos(face),step=dt*(S.observe?1.15:flying?7:3.3)*(H.input?.speed||1);
@@ -2801,7 +2854,7 @@ function hanuTap(R){const S=R.S,G=S.G;const H=G.hanu;
   if(S.play?.near&&H){
     H.walking=false;
     const now=performance.now();
-    if(now-(H.tapTime??-1000)<420){H.j=0;H.tapTime=-1000}
+    if(now-(H.tapTime??-1000)<420){H.j=0;H.walking=false;H.tapTime=-1000}
     else H.tapTime=now;
     return
   }
@@ -2812,7 +2865,7 @@ function hanuTap(R){const S=R.S,G=S.G;const H=G.hanu;
     return;
   }
   const now=performance.now();
-  if(now-(H.tapTime??-1000)<420){H.walking=H.wasWalking;H.tapTime=-1000}
+  if(now-(H.tapTime??-1000)<420){H.j=0;H.walking=false;H.input=null;H.tapTime=-1000}
   else{H.tapTime=now;H.wasWalking=H.walking;H.walking=false}
   if(S.opts.onHanu)S.opts.onHanu();else{if(G.hanu.j<0)G.hanu.j=0;spawnHearts(S,G.hanu.g.position.clone().add(new T.Vector3(0,1.7,0)))}}
 function gameTap(R,e){
@@ -2826,6 +2879,7 @@ function gameTap(R,e){
   if(G.flowers&&G.flowers.length){const fh=hit(G.flowers.map(f=>f.g));if(fh){let o=fh.object;while(o&&!o.userData.flower)o=o.parent;if(o){const f=G.flowers.find(x=>x.g===o);if(f)f.t=.25;spawnSparks(S,o.position.clone().setY(.7),0xFFD6E4,12);S.opts.onFlower&&S.opts.onFlower(o.userData.flower)}return}}
   if(hit([G.hero||S.tree])){S.shake=1;leafBurst(S);S.birds.forEach(b=>{if(b.state==='sit'&&Math.random()<.7)b.t=b.sit+1});return}
   const gp=ray.ray.intersectPlane(new T.Plane(new T.Vector3(0,1,0),0),new T.Vector3());
+  if(gp&&S.play?.controller){S.play.controller.travel(gp.x,gp.z);return}
   if(gp&&Math.hypot(gp.x,gp.z)<9.5){spawnSparks(S,gp.clone().setY(.3),0xFFF2B0,10);S.U.rip.value.set(gp.x,gp.z,S.U.time.value,1)}
 }
 function groundAt(R,e){const rc=R.canvas.getBoundingClientRect();ndc.set((e.clientX-rc.left)/rc.width*2-1,-(e.clientY-rc.top)/rc.height*2+1);ray.setFromCamera(ndc,R.cam);
@@ -2884,23 +2938,23 @@ function bindInput(R){
   c.style.touchAction='none';
   const touchAt=e=>{if(!R.S||!R.S.G)return;const g=groundAt(R,e);if(g){R.S.U.touch.value.x=g.x;R.S.U.touch.value.z=g.z;R.S.touching=1}else R.S.touching=0};
   c.addEventListener('pointerdown',e=>{c.setPointerCapture(e.pointerId);R.ptr.set(e.pointerId,{x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY});R.pinchGesture=R.ptr.size>1;R.moved=0;R.tapOK=0;o.idle=0;o.vt=0;R.intro=null;touchAt(e);
-    if(R.ptr.size===1&&R.S?.G?.hanu&&o.tR<=26)R.ptr.get(e.pointerId).onHanu=hanuNear(R,e);
+    if(R.ptr.size===1&&R.S?.G?.hanu&&o.tR<=26){const p=R.ptr.get(e.pointerId);p.onHanu=hanuNear(R,e);if(p.onHanu&&e.pointerType!=='mouse')p.longTimer=setTimeout(()=>{if(R.ptr.has(e.pointerId)&&R.moved<14){p.longTriggered=true;R.S?.play?.controller?.fly?.()}},560)}
     if(R.ptr.size===2){R.S?.play?.controller?.release();const [a,b]=[...R.ptr.values()];R.pinch=Math.hypot(a.x-b.x,a.y-b.y)}});
   c.addEventListener('pointermove',e=>{const p=R.ptr.get(e.pointerId);
     if(!p){hover(R,e);if(e.pointerType==='mouse')touchAt(e);return}
     if(R.ptr.size===1)touchAt(e);
     const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;p.lt=performance.now();R.moved+=Math.abs(dx)+Math.abs(dy);o.idle=0;
     if(R.ptr.size===1){
-      if(p.onHanu&&!R.pinchGesture&&R.S?.play?.controller){
+      if(!R.pinchGesture&&R.S?.play?.controller&&e.pointerType!=='mouse'){
         if(R.moved>=8)R.S.play.controller.drag(p.x-p.sx,p.y-p.sy);
         return
       }
       o.tTh-=dx*.0085;o.vt=R.S?.G?0:-dx*.0085;o.tPh=clamp(o.tPh-dy*.006,.42,1.42)}
     else if(R.ptr.size===2){if(R.S?.G?.hanu)R.S.G.hanu.walking=false;const [a,b]=[...R.ptr.values()];const d=Math.hypot(a.x-b.x,a.y-b.y);if(R.pinch){o.tR=clamp(o.tR*Math.pow(R.pinch/d,1.65),6.5,R.S&&R.S.G?156:17)}R.pinch=d}});
-  const up=e=>{const p=R.ptr.get(e.pointerId);if(p?.onHanu)R.S?.play?.controller?.release();R.ptr.delete(e.pointerId);if(R.ptr.size<2)R.pinch=0;if(!R.ptr.size&&R.S&&e.pointerType!=='mouse')R.S.touching=0;
+  const up=e=>{const p=R.ptr.get(e.pointerId);if(p?.longTimer)clearTimeout(p.longTimer);if(e.pointerType!=='mouse'&&!p?.longTriggered)R.S?.play?.controller?.release();R.ptr.delete(e.pointerId);if(R.ptr.size<2)R.pinch=0;if(!R.ptr.size&&R.S&&e.pointerType!=='mouse')R.S.touching=0;
     if(p&&performance.now()-(p.lt||0)>90)o.vt=0;
     if(p&&o.tR>26&&R.moved<8&&!R.pinchGesture){o.tR=16;return}
-    if(p&&!R.S?.discover?.mode&&!R.S?.life?.riding&&e.pointerId!==wakePointer&&!R.pinchGesture&&R.moved<8&&R.ptr.size===0){R.tapOK=1;
+    if(p&&!p.longTriggered&&!R.S?.discover?.mode&&!R.S?.life?.riding&&e.pointerId!==wakePointer&&!R.pinchGesture&&R.moved<8&&R.ptr.size===0){R.tapOK=1;
       // Hanu opens no sheet, so answer him at once on pointerup: iOS can delay or drop the click of a quick second tap
       if(R.S?.book?.visible&&R.S.G?.hanu&&!R.S.discover.mode&&R.S.G.hanu.g.position.distanceTo(R.S.book.position)<9){
         const b=c.getBoundingClientRect();
