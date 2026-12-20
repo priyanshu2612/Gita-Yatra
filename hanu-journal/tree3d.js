@@ -2017,7 +2017,7 @@ function retreatFrame(S,H,host,dt){
   if(k===1)S.newBloom=null
  }
  const g=S.play,D=S.discover,p=H.g.position;
- if(S.sit){S.sit.tick();return}
+ if(S.sit){S.sit.tick(dt);return}
  if(!g.meditate||g.meditate.parentNode!==g.hud){
   const b=g.meditate=document.createElement('button');b.className='meditate';b.textContent='Meditate';
   b.onclick=e=>{e.stopPropagation();if(g.seat)openRetreat(S,H,host,g.seat)};
@@ -2027,6 +2027,31 @@ function retreatFrame(S,H,host,dt){
   S.retreats.find(q=>Math.abs(q.y-p.y)<1.6&&Math.hypot(p.x-q.x,p.z-q.z)<3.25);
  g.meditate.hidden=!g.seat;
  g.meditate.classList.toggle('raised',!!g.task.childElementCount)
+}
+function meditationCamera(pane,q,reduced){
+ const view={angle:q.angle,tilt:q.y>30?.31:.175};
+ let drag=null,resume=0;
+ pane.addEventListener('pointerdown',e=>{
+  if(!pane.classList.contains('sitting')||drag||e.button!==0||e.target.closest('button'))return;
+  pane.setPointerCapture(e.pointerId);
+  drag={id:e.pointerId,x:e.clientX,y:e.clientY,angle:view.angle,tilt:view.tilt}
+ });
+ pane.addEventListener('pointermove',e=>{
+  if(drag?.id!==e.pointerId)return;
+  view.angle=drag.angle-(e.clientX-drag.x)*Math.PI/pane.clientWidth;
+  view.tilt=clamp(drag.tilt+(e.clientY-drag.y)*.005,.04,.98)
+ });
+ function release(e){
+  if(drag?.id!==e.pointerId)return;
+  drag=null;resume=-1.5
+ }
+ for(const type of ['pointerup','pointercancel','lostpointercapture'])pane.addEventListener(type,release);
+ view.advance=dt=>{
+  if(drag||reduced)return;
+  resume=Math.min(1,resume+dt);
+  view.angle+=dt*TAU/90*easeIO(Math.max(0,resume))
+ };
+ return view
 }
 function openRetreat(S,H,host,q){
  const api=S.opts.play;
@@ -2078,9 +2103,9 @@ function openRetreat(S,H,host,q){
  pane.onkeydown=e=>{if(e.key==='Escape')finish()};
  pane.addEventListener('click',e=>e.stopPropagation());
  start.focus({preventScroll:true});
- S.sit={q,finish,drift:0,tick(){
+ S.sit={q,finish,camera:meditationCamera(pane,q,reduced),tick(dt){
   const t=Math.floor(elapsed());
-  this.drift=reduced?0:Math.sin(elapsed()*.18)*.135;
+  if(began!==null)this.camera.advance(dt);
   if(began===null||t===last)return;
   last=t;if(limit&&t>=limit)return finish();
   clock.textContent=format(limit?limit-t:t);
@@ -3211,7 +3236,7 @@ function momentLens(S,H,view,shot,t,now){
 function observeIsland(r,S,dt){
  const H=S.G?.hanu,g=S.play;
  if(!H||!g)return;
- if(H.input||S.discover?.mode||S.discover?.cross||S.life.riding||r.orb.tR>26||!S.opts.play.flags.observe||r.ptr.size||H.sleeping||H.crossing||H.j>=0||g.phase||g.flight||g.trip||g.returning||g.carry!==null||S.landmarks.inside){
+ if(S.sit||H.input||S.discover?.mode||S.discover?.cross||S.life.riding||r.orb.tR>26||!S.opts.play.flags.observe||r.ptr.size||H.sleeping||H.crossing||H.j>=0||g.phase||g.flight||g.trip||g.returning||g.carry!==null||S.landmarks.inside){
   firstVisit=false;takeControl();return
  }
  const opening=firstVisit;
@@ -3332,10 +3357,10 @@ function islandLens(r,S,H){
  const o=r.orb,L=S.life,a=S.observe,view=r.view||(r.view=r.cam.clone());
  if(!H||!L)return r.cam;
  if(S.sit){
-  const {q,drift}=S.sit,angle=q.angle+drift;
+  const {q,camera:{angle,tilt}}=S.sit;
   view.copy(r.cam);view.clearViewOffset();view.fov=61;
-  const d=6.25+drift;
-  view.position.set(q.x+d*Math.sin(angle),q.y+(q.y>30?3.55:2.65)+drift*.4,q.z+d*Math.cos(angle));
+  const d=6.35*Math.cos(tilt),x=q.x+d*Math.sin(angle),z=q.z+d*Math.cos(angle);
+  view.position.set(x,Math.max(q.y+1.55+6.35*Math.sin(tilt),S.island.height(x,z)+.65),z);
   view.lookAt(q.x,q.y+1.55,q.z);view.updateProjectionMatrix();return view
  }
  if(S.discover?.mode==='boat'){
