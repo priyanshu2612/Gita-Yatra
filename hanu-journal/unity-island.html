@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Unity island · Hanu Journal</title>
+<style>
+  html,body,canvas{margin:0;width:100%;height:100%;overflow:hidden;background:#124441}
+  body{font:16px system-ui;color:#fffae5}
+  canvas{display:block;touch-action:none;outline:none}
+  section{position:fixed;inset:0;display:grid;place-content:center;text-align:center;padding:24px;background:radial-gradient(ellipse at top,#377e66,#103b39)}
+  [hidden]{display:none}
+  h1{font-size:24px;margin:0 0 12px}
+  p{max-width:320px;line-height:1.5;margin:12px auto}
+  progress{width:min(70vw,260px);accent-color:#ffc364;margin:auto}
+  button{background:#ffcf73;border:none;color:#52320e;font:inherit;font-weight:bold;padding:12px 22px;border-radius:30px;margin:auto}
+</style>
+<canvas tabindex="0" aria-label="Hanuman's island"></canvas>
+<section aria-live="polite">
+  <h1>Opening the island…</h1>
+  <progress max="1" value="0" aria-label="Loading island"></progress>
+  <p>Drag to move Hanumanji. Release to stop.</p>
+  <button hidden onclick="location.reload()">Try again</button>
+</section>
+<script>
+const canvas=document.querySelector('canvas'), panel=document.querySelector('section');
+const bar=panel.querySelector('progress');
+function failed(error){
+  console.error(error);
+  panel.hidden=false;
+  bar.hidden=true;
+  panel.querySelector('h1').textContent='The island couldn’t open';
+  panel.querySelector('p').textContent='Check your connection and try again in a browser with WebGL 2 enabled.';
+  panel.querySelector('button').hidden=false;
+}
+const base='unity/YatraWeb';
+const loader=document.createElement('script');
+loader.src=base+'.loader.js';
+loader.onerror=failed;
+loader.onload=async()=>{
+  try{
+    await createUnityInstance(canvas,{
+      dataUrl:base+'.data',
+      frameworkUrl:base+'.framework.js',
+      codeUrl:base+'.wasm',
+      streamingAssetsUrl:'unity/StreamingAssets',
+      companyName:'Hanu Journal',productName:'Yatra',productVersion:'1',
+      devicePixelRatio:Math.min(window.devicePixelRatio||1,1.5)
+    },value=>bar.value=value);
+    panel.hidden=true;
+    canvas.focus();
+  }catch(error){failed(error)}
+};
+document.head.append(loader);
+</script>
+</html>

@@ -2376,6 +2376,11 @@ function vProfile(){
    <button data-act="meadowStyle" data-style="painted" aria-pressed="${paintedMeadow&&!valley}" class="${paintedMeadow&&!valley?'on':''}">Ghibli-inspired</button>
    <button data-act="meadowStyle" data-style="valley" aria-pressed="${valley}" class="${valley?'on':''}">Painted Valley</button>
    </div></div>
+   <button class="card mrow tap" data-act="unityIsland" aria-haspopup="dialog">
+    <img src="${IMG('hanu_wait_shore')}" alt="">
+    <div><b>Play Unity island</b><span>Explore with Hanumanji. Progress stays separate from your journal.</span></div>
+    ${ICO.r}
+   </button>
    ${meadowSettings()}
    <div class="card mrow"><img src="${IMG('ic_journal')}" alt=""><div><b>Immersive 3D experience</b><span>Home becomes a 3D meadow around this month's tree. Drag to look around, tap anything.</span></div><button class="sw ${S.immersive?'on':''}" data-act="imm" role="switch" aria-checked="${!!S.immersive}" aria-label="Immersive 3D experience"><i></i></button></div>
    <div class="card" style="margin-top:10px"><div style="display:flex;gap:12px;align-items:center"><img src="${IMG('st_lotus')}" style="width:44px;height:44px;object-fit:contain" alt=""><div><b style="font-size:15px">Focus flowers preview</b><span style="display:block;font-size:12.5px;color:var(--mute)">Every finished focus session blooms around your tree: a bud for short ones, a lotus for 50+ minutes. Preview how the meadow looks after some days. Your real data is not changed.</span></div></div>
@@ -2661,6 +2666,17 @@ document.addEventListener('click',ev=>{
   nocele(){S.hideCele=true;save();closeLayer();toast('Got it. No more streak pop-ups.')},
   share(){const txt=`I've lit my journaling diya ${streak()} days in a row with Hanu!`;(navigator.clipboard?.writeText(txt)||Promise.reject()).then(()=>toast('Streak copied to share'),()=>toast(txt))},
   wear(){S.worn=S.worn===t.dataset.id?null:t.dataset.id;save();layer.innerHTML='';render();toast(S.worn?'Hanu changed outfits!':'Back to the classic look');if(S.worn)confetti(20)},
+  unityIsland(){
+    const dialog=document.createElement('dialog');
+    dialog.setAttribute('aria-label','Unity island');
+    dialog.style.cssText='position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;border:0;padding:0;margin:0;background:#124441';
+    dialog.innerHTML=`<iframe title="Unity island" src="unity-island.html" allow="autoplay; fullscreen" style="display:block;width:100%;height:100%;border:0"></iframe>
+      <button class="pb sm" autofocus style="position:absolute;top:calc(12px + env(safe-area-inset-top));left:calc(12px + env(safe-area-inset-left));background:#fff6da;color:#543312;border:2px solid #75401d;box-shadow:0 3px #75401d">‹ Profile</button>`;
+    dialog.querySelector('button').onclick=()=>dialog.close();
+    dialog.onclose=()=>{dialog.remove();t.focus({preventScroll:true})};
+    document.body.append(dialog);
+    dialog.showModal();
+  },
   meadowStyle(){
     valley=t.dataset.style==='valley';
     paintedMeadow=valley||t.dataset.style==='painted';
