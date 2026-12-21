@@ -2575,6 +2575,10 @@ function gEnd(R,win){R.over=1;cancelAnimationFrame(GM.raf);
 
 
 function render(){
+  if(location.hash==='#unity-profile'&&S?.authed&&S.onboarded){
+    sub='profile';
+    history.replaceState(history.state,'',location.pathname+location.search);
+  }
   if(S?.authed)skyChoice=currentSky();
   if(delivery&&(tab!=='home'||sub||!S?.authed))delivery=null;
   if(tab==='urge'&&!urgeOn())tab='home';
@@ -2667,6 +2671,11 @@ document.addEventListener('click',ev=>{
   share(){const txt=`I've lit my journaling diya ${streak()} days in a row with Hanu!`;(navigator.clipboard?.writeText(txt)||Promise.reject()).then(()=>toast('Streak copied to share'),()=>toast(txt))},
   wear(){S.worn=S.worn===t.dataset.id?null:t.dataset.id;save();layer.innerHTML='';render();toast(S.worn?'Hanu changed outfits!':'Back to the classic look');if(S.worn)confetti(20)},
   unityIsland(){
+    if(matchMedia('(pointer:coarse), (max-width:768px)').matches||navigator.maxTouchPoints>1){
+      history.replaceState(history.state,'','#unity-profile');
+      location.assign('unity-island.html?from=profile');
+      return;
+    }
     const dialog=document.createElement('dialog');
     dialog.setAttribute('aria-label','Unity island');
     dialog.style.cssText='position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;border:0;padding:0;margin:0;background:#124441';
