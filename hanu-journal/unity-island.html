@@ -13,6 +13,8 @@
   p{max-width:320px;line-height:1.5;margin:12px auto}
   progress{width:min(70vw,260px);accent-color:#ffc364;margin:auto}
   button{background:#ffcf73;border:none;color:#52320e;font:inherit;font-weight:bold;padding:12px 22px;border-radius:30px;margin:auto}
+  #back{position:fixed;top:calc(12px + env(safe-area-inset-top));left:calc(12px + env(safe-area-inset-left));background:#fff6da;color:#543312;border:2px solid #75401d;box-shadow:0 3px #75401d}
+  p{overflow-wrap:anywhere}
 </style>
 <canvas tabindex="0" aria-label="Hanuman's island"></canvas>
 <section aria-live="polite">
@@ -21,21 +23,33 @@
   <p>Drag to move Hanumanji. Release to stop.</p>
   <button hidden onclick="location.reload()">Try again</button>
 </section>
+<button id="back" hidden>‹ Profile</button>
 <script>
+const back=document.getElementById('back');
+back.hidden=window.top!==window;
+back.onclick=()=>{
+  if(new URLSearchParams(location.search).get('from')==='profile'&&history.length>1&&document.referrer.startsWith(location.origin+'/'))history.back();
+  else location.replace('./#unity-profile');
+};
 const canvas=document.querySelector('canvas'), panel=document.querySelector('section');
 const bar=panel.querySelector('progress');
+let hasFailed=false;
 function failed(error){
+  if(hasFailed)return;
+  hasFailed=true;
   console.error(error);
   panel.hidden=false;
   bar.hidden=true;
   panel.querySelector('h1').textContent='The island couldn’t open';
-  panel.querySelector('p').textContent='Check your connection and try again in a browser with WebGL 2 enabled.';
+  const detail=String(error?.message||error).split('\n')[0].slice(0,300);
+  panel.querySelector('p').textContent=detail;
   panel.querySelector('button').hidden=false;
 }
-const base='unity/YatraWeb';
+const base=new URL('unity/YatraWeb',location.href).href;
 const loader=document.createElement('script');
 loader.src=base+'.loader.js';
-loader.onerror=failed;
+loader.onerror=()=>failed('The Unity loader could not download. Check your connection and retry.');
+canvas.addEventListener('webglcontextlost',()=>failed('The graphics session stopped. Close other tabs and try again.'));
 loader.onload=async()=>{
   try{
     await createUnityInstance(canvas,{
@@ -44,8 +58,13 @@ loader.onload=async()=>{
       codeUrl:base+'.wasm',
       streamingAssetsUrl:'unity/StreamingAssets',
       companyName:'Hanu Journal',productName:'Yatra',productVersion:'1',
-      devicePixelRatio:Math.min(window.devicePixelRatio||1,1.5)
+      devicePixelRatio:matchMedia('(pointer:coarse), (max-width:768px)').matches||navigator.maxTouchPoints>1?1:Math.min(window.devicePixelRatio||1,1.5),
+      showBanner(message,type){
+        if(type==='error')failed(message);
+        else console.warn(message);
+      }
     },value=>bar.value=value);
+    if(hasFailed)return;
     panel.hidden=true;
     canvas.focus();
   }catch(error){failed(error)}
