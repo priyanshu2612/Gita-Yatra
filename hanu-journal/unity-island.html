@@ -15,6 +15,9 @@
   button{background:#ffcf73;border:none;color:#52320e;font:inherit;font-weight:bold;padding:12px 22px;border-radius:30px;margin:auto}
   #back{position:fixed;top:calc(12px + env(safe-area-inset-top));left:calc(12px + env(safe-area-inset-left));background:#fff6da;color:#543312;border:2px solid #75401d;box-shadow:0 3px #75401d}
   p{overflow-wrap:anywhere}
+  #sound{position:fixed;top:calc(12px + env(safe-area-inset-top));right:calc(12px + env(safe-area-inset-right));width:46px;height:46px;padding:9px;color:#543312;background:#fff6da;border:2px solid #75401d;box-shadow:0 3px #75401d}
+  #sound svg{display:block;width:100%;height:100%}
+  #sound[aria-pressed=false] .waves,#sound[aria-pressed=true] .cross{display:none}
 </style>
 <canvas id="unity-canvas" tabindex="0" aria-label="Hanuman's island"></canvas>
 <section aria-live="polite">
@@ -24,6 +27,13 @@
   <button hidden onclick="location.reload()">Try again</button>
 </section>
 <button id="back" hidden>‹ Profile</button>
+<button id="sound" hidden aria-label="Island sound" aria-pressed="false" title="Turn sound on">
+  <svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <path d="M3 9h4l5-5v16l-5-5H3Z" fill="currentColor"/>
+    <path class="cross" d="m16 9 6 6m0-6-6 6"/>
+    <path class="waves" d="M16 8q4 4 0 8m3-11q6 7 0 14"/>
+  </svg>
+</button>
 <script>
 const back=document.getElementById('back');
 back.hidden=window.top!==window;
@@ -33,10 +43,12 @@ back.onclick=()=>{
 };
 const canvas=document.querySelector('canvas'), panel=document.querySelector('section');
 const bar=panel.querySelector('progress');
+const sound=document.getElementById('sound');
 let hasFailed=false;
 function failed(error){
   if(hasFailed)return;
   hasFailed=true;
+  sound.hidden=true;
   console.error(error);
   panel.hidden=false;
   bar.hidden=true;
@@ -45,26 +57,37 @@ function failed(error){
   panel.querySelector('p').textContent=detail;
   panel.querySelector('button').hidden=false;
 }
-const base=new URL('unity/YatraWeb',location.href).href;
+const asset=ext=>new URL('unity/YatraWeb.'+ext+'?v=grove3',location.href).href;
+// Preserve fine leaf edges on high-density phones without a full 3x framebuffer.
+const mobile=matchMedia('(pointer:coarse), (max-width:768px)').matches||navigator.maxTouchPoints>1;
+const scale=Math.min(window.devicePixelRatio||1,1.5,mobile?Math.max(1,Math.sqrt(1000000/(innerWidth*innerHeight))):1.5);
 const loader=document.createElement('script');
-loader.src=base+'.loader.js';
+loader.src=asset('loader.js');
 loader.onerror=()=>failed('The Unity loader could not download. Check your connection and retry.');
 canvas.addEventListener('webglcontextlost',()=>failed('The graphics session stopped. Close other tabs and try again.'));
 loader.onload=async()=>{
   try{
-    await createUnityInstance(canvas,{
-      dataUrl:base+'.data',
-      frameworkUrl:base+'.framework.js',
-      codeUrl:base+'.wasm',
+    const player=await createUnityInstance(canvas,{
+      dataUrl:asset('data'),
+      frameworkUrl:asset('framework.js'),
+      codeUrl:asset('wasm'),
       streamingAssetsUrl:'unity/StreamingAssets',
       companyName:'Hanu Journal',productName:'Yatra',productVersion:'1',
-      devicePixelRatio:matchMedia('(pointer:coarse), (max-width:768px)').matches||navigator.maxTouchPoints>1?1:Math.min(window.devicePixelRatio||1,1.5),
+      devicePixelRatio:scale,
       showBanner(message,type){
         if(type==='error')failed(message);
         else console.warn(message);
       }
     },value=>bar.value=value);
     if(hasFailed)return;
+    function setAudio(on){
+      player.SendMessage('Yatra','SetIslandSound',on?1:0);
+      sound.setAttribute('aria-pressed',String(on));
+      sound.title=on?'Mute sound':'Turn sound on';
+    }
+    sound.onclick=()=>{setAudio(sound.getAttribute('aria-pressed')!=='true');canvas.focus()};
+    window.addEventListener('pagehide',()=>setAudio(false));
+    sound.hidden=false;
     panel.hidden=true;
     canvas.focus();
   }catch(error){failed(error)}
