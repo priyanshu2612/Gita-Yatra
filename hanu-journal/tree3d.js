@@ -313,7 +313,8 @@ function build(opts){
     for(let i=0;i<900;i++){x.fillStyle=gr()<.85?`rgba(${dk.r*200|0},${dk.g*230|0},${dk.b*200|0},.5)`:(h>.15?['#fff','#F8D84A','#F6A8CC'][i%3]:'#E8E2B0');x.fillRect(gr()*256,gr()*256,gr()<.8?2:3,2)}
     const t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(14,14);t.anisotropy=4;S.disp.push(t);gMat=new T.MeshLambertMaterial({map:t})}
   const r=rng(7);
-  if(G){S.island=(opts.painted?window.getPaintedIsland:window.getHanuIsland)(U);
+  if(G){S.island=(opts.painted?window.getPaintedIsland:window.getHanuIsland)(U,!!opts.unity);
+    if(opts.unity)scene.background=null;
     const morning=opts.sky==='morning',night=opts.sky==='night';
     if(S.island.uni.valley)S.island.uni.valley.value=+!!opts.valley;
     S.island.uni.night.value=+night;S.island.uni.dawn.value=+morning;
@@ -697,6 +698,8 @@ function buildSetu(S){
   const list=S.opts.setu||[];
   // Keep the silhouette beyond the last earned stone on the southern horizon.
   const coast=new T.Group();S.scene.add(coast);coast.position.set(0,-3,340);
+  // Unity already has offshore cliffs beyond the crossing.
+  coast.visible=!S.opts.unity;
   const distant=new T.MeshBasicMaterial({color:S.opts.sky==='night'?0x191f38:0x818b9d,fog:false});
   const ridge=new T.InstancedMesh(new T.DodecahedronGeometry(1,0),distant,23);
   const roofs=new T.InstancedMesh(new T.CylinderGeometry(.27,1,1,8),distant,11);
@@ -897,6 +900,11 @@ function addMountain(S){
   if(S.dead)return;
   const dv=new DataView(buf),len=dv.getUint32(0,true);
   const [meshes,trees,paths]=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,4,len)));
+  if(S.opts.unity){
+   // Unity draws Sanjeevani. Retain the original walkable switchbacks.
+   for(const path of paths)for(const [x,y,z] of path)route.push(new T.Vector3(origin+x,y,baseZ+z));
+   return
+  }
   let offset=4+len;
   const group=new T.Group();group.position.set(origin,0,baseZ);group.visible=false;S.scene.add(group);
   const details=new T.Group();group.add(details);
@@ -2671,7 +2679,7 @@ function oakHero(S){
   }
   if(G.heroMesh&&G.heroMesh.parent)G.heroMesh.parent.remove(G.heroMesh);
   if(!G.hero){S.tree.visible=false;S.canopy.children.forEach(o=>{if(o.isMesh)o.visible=false});const hero=new T.Group();S.scene.add(hero);hero.add(S.canopy);G.hero=hero}
-  S.canopy.add(grp);G.heroMesh=grp;S.kitHero=1;
+  S.canopy.add(grp);grp.visible=!S.opts.unity;G.heroMesh=grp;S.kitHero=1;
   // leaf vertices in canopy space: low outer ones hold notes, the top ones are perches
   if(!pts.length)return;let y0=1e9,y1=-1e9;pts.forEach(v=>{y0=Math.min(y0,v.y);y1=Math.max(y1,v.y)});const yr=y1-y0;
   const NB=12,anchors=[],perches=[],NA=Math.max(16,Math.min(30,S.tags.length+4));
@@ -2807,7 +2815,7 @@ function gameStep(S,dt,now,cam){
      harbor(pos.x,pos.z)?-.98:null;
     const platform=S.retreats.find(q=>Math.abs(pos.y-q.y)<1.65&&Math.abs(pos.x-q.x)<1.35&&Math.hypot(pos.x-q.x,pos.z-q.z)<1.35);
     const ground=(platform?.y??H.bridge??floor??H.deck??(flying?Math.max(-.4,S.island.height(pos.x,pos.z)):S.island.height(pos.x,pos.z)))+(H.setuHop||0);
-    H.sh.position.set(pos.x,ground+.14,pos.z);H.sh.visible=!S.play.trip&&H.lift<.3;
+    H.sh.position.set(pos.x,ground+.035,pos.z);H.sh.visible=!S.opts.unity&&!S.play.trip&&H.lift<.3;
     if(H.sleeping)face=H.away+Math.PI;else if(S.play.near&&!walking)face=Math.atan2(-44-pos.x,-10-pos.z);
     H.rest=clamp((H.rest||0)+dt*(H.sleeping&&H.j<0?1.65:-3),0,1);
     restorePose(H);
@@ -2903,12 +2911,24 @@ function gameTap(R,e){
   if(bh){const b=S.birds.find(x=>{let o=bh.object;while(o){if(o===x.g)return true;o=o.parent}return false});if(b&&b.state==='sit')b.t=b.sit+1;return}
   if(G.flowers&&G.flowers.length){const fh=hit(G.flowers.map(f=>f.g));if(fh){let o=fh.object;while(o&&!o.userData.flower)o=o.parent;if(o){const f=G.flowers.find(x=>x.g===o);if(f)f.t=.25;spawnSparks(S,o.position.clone().setY(.7),0xFFD6E4,12);S.opts.onFlower&&S.opts.onFlower(o.userData.flower)}return}}
   if(hit([G.hero||S.tree])){S.shake=1;leafBurst(S);S.birds.forEach(b=>{if(b.state==='sit'&&Math.random()<.7)b.t=b.sit+1});return}
-  const gp=ray.ray.intersectPlane(new T.Plane(new T.Vector3(0,1,0),0),new T.Vector3());
+  const gp=groundPoint(S);
   if(gp&&S.play?.controller){S.play.controller.travel(gp.x,gp.z);return}
   if(gp&&Math.hypot(gp.x,gp.z)<9.5){spawnSparks(S,gp.clone().setY(.3),0xFFF2B0,10);S.U.rip.value.set(gp.x,gp.z,S.U.time.value,1)}
 }
 function groundAt(R,e){const rc=R.canvas.getBoundingClientRect();ndc.set((e.clientX-rc.left)/rc.width*2-1,-(e.clientY-rc.top)/rc.height*2+1);ray.setFromCamera(ndc,R.cam);
-  return ray.ray.intersectPlane(new T.Plane(new T.Vector3(0,1,0),0),new T.Vector3())}
+  return groundPoint(R.S)}
+function groundPoint(S){
+  if(!S?.opts.unity)return ray.ray.intersectPlane(new T.Plane(new T.Vector3(0,1,0),0),new T.Vector3());
+  // Intersect the actual slope, including the mountain path above the cave.
+  const p=new T.Vector3(),gap=d=>{ray.ray.at(d,p);return p.y-S.island.height(p.x,p.z)};
+  for(let d=.25;d<165;d+=.45){
+    if(gap(d)>0)continue;
+    let lo=Math.max(0,d-.45),hi=d;
+    for(let i=0;i<8;i++){const mid=(hi+lo)*.5;if(gap(mid)>0)lo=mid;else hi=mid}
+    return ray.ray.at(hi,p)
+  }
+  return null
+}
 
 /* bird state machine */
 function bezier(o,a,c,b,t){const u=1-t;o.set(u*u*a.x+2*u*t*c.x+t*t*b.x,u*u*a.y+2*u*t*c.y+t*t*b.y,u*u*a.z+2*u*t*c.z+t*t*b.z);return o}
@@ -2946,7 +2966,7 @@ function birdLoopFix(b){if(b.state==='sit'&&b.loopBack){b.loopBack=false}}
 function ensure(){
   if(R)return R;
   const canvas=document.createElement('canvas');canvas.className='t3dc';
-  let renderer;try{renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance'})}catch(e){return null}
+  let renderer;try{renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:true,powerPreference:'high-performance'})}catch(e){return null}
   renderer.setPixelRatio(Math.min(window.innerWidth<=600?1.75:2,window.devicePixelRatio||1));renderer.outputEncoding=T.sRGBEncoding;
   renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
   const cam=new T.PerspectiveCamera(42,1,.1,320);
@@ -2963,20 +2983,20 @@ function bindInput(R){
   c.style.touchAction='none';
   const touchAt=e=>{if(!R.S||!R.S.G)return;const g=groundAt(R,e);if(g){R.S.U.touch.value.x=g.x;R.S.U.touch.value.z=g.z;R.S.touching=1}else R.S.touching=0};
   c.addEventListener('pointerdown',e=>{c.setPointerCapture(e.pointerId);R.ptr.set(e.pointerId,{x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY});R.pinchGesture=R.ptr.size>1;R.moved=0;R.tapOK=0;o.idle=0;o.vt=0;R.intro=null;touchAt(e);
-    if(R.ptr.size===1&&R.S?.G?.hanu&&o.tR<=26){const p=R.ptr.get(e.pointerId);p.onHanu=hanuNear(R,e);if(p.onHanu&&e.pointerType!=='mouse')p.longTimer=setTimeout(()=>{if(R.ptr.has(e.pointerId)&&R.moved<14){p.longTriggered=true;R.S?.play?.controller?.fly?.()}},560)}
-    if(R.ptr.size===2){R.S?.play?.controller?.release();const [a,b]=[...R.ptr.values()];R.pinch=Math.hypot(a.x-b.x,a.y-b.y)}});
+    if(R.ptr.size===1&&R.S?.G?.hanu&&o.tR<=26){const p=R.ptr.get(e.pointerId);p.onHanu=hanuNear(R,e);if(p.onHanu&&(R.S?.opts.unity||e.pointerType!=='mouse'))p.longTimer=setTimeout(()=>{if(R.ptr.has(e.pointerId)&&R.moved<14){p.longTriggered=true;R.S?.play?.controller?.fly?.()}},560)}
+    if(R.ptr.size===2){for(const p of R.ptr.values())clearTimeout(p.longTimer);R.S?.play?.controller?.release();const [a,b]=[...R.ptr.values()];R.pinch=Math.hypot(a.x-b.x,a.y-b.y)}});
   c.addEventListener('pointermove',e=>{const p=R.ptr.get(e.pointerId);
     if(!p){hover(R,e);if(e.pointerType==='mouse')touchAt(e);return}
     if(R.ptr.size===1)touchAt(e);
     const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;p.lt=performance.now();R.moved+=Math.abs(dx)+Math.abs(dy);o.idle=0;
     if(R.ptr.size===1){
-      if(!R.pinchGesture&&R.S?.play?.controller&&e.pointerType!=='mouse'){
+      if(!R.pinchGesture&&R.S?.play?.controller&&(e.pointerType!=='mouse'||(R.S.opts.unity&&e.buttons===1&&!e.shiftKey))){
         if(R.moved>=8)R.S.play.controller.drag(p.x-p.sx,p.y-p.sy);
         return
       }
       o.tTh-=dx*.0085;o.vt=R.S?.G?0:-dx*.0085;o.tPh=clamp(o.tPh-dy*.006,.42,1.42)}
-    else if(R.ptr.size===2){if(R.S?.G?.hanu)R.S.G.hanu.walking=false;const [a,b]=[...R.ptr.values()];const d=Math.hypot(a.x-b.x,a.y-b.y);if(R.pinch){o.tR=clamp(o.tR*Math.pow(R.pinch/d,1.65),6.5,R.S&&R.S.G?156:17)}R.pinch=d}});
-  const up=e=>{const p=R.ptr.get(e.pointerId);if(p?.longTimer)clearTimeout(p.longTimer);if(e.pointerType!=='mouse'&&!p?.longTriggered)R.S?.play?.controller?.release();R.ptr.delete(e.pointerId);if(R.ptr.size<2)R.pinch=0;if(!R.ptr.size&&R.S&&e.pointerType!=='mouse')R.S.touching=0;
+    else if(R.ptr.size===2){if(R.S?.G?.hanu)R.S.G.hanu.walking=false;const [a,b]=[...R.ptr.values()];const d=Math.hypot(a.x-b.x,a.y-b.y);if(R.pinch){o.tR=clamp(o.tR*Math.pow(R.pinch/d,1.65),R.S?.opts.unity?4.6:6.5,R.S&&R.S.G?156:17)}R.pinch=d}});
+  const up=e=>{const p=R.ptr.get(e.pointerId);if(p?.longTimer)clearTimeout(p.longTimer);if((R.S?.opts.unity||e.pointerType!=='mouse')&&!p?.longTriggered)R.S?.play?.controller?.release();R.ptr.delete(e.pointerId);if(R.ptr.size<2)R.pinch=0;if(!R.ptr.size&&R.S&&e.pointerType!=='mouse')R.S.touching=0;
     if(p&&performance.now()-(p.lt||0)>90)o.vt=0;
     if(p&&o.tR>26&&R.moved<8&&!R.pinchGesture){o.tR=16;return}
     if(p&&!p.longTriggered&&!R.S?.discover?.mode&&!R.S?.life?.riding&&e.pointerId!==wakePointer&&!R.pinchGesture&&R.moved<8&&R.ptr.size===0){R.tapOK=1;
@@ -2997,8 +3017,8 @@ function bindInput(R){
   // open a note on the click that follows the tap, not on pointerup: a sheet opened on pointerup
   // would catch that click on its backdrop and close at once
   c.addEventListener('click',e=>{if(R.tapOK){R.tapOK=0;if(!R.S?.life?.riding)tap(R,e)}});
-  c.addEventListener('pointerup',up);c.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'&&R.S)R.S.touching=0});c.addEventListener('pointercancel',e=>{R.S?.play?.controller?.release();R.ptr.delete(e.pointerId);R.pinch=0});
-  c.addEventListener('wheel',e=>{e.preventDefault();o.idle=0;o.tR=clamp(o.tR*Math.exp(e.deltaY*.0012),6.5,R.S&&R.S.G?156:17)},{passive:false});
+  c.addEventListener('pointerup',up);c.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'&&R.S)R.S.touching=0});c.addEventListener('pointercancel',e=>{clearTimeout(R.ptr.get(e.pointerId)?.longTimer);R.S?.play?.controller?.release();R.ptr.delete(e.pointerId);R.pinch=0});
+  c.addEventListener('wheel',e=>{e.preventDefault();o.idle=0;o.tR=clamp(o.tR*Math.exp(e.deltaY*.0012),R.S?.opts.unity?4.6:6.5,R.S&&R.S.G?156:17)},{passive:false});
 }
 const ray=new T.Raycaster(),ndc=new T.Vector2();ray.params.Line.threshold=.01;ray.params.Points.threshold=.01; // note strings and pollen must not catch taps
 function pick(R,e){if(!R.S)return null;const rc=R.canvas.getBoundingClientRect();ndc.set((e.clientX-rc.left)/rc.width*2-1,-(e.clientY-rc.top)/rc.height*2+1);
@@ -3271,6 +3291,17 @@ function renderMoment(S,H,view,now){
 // Blur only pixels outside the featured subject's focus range on WebGL2.
 function drawIsland(r,S,lens){
  const renderer=r.renderer;
+ if(S.opts.unity){
+  // Keep the original game arenas at their original sea level. Outside them
+  // the only painted geometry is the interactive layer above Unity.
+  S.island.sky.visible=S.island.sea.visible=!!S.sport;
+  for(const material of S.island.receivers)material.visible=!S.sport;
+  renderer.setClearAlpha(0);
+  renderer.render(S.scene,lens);
+  const p=S.G.hanu?.g.position||lens.position;
+  YatraHome.camera(lens,p,S.opts.sky,!!S.sport);
+  return
+ }
  if((!S.observe&&!S.opts.valley)||!renderer.capabilities.isWebGL2){renderer.render(S.scene,lens);return}
  if(!r.focus){
   const target=new T.WebGLRenderTarget(1,1);
@@ -3467,6 +3498,7 @@ function islandVisibility(scene){
       box.expandByScalar(size===100?5:1);
       part.boundingSphere=box.getBoundingSphere(new T.Sphere());
       const patch=new T.Mesh(part,mesh.material);
+      patch.position.copy(mesh.position);patch.receiveShadow=mesh.receiveShadow;
       patch.renderOrder=mesh.renderOrder;patch.frustumCulled=false;
       scene.add(patch);
       updates.push(()=>{patch.visible=view.intersectsBox(box)})
@@ -3528,6 +3560,7 @@ function islandVisibility(scene){
     })
   }
   for(const obj of [...scene.children]){
+    if(obj.userData.unityBackdrop)continue;
     if(obj.isInstancedMesh&&obj.count>8)instances(obj);
     else if(obj.isMesh&&!obj.isInstancedMesh&&!obj.geometry.isInstancedBufferGeometry&&
       obj.geometry.attributes.position.count>50000)terrain(obj)
@@ -3586,7 +3619,7 @@ function islandVisibility(scene){
 function frame(ts){
   const r=R;if(!r)return;
   if(!r.canvas.isConnected||document.hidden){r.S?.play?.controller?.reset();if(!r.canvas.isConnected){r.S?.sit?.finish();r.S?.sport?.close()}soundscape.pause();document.getElementById("phone")?.classList.remove("islandMap");takeControl();r.last=0;r.raf=0;return}
-  r.raf=requestAnimationFrame(frame);
+  if(!r.S?.opts.unity)r.raf=requestAnimationFrame(frame);
   if(r.S?.play?.reading?.isConnected){r.last=0;soundscape.pause();return}
   const open=!!document.querySelector('#layer>:not(.toast),#gold,#game,#fconf'); // hide under sheets/pop-ups (not toasts) so iOS taps reach them
   r.canvas.style.visibility=open?'hidden':'';if(open||!r.visible){r.S?.play?.controller?.reset();r.last=0;soundscape.pause();takeControl();return}
@@ -3632,6 +3665,26 @@ function frame(ts){
     if(actor.rest)tgt.addScaledVector(new T.Vector3(Math.sin(actor.away),0,Math.cos(actor.away)),.68*actor.rest);
     r.cam.position.add(tgt.clone().sub(old));
     r.cam.position.y=Math.max(r.cam.position.y,S.island.height(r.cam.position.x,r.cam.position.z)+.65);
+    if(S.opts.unity&&o.r<26&&!S.observe&&!S.sit){
+      // Shorten the boom in front of occluding trunks. Ease it back out
+      // when clear instead of discarding pixels around the character.
+      const eye=r.cam.position,dx=eye.x-tgt.x,dz=eye.z-tgt.z,dy=eye.y-tgt.y;
+      const len=Math.hypot(dx,dz);
+      let limit=len;
+      if(len>1){
+       const a=YatraHome.trunks;
+       for(let i=0;i<a.length;i+=4){
+        const x=a[i]-tgt.x,z=a[i+2]-tgt.z,f=(x*dx+z*dz)/(len*len);
+        if(f<=0||f>1.15||tgt.y+dy*f>a[i+1]+6.5)continue;
+        const radius=a[i+3]+.42;
+        const side=Math.abs(x*dz-z*dx)/len;
+        if(side<radius)limit=Math.min(limit,Math.max(4.1,f*len-Math.sqrt(radius*radius-side*side)))
+       }
+       const distance=S.boom=Math.min(limit,(S.boom??len)+dt*6);
+       eye.lerp(tgt,1-distance/len);
+       eye.y=Math.max(eye.y,S.island.height(eye.x,eye.z)+.55)
+      }
+    }
     r.cam.lookAt(tgt);CAMU.value.copy(r.cam.position);
   }
   // Keep silhouettes at map distance. Draw individual blossoms and
@@ -3694,8 +3747,8 @@ window.Tree3D={
      current.opts=opts;
     }else if(opts.visit||r.key!==opts.key){if(r.S?.G?.hanu)restorePose(r.S.G.hanu);dispose(r.S);r.S=build(opts);r.key=opts.key}else r.S.opts=opts;
     if(!opts.visit&&r.orb.tR>26)r.orb.tR=r.orb.r=16;
-    if(opts.camR&&!r.camSet){r.camSet=1;Object.assign(r.orb,{r:opts.camR,tR:opts.camR})}
-    if(opts.game&&!r.introDone){r.introDone=1;Object.assign(r.orb,opts.shorePreview&&r.S.setu?{th:Math.PI,tTh:Math.PI,ph:.96,tPh:.96,r:12,tR:12}:{th:.28,tTh:.28,ph:1.19,tPh:1.19,r:19,tR:19})}
+    if(opts.camR&&(!r.camSet||!!current?.opts.unity!==!!opts.unity)){r.camSet=1;Object.assign(r.orb,{r:opts.camR,tR:opts.camR})}
+    if(opts.game&&!r.introDone){r.introDone=1;Object.assign(r.orb,opts.shorePreview&&r.S.setu?{th:Math.PI,tTh:Math.PI,ph:.96,tPh:.96,r:12,tR:12}:opts.unity?{th:.21,tTh:.21,ph:1.33,tPh:1.33,r:9,tR:9}:{th:.28,tTh:.28,ph:1.19,tPh:1.19,r:19,tR:19})}
     if(opts.game&&r.valley!==!!opts.valley){
      r.valley=!!opts.valley;
      if(r.valley||!opts.shorePreview)r.orb.ph=r.orb.tPh=r.valley?1.34:1.15
@@ -3707,12 +3760,17 @@ window.Tree3D={
     if(opts.game&&!r.S.mountain)addMountain(r.S);
     if(opts.visit||opts.sport||opts.shorePreview)firstVisit=false;
     r.S.pendingSport=opts.sport;
+    const ratio=Math.min(devicePixelRatio||1,opts.unity?1.5:innerWidth<=600?1.75:2);
+    if(r.renderer.getPixelRatio()!==ratio)r.renderer.setPixelRatio(ratio);
     el.appendChild(r.canvas);soundscape.mount(r.S);
     if(opts.game&&!el.querySelector('.t3fx')){const fx=document.createElement('div');fx.className='t3fx';fx.innerHTML='<i></i><i></i><i></i><b></b>';el.appendChild(fx)}
     if(!r.ro){r.ro=new ResizeObserver(resize);}r.ro.disconnect();r.ro.observe(el);resize();
     if(r.io)r.io.disconnect();r.visible=true;
     if('IntersectionObserver' in window){r.io=new IntersectionObserver(es=>{r.visible=es[0].isIntersecting});r.io.observe(el)}
-    if(!r.raf){r.last=0;r.raf=requestAnimationFrame(frame)}
+    if(opts.unity){
+      cancelAnimationFrame(r.raf);r.raf=0;r.last=0;
+      YatraHome.run(frame)
+    }else if(!r.raf){r.last=0;r.raf=requestAnimationFrame(frame)}
     return true;
   },
   // for tests: render one frame at time t without the loop
@@ -3729,5 +3787,5 @@ let awayAt=0;
 document.addEventListener('visibilitychange',()=>{
  if(document.hidden){awayAt=Date.now();return}
  if(awayAt&&Date.now()-awayAt>60000&&R?.canvas.isConnected&&!R.S?.sport&&!R.S?.play?.reading&&!R.S?.discover?.mode)firstVisit=true;
- if(!document.hidden&&R&&R.canvas.isConnected&&!R.raf){R.last=0;R.raf=requestAnimationFrame(frame)}});
+ if(!document.hidden&&R&&R.canvas.isConnected&&!R.S?.opts.unity&&!R.raf){R.last=0;R.raf=requestAnimationFrame(frame)}});
 })();
