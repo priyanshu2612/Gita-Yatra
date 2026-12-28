@@ -30,16 +30,19 @@ SubShader {
  V v;v.brush=0;
  float3 w=TransformObjectToWorld(p);
  if(_Mode==4){
- w.xz=_Hero.xz+frac((p.xz-_Hero.xz)/26+.5)*26-13;
+ float span=lerp(26.,78.,c.b);
+ w.xz=_Hero.xz+(frac((p.xz-_Hero.xz)/span+.5)-.5)*span;
  float4 f=tex2Dlod(_Field,float4((w.xz*2+320.5)/641,0,0));
- float h=smoothstep(.12,.95,f.y)*(1-smoothstep(8,13,distance(w.xz,_Hero.xz)));
+ float range=distance(w.xz,_Hero.xz);
+ float lod=lerp(1.-smoothstep(6.,13.,range),smoothstep(4.,11.,range)*(1.-smoothstep(16.,39.,range)),c.b);
+ float h=smoothstep(.12,.95,f.y)*lod;
  float gust=breeze(w.xz);
  float light=noise2(w.xz*.29)+.14*gust+.29*(rand2(p.xz)-.5);
  float2 right=normalize(UNITY_MATRIX_V[0].xz+float2(.0001,0));
  // Fit each edge to the slope and bury the base to hide seams between clumps.
  float ground=tex2Dlod(_Field,float4(((w.xz+right*c.x*h)*2+320.5)/641,0,0)).x;
  float slope=abs(ground-f.x);
- h*=smoothstep(.25,.84,distance(w.xz,_Hero.xz));
+
  w.y=ground+p.y*h*(.72+.73*f.z)-lerp(.095+slope*.44,.035,c.a);
  w.xz+=right*c.x*h+float2(.114*gust+.028,.034*gust)*c.a*h;
  n=float3(0,1,0);
@@ -53,21 +56,22 @@ SubShader {
  if(c.a>.55&&c.a<.85)w.x+=wave*c.a*.096;
  if(petal>.5&&c.r>.89&&c.b>.06)w.x+=.025*breeze(w.xz);
  }
- if(_Mode==2)w.y+=.045*wave+.105*sin(length(w.xz)*.68+_Time.y*1.43)*smoothstep(105.,119.,length(w.xz));
+ if(_Mode==2)w.y+=.048*wave+.19*sin(length(w.xz)*.68+_Time.y*1.64)*smoothstep(97.,120.,length(w.xz))+.042*sin(w.z*.79+w.x*.43-_Time.y*1.2);
  if(_Mode==3)w.x+=.042*sin(w.y*2.1+_Time.y*6.2+w.x*2.);
  v.world=w;v.pos=TransformWorldToHClip(w);v.normal=TransformObjectToWorldNormal(n);v.col=c;v.fog=ComputeFogFactor(v.pos.z);return v;
  }
  float hash21(float2 q){return rand2(floor(q));}
  half4 frag(V v):SV_Target{
  float3 p=v.world;
- if(_Mode==1||_Mode==0)clearSightline(p,v.pos.xy);
+
  if(_Mode==4)clip(tex2D(_Brush,v.brush).r-.39);
  float dist=distance(p,_WorldSpaceCameraPos);
  float4 field=tex2D(_Field,(p.xz*2+320.5)/641);
  float canopy=field.a;
  float drift=noise2(p.xz*.047+float2(_Time.y*.023,0));
  float clouds=smoothstep(.14,.59,drift);
- float foot=1-.52*exp(-dot(p.xz-_Hero.xz,p.xz-_Hero.xz)*3.6)*saturate(1-abs(p.y-_Hero.y));
+ float2 feet=(p.xz-_Hero.xz)*float2(2.85,4.1);
+ float foot=1-.68*exp(-dot(feet,feet))*saturate(1-abs(p.y-_Hero.y)*2);
  Light sun=GetMainLight(TransformWorldToShadowCoord(p));
  float l=saturate(dot(normalize(v.normal),sun.direction)*.65+.35)*sun.shadowAttenuation;
  float3 rgb=v.col.rgb*(SampleSH(float3(0,1,0))*.57+sun.color*(.18+.78*l));
@@ -105,7 +109,7 @@ SubShader {
  rgb*=lerp(float3(.42,.59,.74),float3(1.14,1.09,.93),lightPool);
  }
  float turf=_Mode==4?1:saturate(field.y*1.5)*saturate(1-abs(field.x-p.y)*2);
- float3 shadow=lerp(float3(.006,.038,.044),float3(.054,.207,.085),grain*grain);
+ float3 shadow=lerp(float3(.012,.059,.076),float3(.061,.25,.135),grain*grain);
  if(_Mode==4)shadow*=.7+.7*v.brush.y;
  float3 sunny=v.col.rgb*lerp(sun.color,float3(.91,1.08,1.),.65)*(.92+.21*grain)*lerp(.8,1.,saturate(v.normal.y));
  float patch=fb(p.xz*float2(.23,.34)+.08*breeze(p.xz));
@@ -145,7 +149,7 @@ SubShader {
  rgb*=.68+.42*a+.27*cluster;
  rgb+=float3(.09,.115,.026)*smoothstep(.58,.82,a)*saturate(k+.19);
  }
- else if(v.col.a<.01&&v.col.r>v.col.g){
+ else if(v.col.a<.3&&v.col.r>v.col.g){
  float2 barkUV=float2((p.x+p.z*.83)*4.8,p.y*.73);
  float ridges=fb(barkUV+float2(.76*noise2(p.zy*.81),0));
  float grain=fb(barkUV*3.45+ridges);
@@ -154,20 +158,24 @@ SubShader {
  rgb*=.69+.36*smoothstep(.23,.52,grain)+.18*fleck;
  rgb+=float3(.056,.022,.007)*smoothstep(.5,.78,ridges);
  rgb*=.71+.28*smoothstep(0.,2.1,p.y-field.x);
- float moss=smoothstep(.48,.74,ridges)*saturate(1.2-(p.y-field.x)*.81);
+ float moss=(1-step(.01,v.col.a))*smoothstep(.48,.74,ridges)*saturate(1.2-(p.y-field.x)*.81);
  rgb=lerp(rgb,float3(.085,.192,.047)*(.55+l),moss);
  }
  }
 
  if(_Mode==2)rgb=lagoon(p,dist,field.x,sun.shadowAttenuation);
  if(_Mode==3)rgb=cascade(p,v.col.rgb,dist);
- float haze=1-exp(-max(0.,dist-8.)*.0063*exp(-max(0.,p.y)*.026));
+ float haze=1-exp(-max(0.,dist-8.)*.0082*exp(-max(0.,p.y)*.026));
  if(_Mode==2)haze*=.43;
  float facing=saturate(dot(normalize(p-_WorldSpaceCameraPos),sun.direction));
  float3 air=lerp(float3(.24,.535,.67),float3(.99,.91,.66),facing*facing);
  float veil=exp(-max(p.y,0.)*.17)*smoothstep(12.,68.,dist);
  air+=float3(.19,.16,.095)*veil;
- return half4(MixFog(lerp(rgb,air,haze),v.fog),1);
+ float3 lit=atmosphere(lerp(rgb,air,haze));
+ float rim=pow(facing,7.)*smoothstep(3.,34.,dist);
+ lit+=float3(.17,.117,.045)*rim*(1-saturate(_DayPhase));
+ if(_Mode==1)lit+=saturate(_DayPhase)*float3(.2,.091,.022)*exp(-dot(p.xz,p.xz)*.037);
+ return half4(lit,1);
  }
  ENDHLSL
  }

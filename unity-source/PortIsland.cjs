@@ -26,7 +26,7 @@ for(let name of ['Oak','Aspen','Pine','Fir','Brush','Stone']){
  chunks.push(Buffer.from(Uint32Array.of(c.length,f.length).buffer),Buffer.from(Float32Array.from(v).buffer),Buffer.from(Uint32Array.from(f).buffer),Buffer.from(Uint32Array.from(c).buffer))
 }
 write("Wood.bytes",Buffer.concat(chunks))
-let H=vm.runInNewContext('const M=Math,{sin,cos,abs,hypot,min,max,floor}=M;'+painted.slice(painted.indexOf('let seed='),painted.indexOf('const data=new Uint8Array'))+';H',ctx)
+let H=vm.runInNewContext('const unity=false,M=Math,{sin,cos,abs,hypot,min,max,floor}=M;'+painted.slice(painted.indexOf('let seed='),painted.indexOf('const data=new Uint8Array'))+';H',ctx)
 let heights=new Float32Array(641*641)
 for(let i=0;i<heights.length;i++)heights[i]=H(i%641*.5-160,160-Math.floor(i/641)*.5)
 write("Heights.bytes",Buffer.from(heights.buffer))

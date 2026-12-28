@@ -57,7 +57,7 @@ function failed(error){
   panel.querySelector('p').textContent=detail;
   panel.querySelector('button').hidden=false;
 }
-const asset=ext=>new URL('unity/YatraWeb.'+ext+'?v=grove3',location.href).href;
+const asset=ext=>new URL('unity/YatraWeb.'+ext+'?v=tide5',location.href).href;
 // Preserve fine leaf edges on high-density phones without a full 3x framebuffer.
 const mobile=matchMedia('(pointer:coarse), (max-width:768px)').matches||navigator.maxTouchPoints>1;
 const scale=Math.min(window.devicePixelRatio||1,1.5,mobile?Math.max(1,Math.sqrt(1000000/(innerWidth*innerHeight))):1.5);

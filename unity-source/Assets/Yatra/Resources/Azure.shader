@@ -32,6 +32,8 @@ SubShader {
  c=lerp(c,float3(.36,.665,.773),smoothstep(-.006,.005,farRidge-y)*smoothstep(.0,.05,y)*.68);
  c=lerp(c,float3(.208,.50,.606),smoothstep(-.006,.006,ridge-y)*smoothstep(.0,.06,y)*.57);
  c+=float3(.56,.356,.153)*pow(glow,12)+float3(.85,.75,.53)*pow(glow,230);
+ float stars=step(.996,rand2(floor(sky*144)))*smoothstep(.05,.32,y);
+ c=atmosphere(c)+saturate(_DayPhase)*(stars*.68+.78*pow(glow,470));
  return half4(c,1);
  }
  ENDHLSL

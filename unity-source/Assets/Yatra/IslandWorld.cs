@@ -82,7 +82,7 @@ public partial class IslandWorld : MonoBehaviour {
  for(int j=20;j<621;j++)for(int i=20;i<621;i++){
  float x=(i-320)*.5f,z=(j-320)*.5f;
  float fade=Clamp01((Shore(x,z)-11)/9)*Clamp01((Path(x,z)-1.9f)/4);
- if(fade<=0)continue;
+ if(fade<=0||Abs(x+32)<3.6f&&Abs(z+68)<4.4f)continue;
  float Keep(float cx,float cz,float radius)=>Clamp01((new Vector2(x-cx,z-cz).magnitude-radius)/4);
  fade*=Keep(0,0,7)*Keep(-49,-25,15)*Keep(-21,-14,5)*Keep(18,16,5)*Keep(39,-34,5);
  fade*=Clamp01(Max(Abs(x)-15,Abs(z-53)-14)/6);
@@ -104,7 +104,7 @@ public partial class IslandWorld : MonoBehaviour {
  var c=Color.Lerp(green,lime,PerlinNoise(x*.09f,z*.09f));
  float trail=SmoothStep(0,1,Clamp01(1.81f-Path(x,z)+n*.76f+.62f*(PerlinNoise(x*.21f+11,z*.23f)-.5f)));
  c=Color.Lerp(c,soil,trail);
- data[(row*80+j)*641+column*80+i]=new Color(Height(x,z),(x>19&&x<90&&z>21)||Garden(x,z)||Flooded(x,z)?0:Clamp01((Shore(x,z)-14)*.5f)*(1-trail),n,1);
+ data[(row*80+j)*641+column*80+i]=new Color(Height(x,z),(x>19&&x<90&&z>21)||Garden(x,z)||Flooded(x,z)||(Abs(x+32)<2.4f&&Abs(z+68)<3.2f)?0:Clamp01((Shore(x,z)-14)*.5f)*(1-trail),n,1);
  c=Color.Lerp(c,sand,Clamp01((16-Shore(x,z))*.34f+n*.35f));
  Add(new(x,Height(x,z),z),c*(.78f+.4f*n));
  int a=points.Count-1;if(i*j>0)Quad(a-82,a-1,a-81,a);
@@ -112,6 +112,7 @@ public partial class IslandWorld : MonoBehaviour {
  Flush("Island trails",0,true);
  }
  // One wind-blown clump per sample, wrapped around the player in the shader.
+ var meadowSeed=R.state;
  for(int i=0;i<36000;i++){
  float x=R.Range(-13f,13f),z=R.Range(-13f,13f);
  float h=R.Range(.135f,.34f),w=R.Range(.095f,.175f);
@@ -120,12 +121,25 @@ public partial class IslandWorld : MonoBehaviour {
  Add(new(x,h,z),new Color(-w,0,0,1));Add(new(x,h,z),new Color(w,1,0,1));
  Quad(k,k+1,k+2,k+3);
  }
+ var nextSeed=R.state;
+ // A low-frequency second layer overlaps the foreground before it thins
+ // into the painted ground. The blue channel selects the wrapping scale.
+ R.state=meadowSeed;
+ for(int i=0;i<17500;i++){
+ float x=R.Range(-39f,39f),z=R.Range(-39f,39f);
+ float h=R.Range(.21f,.44f),w=R.Range(.29f,.55f);
+ int k=points.Count;
+ Add(new(x,0,z),new Color(-w,0,1,0));Add(new(x,0,z),new Color(w,1,1,0));
+ Add(new(x,h,z),new Color(-w,0,1,1));Add(new(x,h,z),new Color(w,1,1,1));
+ Quad(k,k+1,k+2,k+3);
+ }
+ R.state=nextSeed;
  var blades=Flush("Living meadow",4);
  blades.GetComponent<MeshFilter>().sharedMesh.bounds=new Bounds(Vector3.zero,Vector3.one*400);
  blades.GetComponent<MeshRenderer>().shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
- for(int j=0;j<=144;j++)for(int i=0;i<=144;i++){
- float x=i*5-360,z=j*5-360;Add(new(x,-1.04f,z),Color.Lerp(C("28e3ce"),C("147caa"),-Shore(x,z)/40));
- int a=points.Count-1;if(i*j>0)Quad(a-146,a-1,a-145,a);
+ for(int j=0;j<=288;j++)for(int i=0;i<=288;i++){
+ float x=i*2.5f-360,z=j*2.5f-360;Add(new(x,home?-2.37f:-1.04f,z),Color.Lerp(C("28e3ce"),C("147caa"),-Shore(x,z)/40));
+ int a=points.Count-1;if(i*j>0)Quad(a-290,a-1,a-289,a);
  }Flush("Lagoon",2);
  }
  void Mountain(){
@@ -170,13 +184,14 @@ public partial class IslandWorld : MonoBehaviour {
  QualitySettings.renderPipeline=runtime;
  }
  var sun=GameObject.Find("Directional Light").GetComponent<Light>();
- sun.intensity=1.12f;sun.shadowStrength=.88f;sun.color=new Color(1,.95f,.82f);
+ sun.intensity=1.26f;sun.shadowStrength=.83f;sun.color=new Color(1,.945f,.79f);
  sun.shadows=LightShadows.Soft;
  sun.transform.rotation=Quaternion.Euler(34,-52,0);
  RenderSettings.ambientSkyColor=new Color(.57f,.78f,.96f);
  RenderSettings.ambientEquatorColor=new Color(.54f,.69f,.73f);
  Camera.main.GetComponent<UnityEngine.Rendering.Universal.UniversalAdditionalCameraData>().renderPostProcessing=false;
- ShapeMeadow();Land();Mountain();Physics.SyncTransforms();
+ ShapeMeadow();JoinHome();Land();Mountain();Physics.SyncTransforms();
+ if(!home){
  Model("ram-grove",0,53.5f,2.1f,null,.13f);
  Model("seva-huts",-49,-25);
  Model("book",8,-3,1.4f,null,1.55f);
@@ -189,18 +204,23 @@ public partial class IslandWorld : MonoBehaviour {
  Model("companions",-7,41,1,"Nandi");Model("companions",-7,41,1,"NandiHead",1.28f);
  Model("companions",7,41,1,"Ganesha");Model("companions",7,41,1,"GaneshaHead",1.65f);
  Model("companions",4,3,1,"Peacock");Model("companions",4,3,1,"PeacockHead",1.05f);Model("companions",4,3.5f,1,"Fan");
+ }else{masonry=new Material(Resources.Load<Shader>("Artisan"));Approach();}
  Grove();RockGardens();Wildflowers();CoastalDetails();Glades();
+#if UNITY_WEBGL && !UNITY_EDITOR
+ if(home)YatraTrees(trunks.ToArray(),trunks.Count);
+#endif
  var field=new Texture2D(641,641,TextureFormat.RGBAHalf,false,true){wrapMode=TextureWrapMode.Clamp};
  field.SetPixels(fieldData);field.Apply(false,true);
  foreach(var mat in paint)mat.SetTexture("_Field",field);
  paint[4].SetTexture("_Brush",GrassBrush());
  Pollen();BreezeDetails();
- foreach(var s in plan.sites){
+ if(!home)foreach(var s in plan.sites){
  var pad=Model("places",s.x,s.z,.86f,"Sanctum");pad.name=s.name;pads.Add(pad.transform);
  }
  R.state=old;
  hero=new GameObject("Hanuman").transform;hero.SetParent(transform);hero.position=new(-2,Floor(-2,-10),-10);
  hero.rotation=Quaternion.Euler(0,164,0);
+ if(home){RefreshDistance();return;}
  var walker=Instantiate(Resources.Load<GameObject>("Walker"),hero);
  hero.gameObject.AddComponent<IslandWalk>().Setup(this,walker);
  flute=Music("flute",.19f);birds=Music("birds",.16f);
@@ -266,7 +286,7 @@ public partial class IslandWorld : MonoBehaviour {
  for(int i=0;i<5;i++)distant[i]=Silhouette(woods[i],i==4?.38f:.81f);
  }
  void Tree(Vector3 p,float s,bool main=false,int variant=-1){
- if(variant<0 && p.magnitude<153)ShadeTree(p,s);
+ if(variant<0 && p.magnitude<153){ShadeTree(p,s);if(home)trunks.AddRange(new[]{p.x,p.y,-p.z,main?1.04f:.18f*s});}
  int id=variant>=0?variant:main?0:R.Range(0,4);
  bool offshore=p.magnitude>152;
  var w=(offshore||id==4&&s<.71f&&!main)?distant[id]:woods[id];var rot=Quaternion.Euler(0,R.value*360,0);

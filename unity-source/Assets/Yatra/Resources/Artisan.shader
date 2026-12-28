@@ -29,7 +29,7 @@ Shader "Yatra/Artisan" {
  return o;
  }
  half4 frag(V i):SV_Target {
- clearSightline(i.world,i.pos.xy);
+
  float3 p=i.world, n=normalize(i.normal), view=normalize(_WorldSpaceCameraPos-p);
  float2 q=p.xy+p.z*float2(.61,.86);
  float wear=fb(q*1.8);
@@ -63,7 +63,7 @@ Shader "Yatra/Artisan" {
  float3 col=base*(sky+light*float3(.78,.665,.43))+glint;
  col+=base*.09*pow(1-saturate(dot(n,view)),3);
  float air=1-exp(-max(0.,distance(p,_WorldSpaceCameraPos)-8)*.008);
- return half4(lerp(col,float3(.42,.714,.78),air),1);
+ return half4(atmosphere(lerp(col,float3(.42,.714,.78),air)),1);
  }
  ENDHLSL
  }

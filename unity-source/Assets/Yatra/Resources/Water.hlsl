@@ -27,7 +27,15 @@ float3 lagoon(float3 p,float dist,float ground,float visibility){
  col+=float3(.16,.32,.24)*smoothstep(.69,.85,wave)*(1-deep)*ripple;
  float spark=foam*foam*(.12+1.19*swell)*smoothstep(.43,.72,swell);
  col+=spark*float3(.99,1.08,1.13)*(1-smoothstep(12,85,dist));
- col*=.58+.42*visibility;
+ // Intersect two moving swell trains for curling white caps and sky reflections.
+ float crest=sin(dot(q,float2(.51,1.9))+t*2.08+3.2*swell+wave);
+ float crossWave=sin(dot(q,float2(-.77,3.3))-t*2.61+2.1*ripple);
+ float slope=.65*crest+.35*crossWave;
+ float streak=smoothstep(.51,.91,slope)*smoothstep(.28,.72,wave);
+ col=lerp(col,float3(.56,.94,1.),(.15+.33*fresnel)*smoothstep(-.21,.81,slope));
+ col+=float3(.59,.77,.75)*streak*(1.-smoothstep(26.,102.,dist));
+ col+=float3(.37,.52,.31)*smoothstep(.86,.99,1.-abs(ripple-wave)*4.)*(1.-deep)*.36;
+ col*=.66+.34*visibility;
  return lerp(col,float3(.38,.71,.82),smoothstep(58,240,dist));
 }
 float3 cascade(float3 p,float3 paint,float dist){

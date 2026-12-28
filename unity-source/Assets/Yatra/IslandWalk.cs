@@ -30,7 +30,7 @@ public class IslandWalk:MonoBehaviour {
  skin.sharedMaterial=new Material(shader){mainTexture=texture};
  }
  body.transform.localScale=Vector3.one*1.4f;
- body.transform.localPosition=Vector3.up*.18f;
+ body.transform.localPosition=Vector3.zero;
  }
  void Tap(Vector2 p){
  if(onHero){
@@ -41,10 +41,55 @@ public class IslandWalk:MonoBehaviour {
  if(Physics.Raycast(cam.ScreenPointToRay(p),out var hit,300)){
  goal=hit.point;travel=true;
  }}
+ float targetZoom=6,span;
+ bool ZoomGesture(){
+ var touch=Touchscreen.current;
+ if(touch!=null){
+ Vector2 first=default;int count=0;
+ foreach(var finger in touch.touches){
+ if(!finger.press.isPressed)continue;
+ if(++count==1){first=finger.position.ReadValue();continue;}
+ float gap=Vector2.Distance(first,finger.position.ReadValue());
+ if(gap>5 && span>5)targetZoom=Clamp(targetZoom*span/gap,3.5f,155);
+ span=gap;hold=travel=false;consumed=true;return true;
+ }
+ if(span>0 && count!=0)return true;
+ }
+ span=0;
+ if(Mouse.current!=null)targetZoom=Clamp(targetZoom*Exp(-Mouse.current.scroll.y.ReadValue()*.002f),3.5f,155);
+ return false;
+ }
+ Mesh cloth;
+ Vector3[] fabric;
+ void Cape(){
+ if(!cloth&&!flying)return;
+ if(!cloth){
+ var o=new GameObject("Wind • saffron silk");o.transform.SetParent(transform,false);
+ cloth=new Mesh();cloth.MarkDynamic();
+ o.AddComponent<MeshFilter>().sharedMesh=cloth;
+ o.AddComponent<MeshRenderer>().sharedMaterial=new Material(Resources.Load<Shader>("Meadow"));
+ fabric=new Vector3[13*17];var colors=new Color[fabric.Length];var tris=new int[12*16*6];int n=0;
+ for(int i=0;i<fabric.Length;i++){
+ int x=i%13,y=i/13;
+ bool trim=x==0||x==12||y==15||y==0||Abs(x-6)+Abs(y-7)==3;
+ colors[i]=trim?new Color(1,.58f,.056f):new Color(.74f,.056f,.013f);
+ if(x*y==0)continue;
+ tris[n++]=i-14;tris[n++]=i-1;tris[n++]=i;tris[n++]=i;tris[n++]=i-13;tris[n++]=i-14;
+ }
+ cloth.vertices=fabric;cloth.colors=colors;cloth.triangles=tris;
+ }
+ float length=flying?1:0;
+ for(int i=0;i<fabric.Length;i++){
+ float u=(i%13-6)/6f,v=(i/13)/16f;
+ float wave=Sin(v*8-Time.time*5+u*.56f);
+ fabric[i]=new Vector3(u*(.21f+.26f*v)+wave*v*.12f,.81f+.14f*v+v*.17f*wave+.034f*Cos(u*11+v*4),.46f-v*1.68f)*length;
+ }
+ cloth.vertices=fabric;cloth.RecalculateBounds();cloth.RecalculateNormals();
+ }
  void Update(){
  float dt=Time.deltaTime;
  var pointer=Pointer.current;Vector2 input=default;
- if(pointer!=null){
+ if(!ZoomGesture()&&pointer!=null){
  var p=pointer.position.ReadValue();
  if(pointer.press.wasPressedThisFrame){
  hold=true;consumed=false;origin=last=p;started=Time.time;gestureYaw=heading;
@@ -89,10 +134,10 @@ public class IslandWalk:MonoBehaviour {
  if(flying)jump=MoveTowards(jump,7,dt*5);
  else {vy-=17*dt;jump=Max(0,jump+vy*dt);if(jump==0)vy=0;}
  float ground=IslandWorld.Floor(next.x,next.z);
- next.y=Lerp(transform.position.y,ground+jump,1-Exp(-23*dt));transform.position=next;
+ next.y=jump==0?ground:Lerp(transform.position.y,ground+jump,1-Exp(-23*dt));transform.position=next;
  if(walk)walk.SampleAnimation(body,Repeat(phase,walk.length));
  body.transform.localRotation=Quaternion.Euler(flying?48:Min(velocity.magnitude*.9f,7),0,Sin(Time.time*2)*1.1f);
- body.transform.localPosition=Vector3.up*(.18f+.014f*Sin(Time.time*2));
+ body.transform.localPosition=Vector3.up*(flying?.18f:-.012f);
  nearest=-1;
  for(int i=0;i<world.pads.Count;i++)if(Vector3.Distance(next,world.pads[i].position)<2.6f){nearest=i;break;}
  }
@@ -108,10 +153,12 @@ public class IslandWalk:MonoBehaviour {
  }
  body.transform.localPosition=Vector3.down*.09f;
  }
+ Cape();
+ zoom=Lerp(zoom,targetZoom,1-Exp(-9*Time.deltaTime));
  Shader.SetGlobalVector("_Hero",transform.position);
  focus=Vector3.Lerp(focus,transform.position,1-Exp(-12*Time.deltaTime));
- var rot=Quaternion.Euler(pitch,heading+dragYaw,0);
- var center=focus+Vector3.up*(sitting?1.06f:1.88f);
+ var rot=Quaternion.Euler(Lerp(pitch,67,InverseLerp(10,88,zoom)),heading+dragYaw,0);
+ var center=focus+Vector3.up*(sitting?1.06f:Min(1.88f,zoom*.31f));
  var eye=center-rot*Vector3.forward*zoom;
  // Follow the rise of a ridge before it passes between the subject and lens.
  float lift=0;
@@ -122,6 +169,9 @@ public class IslandWalk:MonoBehaviour {
  }
  obstruction=Max(Min(lift,9),MoveTowards(obstruction,0,Time.deltaTime*6));
  eye.y+=obstruction;
+ var sight=eye-center;
+ if(Physics.SphereCast(center,.21f,sight.normalized,out var block,sight.magnitude)&&block.distance>1.4f)
+ eye=center+sight.normalized*Max(1.4f,block.distance-.2f);
  cam.transform.position=eye;cam.transform.LookAt(center);
  }
  void OnGUI(){

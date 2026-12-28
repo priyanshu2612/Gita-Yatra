@@ -5,7 +5,8 @@ using R=UnityEngine.Random;
 public partial class IslandWorld {
  void Palm(Vector3 p,float size,Vector3 lean){
   var prev=p-Vector3.up*.48f;
-  var wood=C("85613f");
+  if(home && p.magnitude<150)trunks.AddRange(new[]{p.x,p.y,-p.z,.044f*size});
+  var wood=C("85613f");wood.a=.21f; // reserved rigid bark range, including segment tint
   for(int k=1;k<=16;k++){
    float t=k/16f;
    var next=p+size*(t*Vector3.up+lean*(t*(2-t)));
@@ -81,8 +82,8 @@ public partial class IslandWorld {
    }
   }
   Basin(-67,11,10,13.6f,.04f);
-  Basin(-32,-58,9.6f,9.6f,.26f);
-  for(int i=0;i<=130;i++){
+  Basin(-32,-58,9.6f,9.6f,home?.46f:.26f);
+  for(int i=0;i<=140;i++){
    float x=75+i*.5f;
    float y=1.085f-3.42f*(x-75)/70;
    float z=-11-3.6f*Sin((x-75)*.157f)-.7f*Sin((x-75)*.32f);
@@ -91,6 +92,7 @@ public partial class IslandWorld {
    if(i>0)Quad(k-2,k-1,k,k+1);
   }
   Flush("Spring-fed lakes",2);
+  if(home){R.state=saved;return;}
   Model("places",-32,-68,1,"Ghat");
   for(int j=0;j<24;j++){
    float t=j*2.4f,r=R.Range(.54f,.88f);

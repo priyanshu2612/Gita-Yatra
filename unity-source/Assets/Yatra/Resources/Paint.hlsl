@@ -9,12 +9,9 @@ float noise2(float2 p){
 }
 float fb(float2 p){return noise2(p)*.55+noise2(p*2.07)*.28+noise2(p*4.34)*.17;}
 float3 _Hero;
-void clearSightline(float3 world,float2 pixel){
- float3 segment=_Hero+float3(0,.89,0)-_WorldSpaceCameraPos;
- float t=dot(world-_WorldSpaceCameraPos,segment)/max(.01,dot(segment,segment));
- if(t>.0 && t<.99){
-  float r=length(world-(_WorldSpaceCameraPos+segment*t));
-  float fade=smoothstep(.75,1.22,r/max(.23,t));
-  clip(fade-.01-.91*rand2(floor(pixel)));
- }
+float _DayPhase;
+float3 atmosphere(float3 rgb){
+ float3 peach=rgb*float3(1.18,.83,.69)+float3(.073,.029,.023);
+ float3 moon=rgb*float3(.105,.167,.35)+float3(.009,.014,.046);
+ return lerp(lerp(rgb,peach,saturate(-_DayPhase)),moon,saturate(_DayPhase));
 }
